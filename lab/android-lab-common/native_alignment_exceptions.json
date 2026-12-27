@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "about": "Native files that may fail the 16 KB page check (lab/android-lab-common/native_alignment.py) because we must not patch them: vendor binaries only. Each entry: {\"file\": the APK file name, \"apks\": the APKs that ship it (auth-lab.apk, tools-lab.apk), \"date\": YYYY-MM-DD, \"reason\": what it is and what we wait for}. Empty on 22 November 2026: every shipped file passes. An entry whose file passes (or is gone) fails the build, so remove it then.",
+  "exceptions": []
+}

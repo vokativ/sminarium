@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "note": "The ONE list of how both ACP brokers decide what is a credential in a frame (docs/ACP.md section 10; review S1-02, S2-01, FC4-1-03, R5-2-01). The app broker (AcpFrames.useRules, shipped as the APK asset assets/acp_redaction_rules.json) and agentd's broker (acp_broker.load_redaction_rules, installed next to acp_broker.py) load this file at runtime; neither carries a copy, and either refuses to start its ACP broker when the file is missing or invalid. Two structural rules and a list of value shapes, so a new provider's spelling is not a new patch. (1) KEY NAMES: a key is normalized (lower case, every character that is not a-z or 0-9 removed: Set-Cookie -> setcookie, MISTRAL_API_KEY -> mistralapikey) and is a credential name when it CONTAINS any of credential_name_parts, unless the whole normalized name is in not_credential_names. The value of a credential name is masked whatever its shape, every string, number and boolean below it, except: a value that holds only booleans and null is a flag, not a secret (auth: {terminal: false}); and under a name that ends in one of count_name_suffixes (inputTokens, max_tokens) a value without a string is a count. (2) OAuth records: access and refresh are common words, so they are credentials only beside a sibling key of an OAuth record (oauth.sibling_names); under a parent whose name is a credential name, the whole value is masked by rule (1) already. (2b) JSON SCHEMAS (FC6-1-01, FC7-01): there is exactly ONE place where a frame holds a schema: the value at schema.request.path of a frame whose method is schema.request.method and that has an id (an elicitation/create request from the agent, params.requestedSchema). A key of that name anywhere else (rawOutput.inputSchema, a tool definition the broker never relays) is an ordinary key. Inside that schema only the KEYS of a name map (schema.name_maps: properties, patternProperties, $defs, definitions, dependentSchemas, dependentRequired) are exempt from rules (1) and (2), because they are field names (an elicitation's author_name, tokenizer and password_hint are ordinary form fields, and masking their type would make the form unusable); the value of a name map's key is a schema again, and so is the value of a key in schema.subschema_keywords (items, oneOf, not ...). Every other key (default, examples, const, enum, x-*, _meta, an unknown keyword) is an ordinary key and holds ordinary data: rules (1) to (3) apply to it as everywhere. The text shapes of rule (3) apply to every string, and the protocol-key and base64-data exceptions (protocol_keys, an image's data) apply only outside a schema. These names are case sensitive, as written in JSON Schema. (3) VALUE SHAPES: well-known credential formats found inside any text, matched by value_shapes.shapes (regular expressions written in the syntax both Java and Python 3.11 read; {START} stands for value_shapes.start; a shape with a named group (?<v>...) masks only that group, else its whole match). The older shapes (sk-, sk-ant-, ghp_, AIza, xox, JWT, PEM, ...) are the offline baseline of Redactor.java and acp_redact.py, which also serve the app's byte stream before this file is loaded; the shapes listed here are applied on top of them by both, as soon as the file is loaded. All of it is checked by the cases of lab/client/tests/acp_redaction_object_cases.json, which both brokers run.",
+  "normalize": "lower case, every character other than a-z and 0-9 removed",
+  "credential_name_parts": [
+    "token", "secret", "password", "passwd", "credential", "apikey", "accesskey", "privatekey", "sessionkey",
+    "auth", "cookie", "bearer"
+  ],
+  "not_credential_names": [
+    "author", "authors", "authority", "authmethods"
+  ],
+  "count_name_suffixes": [
+    "tokens", "tokencount"
+  ],
+  "oauth": {
+    "ambiguous_names": ["access", "refresh"],
+    "sibling_names": ["access", "refresh", "expires", "expiresat", "expiresin", "tokentype", "accountid", "idtoken"]
+  },
+  "schema": {
+    "request": {"method": "elicitation/create", "path": ["params", "requestedSchema"]},
+    "name_maps": ["properties", "patternProperties", "$defs", "definitions", "dependentSchemas", "dependentRequired"],
+    "subschema_keywords": [
+      "items", "prefixItems", "additionalItems", "additionalProperties", "unevaluatedItems", "unevaluatedProperties",
+      "contains", "propertyNames", "not", "if", "then", "else", "allOf", "anyOf", "oneOf"
+    ]
+  },
+  "protocol_keys": [
+    "jsonrpc", "method", "sessionId", "toolCallId", "optionId", "messageId", "sessionUpdate", "type", "kind", "status",
+    "stopReason", "mimeType", "id", "uri"
+  ],
+  "value_shapes": {
+    "start": "(?:(?<![A-Za-z0-9])|(?<=\\\\[nrtbf])|(?<=%[0-9A-Fa-f]{2}))",
+    "shapes": [
+      {"name": "AWS access key id (AKIA, ASIA, AGPA, AIDA, AROA, ANPA, ANVA, ABIA, ACCA)",
+       "pattern": "{START}(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA|ANVA|ABIA|ACCA)[0-9A-Z]{16}"},
+      {"name": "AWS secret access key right after an access key id",
+       "pattern": "{START}(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA|ANVA|ABIA|ACCA)[0-9A-Z]{16}(?:\\\\[nrt]|[^A-Za-z0-9/+]){1,8}(?<v>[A-Za-z0-9/+]{40})(?![A-Za-z0-9/+])"},
+      {"name": "AWS secret access key right before an access key id",
+       "pattern": "(?<![A-Za-z0-9/+])(?<v>[A-Za-z0-9/+]{40})(?![A-Za-z0-9/+])(?:\\\\[nrt]|[^A-Za-z0-9/+]){1,8}(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA|ANVA|ABIA|ACCA)[0-9A-Z]{16}"},
+      {"name": "Azure storage account key",
+       "pattern": "(?<=AccountKey=)[A-Za-z0-9+/]{40,}={0,2}"},
+      {"name": "unsigned JWT (alg none: header.payload.)",
+       "pattern": "eyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\."},
+      {"name": "Slack app-level token",
+       "pattern": "xapp-[0-9]-[A-Za-z0-9]{4,}-[0-9]{6,}-[A-Za-z0-9]{16,}"},
+      {"name": "Slack incoming webhook URL",
+       "pattern": "hooks\\.slack\\.com/services/T[A-Za-z0-9]{6,}/B[A-Za-z0-9]{6,}/[A-Za-z0-9]{16,}"},
+      {"name": "Google OAuth client secret",
+       "pattern": "GOCSPX-[A-Za-z0-9_-]{20,}"},
+      {"name": "SendGrid API key",
+       "pattern": "SG\\.[A-Za-z0-9_-]{16,}\\.[A-Za-z0-9_-]{16,}"},
+      {"name": "DigitalOcean token",
+       "pattern": "{START}do[opr]_v1_[a-f0-9]{64}"},
+      {"name": "Shopify token",
+       "pattern": "{START}shp(?:at|ss|ca|pa)_[a-f0-9]{32}"},
+      {"name": "Docker Hub personal access token",
+       "pattern": "{START}dckr_pat_[A-Za-z0-9_-]{20,}"},
+      {"name": "Groq API key",
+       "pattern": "{START}gsk_[A-Za-z0-9]{40,}"},
+      {"name": "xAI API key",
+       "pattern": "{START}xai-[A-Za-z0-9]{40,}"},
+      {"name": "Perplexity API key",
+       "pattern": "{START}pplx-[A-Za-z0-9]{40,}"}
+    ]
+  }
+}

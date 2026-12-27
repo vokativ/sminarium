@@ -1,0 +1,1476 @@
+#!/usr/bin/env python3
+"""wscheck: run the workstation test block as parallel processes, one per test file (or per shard of a big file).
+
+  scripts/wscheck                       the whole block (same as --all); run it once before a push
+  scripts/wscheck --all [--jobs N]
+  scripts/wscheck --changed [--base REF]   only what scripts/testplan.py maps from the changed paths (default base origin/main)
+  scripts/wscheck --target T [--target T]  explicit targets (see below)
+  scripts/wscheck --list ...            print the targets with their estimated seconds and exit; runs nothing
+  scripts/wscheck --lock-status         print `free` or `busy <holder>` for the full-run lock and exit
+
+The block is the one in docs/HARDENING_BACKLOG.md section 4: the steps go-vet, py-compile, redactor, app-compile, verify-only-tools and
+verify-only-auth, plus every unittest directory of that block, expanded to one process per test_*.py file.
+
+Targets (the same syntax scripts/test_mapping.json uses for its "ws" lists), paths relative to the repo root:
+  lab/client/tests/test_client.py                one test file
+  lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest   one test class of a file
+  lab/linux-vm/tests                             a test directory: one target per test_*.py file in it
+  step:go-vet | step:py-compile | step:redactor | step:app-compile | step:verify-only-tools | step:verify-only-auth
+
+Shards. scripts/test_mapping.json may hold  "shards": {"<test file>": ["ClassA", "ClassB"]}. A file listed there is not
+run as one process. It runs as one process per listed class (`python3 -m unittest discover -s <dir> -p <file> -k '*.ClassA.*'`)
+plus ONE remainder process, named `<file>::(rest)`, that runs every test whose class is not listed. unittest has no way to
+exclude a class with -k, so the remainder is `python3 -c <driver>`: the driver loads the file with unittest's own discovery,
+drops the tests of the listed classes, and runs the rest with the normal text runner (same `Ran N tests` summary, same
+setUpClass handling). A class that is named in "shards" but does not exist runs zero tests, which unittest reports as a
+failure, so a stale shard list is noticed. A class added to the file later lands in the remainder and still runs.
+"serial": a list of targets (a target name, a test file, or a directory) that must not overlap anything else; they run one
+at a time after the parallel pool has finished.
+
+Scheduling: longest first, using the seconds of the last passing run of that target in the results ledger, else a built-in
+table of seconds measured on 4 November 2026, else a flat estimate. Every target is its own process group
+(start_new_session). Ctrl-C, SIGTERM, SIGHUP or a per-target timeout (--timeout, default 1800 s) sends SIGTERM and then
+SIGKILL to every group. Children get PBA_LEDGER=off; this process writes one ledger row per target (backend ws, runner
+wscheck, task = target name).
+
+Ownership marker and containment. Every target child gets the environment variable
+  WSCHECK_RUN=<wscheck pid>:<start time of that pid in clock ticks (field 22 of /proc/<pid>/stat)>:<target index>
+The environment survives setsid, start_new_session and `systemd-run --scope`. When a target ends (pass, fail, timeout or
+interrupt) wscheck sweeps /proc for every process, in any session and any group, whose environ carries that target's
+marker, sends SIGTERM and SIGKILL to what is still alive 3 s later. On Ctrl-C, SIGTERM or SIGHUP the sweep covers every
+marker of this run. That is what ends AcpServe JVMs and fake-agent tool children that were started in their own session.
+
+Scope containment. The marker does not survive a child that clears its environment (`env -i`), so each target also runs in its
+own transient systemd user scope when `systemd-run --user --scope --quiet --expand-environment=no true` works (probed once per run):
+  systemd-run --user --scope --quiet --collect --expand-environment=no --unit=wscheck-<wscheck pid>-<start ticks>-<target index> -- <argv>
+In --scope mode systemd-run moves itself into the new scope and then execs the command, so the pid, the process group and
+the session of the target stay the ones wscheck started. Every descendant stays in the scope's cgroup, whatever it does with
+its environment, its session or its process group, unless it starts a systemd unit of its own. That unit keeps the marker only when
+the starter passes its environment on, so the workstation launcher (lab/client/tests/workstation_agentd.py, whose agentd starts every ACP adapter
+and probe in a `systemd-run --scope` of its own with a minimal environment) does two things when WSCHECK_RUN is set: it names all its units
+agentd-wsc<pid>x<ticks>x<index>x<tag>-<kind>-<id>.scope, after the wscheck run and target that own them, and it puts WSCHECK_RUN into
+the environment of each systemd-run. When a target ends (any outcome) and on interrupt: SIGTERM to the group, then `systemctl --user kill
+--signal=SIGTERM <unit>.scope`, wait up to 3 s for the cgroup (cgroup.procs under /sys/fs/cgroup, zombies not counted) to empty, `systemctl
+--user kill --signal=SIGKILL`, wait up to 2 s, `systemctl --user stop`; then the same sequence for every loaded unit that matches
+agentd-wsc<pid>x<ticks>x<index>x* of that target (one listing, all of them at once, one more listing afterwards; on interrupt every index of this
+run); then the marker sweep. Fail closed: a process that is still alive after that (in a cgroup or carrying the marker), or a unit
+list that cannot be read, turns the target's outcome into FAIL with the note `processes survived cleanup: <pids>`, even when its tests passed. Without
+systemd-run --user wscheck runs the targets as before and prints one warning that children which clear their environment
+cannot be contained.
+
+Preflight: a process is an orphan of an earlier wscheck run only when its /proc/<pid>/environ has WSCHECK_RUN and the
+wscheck pid in it is gone (or now has another start time). Orphans are listed; --kill-orphans sends them SIGTERM (the
+environ is read again right before each signal); without it the run refuses (exit 2). A second session may run wscheck at
+the same time (parallel worktrees), so what belongs to a test that is still running never blocks: a process whose marker names
+a wscheck run that is alive is ignored entirely, and so is a process whose command line only contains
+com.vokativ.phoneagent.authlab.AcpServe, fake_acp_agent.py or workstation_agentd.py, has no marker and has a live parent that is
+neither pid 1 nor a `systemd --user` manager (someone's plain `python3 -m unittest` run). Only such a look-alike that was
+reparented to pid 1 or to the user manager (its starter is gone, so whose it is is unknown) is listed, never signalled, and makes
+the run refuse (exit 2), even with --kill-orphans. Text that looks like a marker in an argument or another variable does not count.
+Scopes of the same naming (wscheck-<pid>-<ticks>-<index>.scope) and units of the targets' launchers (agentd-wsc<pid>x<ticks>x<index>x*.scope, see
+above) whose wscheck pid is gone or has another start time are owned leftovers too: --kill-orphans stops them (SIGTERM, 3 s, SIGKILL, 2 s,
+stop), without it the run refuses (exit 2) and lists them. A scope or unit of a wscheck run that is still alive is never touched, and a unit with
+any other name (another session's agentd-ws<random>-* units included) never is.
+
+Output: a table sorted by seconds (descending), the total wall time, skips and failures. Each failing target keeps its full
+output in a log under a temporary directory and the log path is printed; logs of passing targets are deleted.
+
+Full-run lock. Two full runs on one workstation overlap badly (shared ports, JVMs, CPU), so --all (and the bare command) takes an
+exclusive flock on ${WSCHECK_LOCK:-${XDG_RUNTIME_DIR:-/tmp}/phone-agent-wscheck-all.lock} after the arguments are parsed and before
+preflight, and holds it until the process exits (also when it is killed: the kernel drops the flock). The holder is written to
+<lock>.holder (pid, who = user@host, cwd, started_utc) once the lock is held and removed on exit. While another full run holds it
+wscheck prints one line `wscheck: full run busy (<holder>), waiting up to N s` and polls quietly for WSCHECK_LOCK_WAIT seconds
+(default 3600); on timeout it exits 75 without running anything. --changed, --target and --list never take the lock.
+WSCHECK_LOCK_WAIT must be a finite number >= 0 (0 = try once); NaN, inf and negative values exit 2 before anything runs.
+Handoff: a caller that already holds the lock (scripts/batchcheck) starts wscheck with the locked file descriptor inherited and
+WSCHECK_LOCK_FD=<fd>. wscheck then takes, writes and releases nothing, provided the fd is the same file as the lock path
+(st_dev/st_ino) and flock(LOCK_EX|LOCK_NB) on it succeeds (it does for the holder's own open file description); otherwise the
+variable is ignored and the lock is taken as usual, so a forged or stale value cannot bypass it.
+
+Exit codes: 0 every selected target has exactly one outcome and every outcome is PASS; 1 a target failed, errored, timed
+out or could not be started, or a selected target has no outcome or more than one (the names are printed); 2 bad usage,
+unknown target or refused/failed preflight; 75 full-run lock wait timed out; 130 interrupted by SIGINT; 143 by SIGTERM (129 by SIGHUP).
+"""
+
+import argparse
+import collections
+import contextlib
+import dataclasses
+import errno
+import fcntl
+import json
+import math
+import os
+import pathlib
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+SCRIPTS = REPO / "scripts"
+MAPPING = SCRIPTS / "test_mapping.json"
+
+# The unittest directories of the docs/HARDENING_BACKLOG.md section 4 block, in the order the block runs them.
+BLOCK_TEST_DIRS = (
+    "lab/linux-vm/agentd/tests",
+    "lab/linux-vm/tests",
+    "lab/client/tests",
+    "lab/android-auth-lab/tests",
+    "scripts/tests",
+    "lab/tests",
+)
+STEP_NAMES = ("go-vet", "py-compile", "redactor", "app-compile", "verify-only-tools", "verify-only-auth")
+MARKER_VAR = "WSCHECK_RUN"
+ORPHAN_MARKERS = ("com.vokativ.phoneagent.authlab.AcpServe", "fake_acp_agent.py", "workstation_agentd.py")
+JAVA_HOME_RELATIVE = ".local/share/mise/installs/java/temurin-17"
+DEFAULT_TIMEOUT = 1800.0
+UNKNOWN_SECONDS = 10.0
+KILL_GRACE = 3.0
+LOCK_POLL = 0.5  # seconds between attempts to take the full-run lock
+KILL_WAIT = 2.0  # seconds to wait for SIGKILLed processes to disappear
+SCOPE_CALL_TIMEOUT = 15.0  # one systemctl / systemd-run call
+CGROUP_ROOT = "/sys/fs/cgroup"
+
+# Seconds of one serial run of each target, measured on 4 November 2026 (private-artifacts/testing-throughput/ws-per-file-timing.txt).
+# Only a starting order: a ledger row of an earlier wscheck run replaces a value as soon as one exists.
+SEED_SECONDS = {
+    "step:go-vet": 1,
+    "step:py-compile": 4,
+    "step:redactor": 20,
+    "step:app-compile": 4,
+    "step:verify-only-tools": 7,
+    "step:verify-only-auth": 72,
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py": 108,
+    "lab/android-auth-lab/tests/test_acp_broker.py": 32,
+    "lab/android-auth-lab/tests/test_acp_core.py": 158,
+    "lab/android-auth-lab/tests/test_acp_follower.py": 6,
+    "lab/android-auth-lab/tests/test_acp_gaps.py": 51,
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py": 15,
+    "lab/android-auth-lab/tests/test_acp_suite.py": 1389,
+    "lab/android-auth-lab/tests/test_client_repack.py": 5,
+    "lab/android-auth-lab/tests/test_glibc_compat_dns.py": 4,
+    "lab/android-auth-lab/tests/test_jobserver.py": 56,
+    "lab/android-auth-lab/tests/test_logins.py": 67,
+    "lab/android-auth-lab/tests/test_phone_link.py": 202,
+    "lab/android-auth-lab/tests/test_runner_common.py": 5,
+    "lab/android-auth-lab/tests/test_split_device_check.py": 16,
+    "lab/android-auth-lab/tests/test_vibe_signin.py": 6,
+    "lab/client/tests/test_acp_agentd.py": 373,
+    "lab/client/tests/test_acpclient.py": 68,
+    "lab/client/tests/test_acp_conformance_guard.py": 5,
+    "lab/client/tests/test_acp_end_to_end.py": 576,
+    "lab/client/tests/test_client.py": 149,
+    "lab/client/tests/test_fake_acp_agent.py": 29,
+    "lab/client/tests/test_phonelink.py": 71,
+}
+
+# Run by `python3 -c` for the remainder of a sharded file: every test whose class is not named in argv[3].
+REMAINDER_DRIVER = """\
+import sys, unittest
+directory, pattern, skipped = sys.argv[1], sys.argv[2], set(filter(None, sys.argv[3].split(",")))
+def flatten(suite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from flatten(item)
+        else:
+            yield item
+loaded = unittest.defaultTestLoader.discover(directory, pattern=pattern)
+suite = unittest.TestSuite(t for t in flatten(loaded) if type(t).__name__ not in skipped)
+sys.exit(0 if unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful() else 1)
+"""
+
+# compile() runs the compiler's own checks (symbol table, `return` outside a function, `nonlocal` at module level) that
+# ast.parse skips, and writes no bytecode.
+PY_COMPILE_CODE = """\
+import sys
+bad = 0
+for path in sys.argv[1:]:
+    try:
+        compile(open(path, 'rb').read(), path, 'exec', dont_inherit=True)
+    except (SyntaxError, ValueError) as error:
+        bad += 1
+        print(f'{path}: {type(error).__name__}: {error}', file=sys.stderr)
+sys.exit(1 if bad else 0)
+"""
+
+REDACTOR_SCRIPT = """\
+set -eo pipefail
+classes=$(mktemp -d "${TMPDIR:-/tmp}/wscheck-redactor.XXXXXX")
+trap 'rm -rf "$classes"' EXIT
+javac -d "$classes" lab/android-auth-lab/src/Redactor.java lab/android-auth-lab/tests/RedactorCheck.java lab/android-auth-lab/tests/RedactorFuzz.java
+java -cp "$classes" com.vokativ.phoneagent.authlab.RedactorCheck
+java -cp "$classes" com.vokativ.phoneagent.authlab.RedactorFuzz
+"""
+
+REMAINDER_SUFFIX = "(rest)"
+
+
+class UsageError(Exception):
+    """A bad target, mapping or option: exit 2."""
+
+
+class Interrupted(BaseException):
+    """Raised by the signal handler in the main thread; carries the signal number."""
+
+    def __init__(self, signum):
+        super().__init__(signum)
+        self.signum = signum
+
+
+@dataclasses.dataclass
+class Target:
+    name: str
+    argv: list
+    kind: str  # "unit" | "step"
+    file: str = None  # the test file of a unit target
+    allow_empty: bool = False  # the remainder of a sharded file may legitimately run nothing
+    est: float = UNKNOWN_SECONDS
+
+
+@dataclasses.dataclass
+class Outcome:
+    target: Target
+    result: str  # PASS | FAIL | TIMEOUT | CANCELLED
+    rc: int = None
+    seconds: float = 0.0
+    ran: int = None
+    skipped: int = None
+    failures: int = None
+    errors: int = None
+    log: str = None
+    note: str = ""
+
+
+# ---------------------------------------------------------------- mapping
+
+def load_mapping(path=MAPPING):
+    """{"shards": {file: [class, ...]}, "serial": [target, ...]} from the planner's mapping file; defaults when the file is absent."""
+    path = pathlib.Path(path)
+    if not path.exists():
+        return {"shards": {}, "serial": []}
+    try:
+        data = json.loads(path.read_text())
+    except ValueError as error:
+        raise UsageError(f"{path}: not valid JSON: {error}")
+    shards = data.get("shards") or {}
+    serial = data.get("serial") or []
+    if not isinstance(shards, dict) or not all(isinstance(v, list) and all(isinstance(c, str) for c in v) for v in shards.values()):
+        raise UsageError(f'{path}: "shards" must map a test file to a list of class names')
+    if not isinstance(serial, list) or not all(isinstance(s, str) for s in serial):
+        raise UsageError(f'{path}: "serial" must be a list of target strings')
+    return {"shards": {os.path.normpath(k): v for k, v in shards.items()}, "serial": [_normalize_spec(s) for s in serial]}
+
+
+def _normalize_spec(spec):
+    return spec if spec.startswith("step:") or "::" in spec else os.path.normpath(spec)
+
+
+# ---------------------------------------------------------------- targets
+
+def unit_target(rel_file, cls=None):
+    directory, name = os.path.split(rel_file)
+    argv = [sys.executable, "-m", "unittest", "discover", "-s", directory or ".", "-p", name]
+    if cls:
+        argv += ["-k", f"*.{cls}.*"]
+    return Target(name=f"{rel_file}::{cls}" if cls else rel_file, argv=argv, kind="unit", file=rel_file)
+
+
+def remainder_target(rel_file, listed):
+    directory, name = os.path.split(rel_file)
+    return Target(name=f"{rel_file}::{REMAINDER_SUFFIX}", argv=[sys.executable, "-c", REMAINDER_DRIVER, directory or ".", name, ",".join(listed)],
+                  kind="unit", file=rel_file, allow_empty=True)
+
+
+def expand_file(rel_file, shards):
+    """A test file as one target, or, when the mapping shards it, one target per listed class plus the remainder."""
+    classes = shards.get(rel_file)
+    if not classes:
+        return [unit_target(rel_file)]
+    return [unit_target(rel_file, cls) for cls in classes] + [remainder_target(rel_file, classes)]
+
+
+def step_target(name, repo=REPO):
+    if name == "go-vet":
+        argv = ["go", "-C", "lab/android-auth-lab/native/ptyrun", "vet", "./..."]
+    elif name == "py-compile":
+        listed = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "*.py"], capture_output=True, check=True).stdout
+        files = [f for f in listed.decode().split("\0") if f and (pathlib.Path(repo) / f).exists()]
+        argv = [sys.executable, "-c", PY_COMPILE_CODE] + files
+    elif name == "redactor":
+        argv = ["bash", "-c", REDACTOR_SCRIPT]
+    elif name == "app-compile":
+        argv = [sys.executable, "lab/android-auth-lab/build.py", "--compile-check"]
+    elif name == "verify-only-tools":
+        argv = [sys.executable, "lab/android-tools-lab/build.py", "--verify-only"]
+    elif name == "verify-only-auth":
+        argv = [sys.executable, "lab/android-auth-lab/build.py", "--verify-only"]
+    else:
+        raise UsageError(f"unknown step 'step:{name}' (known: {', '.join('step:' + s for s in STEP_NAMES)})")
+    return Target(name=f"step:{name}", argv=argv, kind="step")
+
+
+def expand_dir(rel_dir, shards, repo=REPO):
+    files = sorted(p.name for p in (pathlib.Path(repo) / rel_dir).glob("test_*.py"))
+    if not files:
+        raise UsageError(f"{rel_dir}: no test_*.py files")
+    targets = []
+    for name in files:
+        targets += expand_file(os.path.normpath(os.path.join(rel_dir, name)), shards)
+    return targets
+
+
+def relative_to_repo(path, repo=REPO):
+    path = os.path.normpath(path)
+    if os.path.isabs(path):
+        try:
+            path = os.path.relpath(path, repo)
+        except ValueError:
+            pass
+    return path
+
+
+def expand_spec(spec, mapping, repo=REPO):
+    """One target string (planner syntax) to its targets."""
+    if spec.startswith("step:"):
+        return [step_target(spec[len("step:"):], repo)]
+    path, sep, cls = spec.partition("::")
+    rel = relative_to_repo(path, repo)
+    full = pathlib.Path(repo) / rel
+    if sep:
+        if not cls or not full.is_file():
+            raise UsageError(f"unknown target '{spec}': need an existing test file before '::'")
+        return [unit_target(rel, cls)]
+    if full.is_dir():
+        return expand_dir(rel, mapping["shards"], repo)
+    if full.is_file():
+        return expand_file(rel, mapping["shards"])
+    raise UsageError(f"unknown target '{spec}': not a test file, a test directory or a step")
+
+
+def block_targets(mapping, repo=REPO):
+    """The whole docs/HARDENING_BACKLOG.md section 4 block."""
+    specs = [f"step:{name}" for name in STEP_NAMES] + list(BLOCK_TEST_DIRS)
+    return resolve(specs, mapping, repo)
+
+
+def resolve(specs, mapping, repo=REPO):
+    """Targets of the given specs, each name once, in the order first seen."""
+    seen, result = set(), []
+    for spec in specs:
+        for target in expand_spec(spec, mapping, repo):
+            if target.name not in seen:
+                seen.add(target.name)
+                result.append(target)
+    return result
+
+
+def changed_specs(base):
+    """The ws targets scripts/testplan.py maps from the changed paths, or None for 'run everything'."""
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        import testplan
+    except ImportError as error:
+        raise UsageError(f"--changed needs scripts/testplan.py: {error}")
+    finally:
+        sys.path.pop(0)
+    ws = testplan.plan(testplan.changed_paths(base))["ws"]
+    return None if ws == "all" else list(ws)
+
+
+def is_serial(target, serial):
+    """True when a "serial" entry names the target, its test file, or a directory above its test file."""
+    for entry in serial:
+        if entry == target.name or entry == target.file:
+            return True
+        if target.file and target.file.startswith(entry.rstrip("/") + "/"):
+            return True
+    return False
+
+
+# ---------------------------------------------------------------- order
+
+def last_known_seconds(rows):
+    """{target: seconds} of the latest passing wscheck row per target in ledger rows (oldest first)."""
+    known = {}
+    for row in rows:
+        if row.get("backend") == "ws" and row.get("runner") == "wscheck" and row.get("result") == "PASS" and isinstance(row.get("seconds"), (int, float)):
+            known[row.get("task")] = float(row["seconds"])
+    return known
+
+
+def estimate(target, known, shards, seed=None):
+    """Seconds a target is expected to take: ledger, else seed table, else a share of its file, else a flat guess."""
+    seed = SEED_SECONDS if seed is None else seed
+    for table in (known, seed):
+        if target.name in table:
+            return float(table[target.name])
+    if target.file:
+        count = len(shards.get(target.file, ())) + 1
+        for table in (known, seed):
+            if target.file in table:
+                return float(table[target.file]) / count
+    return UNKNOWN_SECONDS
+
+
+def order_targets(targets, known, shards, seed=None):
+    """Sets .est on every target and returns them longest first (ties by name)."""
+    for target in targets:
+        target.est = estimate(target, known, shards, seed)
+    return sorted(targets, key=lambda t: (-t.est, t.name))
+
+
+# ---------------------------------------------------------------- parsing
+
+_RAN = re.compile(r"^Ran (\d+) tests? in ([0-9.]+)s[ \t]*$", re.M)
+_VERDICT = re.compile(r"\s*(OK|FAILED|NO TESTS RAN)\b[ \t]*(?:\(([^)\n]*)\))?")
+
+
+def parse_summary(text):
+    """unittest's stderr summary: {"ran", "seconds", "ok", "failures", "errors", "skipped"}; None when there is none.
+
+    Reads the last `Ran N tests in Xs` line that is followed by OK, FAILED (...) or NO TESTS RAN, so a nested unittest
+    run whose output a test printed does not shadow the real summary.
+    """
+    for match in reversed(list(_RAN.finditer(text))):
+        verdict = _VERDICT.match(text, match.end())
+        if not verdict:
+            continue
+        counts = {key.strip(): int(value) for key, value in re.findall(r"([a-z][a-z ]*)=(\d+)", verdict.group(2) or "")}
+        return {"ran": int(match.group(1)), "seconds": float(match.group(2)), "ok": verdict.group(1) == "OK",
+                "failures": counts.get("failures", 0), "errors": counts.get("errors", 0), "skipped": counts.get("skipped", 0)}
+    return None
+
+
+# ---------------------------------------------------------------- environment
+
+def child_env(base=None, home=None):
+    """The block's environment (JAVA_HOME and PATH of mise temurin-17) plus PBA_LEDGER=off so fake runs never land in the ledger."""
+    env = dict(os.environ if base is None else base)
+    java = pathlib.Path(home) / JAVA_HOME_RELATIVE if home else pathlib.Path.home() / JAVA_HOME_RELATIVE
+    env["JAVA_HOME"] = str(java)
+    env["PATH"] = f"{java}/bin:{env.get('PATH', '')}"
+    env["PBA_LEDGER"] = "off"
+    env.pop("WSCHECK_LOCK_FD", None)  # the inherited lock fd is for the wscheck that batchcheck starts, not for tests below it
+    return env
+
+
+# ---------------------------------------------------------------- ownership marker
+
+def _stat_fields(pid, proc="/proc"):
+    """Fields 3.. of /proc/<pid>/stat (index 0 is the state, index 19 the start time), or None when the process is gone."""
+    try:
+        with open(f"{proc}/{pid}/stat", "rb") as f:
+            stat = f.read().decode(errors="replace")
+        return stat[stat.rindex(")") + 2:].split()
+    except (OSError, ValueError):
+        return None
+
+
+def proc_start_ticks(pid, proc="/proc"):
+    """Start time of a process in clock ticks since boot (field 22 of /proc/<pid>/stat), or None when it is gone."""
+    fields = _stat_fields(pid, proc)
+    try:
+        return int(fields[19]) if fields else None
+    except (IndexError, ValueError):
+        return None
+
+
+def run_identity(pid=None, proc="/proc"):
+    """`<pid>:<start ticks>` of a wscheck process: the first two parts of every marker it hands to its targets."""
+    pid = os.getpid() if pid is None else pid
+    ticks = proc_start_ticks(pid, proc)
+    if ticks is None:
+        raise OSError(f"cannot read the start time of pid {pid} from {proc}")
+    return f"{pid}:{ticks}"
+
+
+_MARKER = re.compile(r"([0-9]+):([0-9]+):([0-9]+)")
+
+
+def parse_marker(value):
+    """(wscheck pid, start ticks of that pid, target index) from `pid:ticks:index`, or None when the text is not a marker."""
+    match = _MARKER.fullmatch(value)
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def read_marker(pid, proc="/proc"):
+    """The marker in the environment a process was started with, or None.
+
+    Only a whole environ entry named WSCHECK_RUN counts. The same text in an argument, or inside the value of another
+    variable, is not a marker.
+    """
+    try:
+        with open(f"{proc}/{pid}/environ", "rb") as f:
+            raw = f.read()
+    except OSError:
+        return None
+    prefix = MARKER_VAR.encode() + b"="
+    for entry in raw.split(b"\0"):
+        if entry.startswith(prefix):
+            return parse_marker(entry[len(prefix):].decode(errors="replace"))
+    return None
+
+
+def marker_is_stale(marker, proc="/proc"):
+    """True when the wscheck run that wrote the marker is gone: its pid does not exist, is a zombie, or has another start time."""
+    pid, ticks, _ = marker
+    fields = _stat_fields(pid, proc)
+    if not fields or fields[0] in ("Z", "X"):
+        return True
+    return proc_start_ticks(pid, proc) != ticks
+
+
+def scan_markers(match, proc="/proc", skip=()):
+    """[(pid, marker)] of every process, in any session and group, whose marker satisfies match(marker)."""
+    found = []
+    for entry in os.listdir(proc):
+        if not entry.isdigit() or int(entry) in skip:
+            continue
+        marker = read_marker(entry, proc)
+        if marker is not None and match(marker):
+            found.append((int(entry), marker))
+    return found
+
+
+def _signal_marked(pids, match, sig, proc, kill):
+    """Signals each pid whose environ still carries a marker satisfying match (read again right before the signal, so a recycled pid is left alone)."""
+    sent = []
+    for pid in sorted(pids):
+        marker = read_marker(pid, proc)
+        if marker is None or not match(marker):
+            continue
+        try:
+            kill(pid, sig)
+            sent.append(pid)
+        except OSError:
+            pass
+    return sent
+
+
+def sweep_markers(match, grace=KILL_GRACE, proc="/proc", kill=os.kill):
+    """SIGTERM every process whose marker satisfies match, wait up to grace seconds, then SIGKILL every one that is still there.
+
+    The SIGKILL round scans /proc again, so a process that was forked while the first ones were shutting down is caught
+    too. Returns the pids that still carry a matching marker KILL_WAIT seconds after SIGKILL ([] when nothing is left).
+    """
+    me = os.getpid()
+    first = {pid for pid, _ in scan_markers(match, proc, skip=(me,))}
+    if not first:
+        return []
+    _signal_marked(first, match, signal.SIGTERM, proc, kill)
+    pending = set(first)
+    deadline = time.monotonic() + grace
+    while pending and time.monotonic() < deadline:
+        pending = {pid for pid in pending if (m := read_marker(pid, proc)) is not None and match(m)}
+        if pending:
+            time.sleep(0.05)
+    last = {pid for pid, _ in scan_markers(match, proc, skip=(me,))}
+    if last:
+        _signal_marked(last, match, signal.SIGKILL, proc, kill)
+        end = time.monotonic() + KILL_WAIT
+        while last and time.monotonic() < end:
+            last = {pid for pid in last if (m := read_marker(pid, proc)) is not None and match(m)}
+            if last:
+                time.sleep(0.05)
+    return sorted(last)
+
+
+# ---------------------------------------------------------------- systemd scopes
+
+_SCOPES_AVAILABLE = None
+_SCOPE_NAME = re.compile(r"wscheck-([0-9]+)-([0-9]+)-([0-9]+)\.scope")
+_NESTED_NAME = re.compile(r"agentd-wsc([0-9]+)x([0-9]+)x([0-9]+)x\S+\.scope")  # lab/client/tests/workstation_agentd.py owned_tag()
+
+
+def _run_tool(argv, timeout=SCOPE_CALL_TIMEOUT):
+    """CompletedProcess of a systemd tool, or None when it cannot be run or does not finish in time."""
+    try:
+        return subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def scopes_available():
+    """True when `systemd-run --user --scope` works here. Probed once per process."""
+    global _SCOPES_AVAILABLE
+    if _SCOPES_AVAILABLE is None:
+        result = _run_tool(["systemd-run", "--user", "--scope", "--quiet", "--expand-environment=no", "true"])
+        _SCOPES_AVAILABLE = result is not None and result.returncode == 0
+    return _SCOPES_AVAILABLE
+
+
+def scope_unit(run_id, index):
+    """Unit name (without .scope) of a target: wscheck-<wscheck pid>-<its start ticks>-<target index>."""
+    return f"wscheck-{run_id.replace(':', '-')}-{index}"
+
+
+def scope_argv(unit, argv):
+    """argv that runs the command as the same process inside a new transient user scope.
+
+    --expand-environment=no: systemd-run otherwise rewrites `$VAR` and `$$` in the command line (a `$$` in `python3 -c` or `bash -c` text became `$`).
+    """
+    return ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--expand-environment=no", f"--unit={unit}", "--", *argv]
+
+
+def executable_exists(name, env, repo):
+    """What Popen would find for argv[0]: looked up in the PATH of env, or relative to repo when it contains a slash."""
+    if "/" in name:
+        path = os.path.join(repo, name)
+        return os.path.isfile(path) and os.access(path, os.X_OK)
+    return shutil.which(name, path=env.get("PATH")) is not None
+
+
+def _list_units(*patterns):
+    """[(unit without .scope, wscheck pid, start ticks, target index)] of the loaded units of these systemd name patterns that are named
+    like a wscheck scope (wscheck-<pid>-<ticks>-<index>) or like a unit of its targets (agentd-wsc<pid>x<ticks>x<index>x<tag>-…); None when systemd cannot be asked."""
+    result = _run_tool(["systemctl", "--user", "list-units", "--type=scope", "--all", "--no-legend", "--plain", "--full", *patterns])
+    if result is None or result.returncode != 0:
+        return None
+    found = []
+    for line in result.stdout.splitlines():
+        parts = line.lstrip("●* \t").split(None, 1)
+        match = (_SCOPE_NAME.fullmatch(parts[0]) or _NESTED_NAME.fullmatch(parts[0])) if parts else None
+        if match:
+            found.append((parts[0][:-len(".scope")], *map(int, match.groups())))
+    return found
+
+
+def list_scopes():
+    """_list_units of every wscheck scope and every unit of the targets' launchers; [] when systemd cannot be asked."""
+    return _list_units("wscheck-*", "agentd-wsc*") or []
+
+
+def scope_cgroup(unit):
+    """Control group path of a scope ('' when the unit is not loaded any more). OSError when systemd cannot answer."""
+    result = _run_tool(["systemctl", "--user", "show", "-p", "ControlGroup", "--value", unit + ".scope"])
+    if result is None or result.returncode != 0:
+        raise OSError(f"systemctl --user show {unit}.scope failed")
+    return result.stdout.strip()
+
+
+def cgroup_pids(path, root=CGROUP_ROOT):
+    """Alive (not zombie) pids in a control group; [] when the group is gone, including when systemd removes it while cgroup.procs is
+    being opened or read (ENODEV, seen when a scope ends under load). OSError when cgroup.procs cannot be read for another reason."""
+    try:
+        with open(os.path.join(root, path.lstrip("/"), "cgroup.procs")) as f:
+            text = f.read()
+    except OSError as error:
+        if error.errno in (errno.ENOENT, errno.ENODEV):
+            return []
+        raise
+    return [pid for pid in map(int, text.split()) if process_alive(pid)]
+
+
+def scope_members(unit):
+    """Alive pids in a scope; [] when it is gone or cannot be read."""
+    try:
+        path = scope_cgroup(unit)
+        return cgroup_pids(path) if path else []
+    except OSError:
+        return []
+
+
+def _pids_by_scope(paths):
+    """{scope name: alive pids} of the scopes among {scope name: cgroup path} that still hold a process. OSError when a cgroup cannot be read."""
+    return {name: pids for name, path in paths.items() if (pids := cgroup_pids(path))}
+
+
+def _wait_all_empty(paths, seconds):
+    """_pids_by_scope after up to seconds, returning as soon as every scope is empty."""
+    end = time.monotonic() + seconds
+    left = _pids_by_scope(paths)
+    while left and time.monotonic() < end:
+        time.sleep(0.05)
+        left = _pids_by_scope(paths)
+    return left
+
+
+def contain_scopes(units, grace=KILL_GRACE):
+    """Ends every process of the scopes (names without .scope) and returns what is still alive in them ([] when they are empty or gone).
+
+    Sequence, for all scopes at once: SIGTERM to every scope that holds a process, wait up to grace seconds for the cgroups to
+    empty, SIGKILL to the ones that did not, wait up to KILL_WAIT seconds, `systemctl --user stop` of each, read the cgroups once
+    more. When systemd or a cgroup cannot be read the answer is not [] but a text naming the unit: an unverifiable scope counts as a survivor.
+    """
+    survivors, paths = [], {}
+    for unit in units:
+        name = unit + ".scope"
+        try:
+            path = scope_cgroup(unit)
+        except OSError as error:
+            survivors.append(f"{name} (not verifiable: {error})")
+            continue
+        if path:
+            paths[name] = path
+    try:
+        for name in _pids_by_scope(paths):
+            _run_tool(["systemctl", "--user", "kill", "--signal=SIGTERM", name])
+        left = _wait_all_empty(paths, grace)
+        if left:
+            for name in left:
+                _run_tool(["systemctl", "--user", "kill", "--signal=SIGKILL", name])
+            _wait_all_empty(paths, KILL_WAIT)
+        for name in paths:
+            _run_tool(["systemctl", "--user", "stop", name])  # also unloads a scope that is already empty, so its name is free again
+        for pids in _pids_by_scope(paths).values():
+            survivors += pids
+    except OSError as error:
+        survivors += [f"{name} (not verifiable: {error})" for name in paths]
+    return survivors
+
+
+def contain_scope(unit, grace=KILL_GRACE):
+    """contain_scopes of one scope."""
+    return contain_scopes([unit], grace)
+
+
+def nested_pattern(run_key, index=None):
+    """systemd glob of the units that the processes of a wscheck run (of one target when index is given) started themselves:
+    agentd-wsc<wscheck pid>x<start ticks>x<target index>x*, the names lab/client/tests/workstation_agentd.py gives its adapter and job scopes."""
+    return f"agentd-wsc{run_key[0]}x{run_key[1]}x{'' if index is None else str(index) + 'x'}*"
+
+
+def nested_units(run_key, index=None):
+    """Names (without .scope) of the loaded units that match nested_pattern; None when systemd cannot be asked."""
+    rows = _list_units(nested_pattern(run_key, index))
+    if rows is None:
+        return None
+    return [unit for unit, pid, ticks, idx in rows if unit.startswith("agentd-wsc") and (pid, ticks) == tuple(run_key[:2]) and index in (None, idx)]
+
+
+def contain_nested(run_key, index=None, grace=KILL_GRACE):
+    """Ends the units named by nested_pattern, after the target's own scope: a launcher that was killed before it stopped its adapter and
+    job scopes leaves them running outside the target's scope and without the marker (a unit has its own cgroup and the adapters clear their
+    environment). Same sequence as contain_scopes; one more listing afterwards catches a unit that appeared while the others were stopped.
+    Returns the pids still alive, or a text when systemd cannot be asked."""
+    units = nested_units(run_key, index)
+    if units is None:
+        return [f"{nested_pattern(run_key, index)} (not listable)"]
+    if not units:
+        return []
+    survivors = contain_scopes(units, grace)
+    again = nested_units(run_key, index)
+    if again is None:
+        return survivors + [f"{nested_pattern(run_key, index)} (not listable)"]
+    return survivors + contain_scopes([u for u in again if u not in units], grace)
+
+
+# ---------------------------------------------------------------- process groups
+
+def _signal_group(pgid, sig):
+    """True when the group existed (and was signalled)."""
+    try:
+        os.killpg(pgid, sig)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return False
+
+
+def group_exists(pgid):
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def terminate_groups(procs, grace=KILL_GRACE):
+    """SIGTERM every process group (each proc leads its own: start_new_session), wait up to grace seconds, then SIGKILL what is left."""
+    live = [p for p in procs if _signal_group(p.pid, signal.SIGTERM)]
+    deadline = time.monotonic() + grace
+    while live and time.monotonic() < deadline:
+        for proc in live:
+            proc.poll()  # reaps a leader that exited, so the zombie does not keep its group alive
+        live = [p for p in live if group_exists(p.pid)]
+        if live:
+            time.sleep(0.05)
+    for proc in live:
+        _signal_group(proc.pid, signal.SIGKILL)
+    for proc in procs:
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+class Runner:
+    """Runs targets as processes in their own groups; kill_all() ends every live group."""
+
+    def __init__(self, env, logdir, timeout=DEFAULT_TIMEOUT, repo=REPO, grace=KILL_GRACE, run_id=None, scopes=None):
+        self.env, self.logdir, self.timeout, self.repo, self.grace = env, pathlib.Path(logdir), timeout, repo, grace
+        self.run_id = run_identity() if run_id is None else run_id  # "<pid>:<start ticks>" of this wscheck process
+        self.run_key = tuple(int(part) for part in self.run_id.split(":"))
+        self.scopes = scopes_available() if scopes is None else scopes  # run every target in its own systemd scope
+        self.lock = threading.Lock()
+        self.live = {}
+        self.units = {}  # target name -> scope unit of a target that is running
+        self.indexes = {}
+        self.cancelled = threading.Event()
+        self.survivors = []  # what kill_all() could not end
+
+    def target_index(self, target):
+        with self.lock:
+            return self.indexes.setdefault(target.name, len(self.indexes))
+
+    def marker(self, target):
+        """The WSCHECK_RUN value of a target: `<wscheck pid>:<its start ticks>:<target index>`."""
+        return f"{self.run_id}:{self.target_index(target)}"
+
+    def unit(self, target):
+        """The scope unit of a target (without .scope)."""
+        return scope_unit(self.run_id, self.target_index(target))
+
+    def sweep(self, target=None):
+        """Ends everything this run owns for the target (every target of the run when none is given) and returns the pids still alive afterwards.
+
+        First the target's scope (every cgroup member, whatever its environment, session or group), then every unit of its own
+        that its processes started (agentd-wsc<pid>x<ticks>x<index>x*, see contain_nested), then every process that carries
+        the run's marker (what a unit of any other name took out of the scope).
+        """
+        survivors = []
+        index = None if target is None else self.target_index(target)
+        if self.scopes:
+            if target is not None:
+                units = [self.unit(target)]
+            else:
+                with self.lock:
+                    units = list(self.units.values())
+            survivors += contain_scopes(units, self.grace)
+            survivors += contain_nested(self.run_key, index, self.grace)
+        survivors += sweep_markers(lambda m: m[:2] == self.run_key and (index is None or m[2] == index), self.grace)
+        return survivors
+
+    def log_path(self, target):
+        return self.logdir / (re.sub(r"[^A-Za-z0-9._-]+", "_", target.name) + ".log")
+
+    def run_target(self, target):
+        """Runs one target to a terminal outcome. A target that cannot be started is a FAIL outcome, not an exception."""
+        log = self.log_path(target)
+        started = time.monotonic()
+        env = dict(self.env)
+        env[MARKER_VAR] = self.marker(target)
+        unit = self.unit(target) if self.scopes else None
+        try:
+            argv = target.argv
+            if unit:
+                if not executable_exists(argv[0], env, self.repo):  # systemd-run would start and then fail; report it like Popen does
+                    raise FileNotFoundError(2, "No such file or directory", argv[0])
+                argv = scope_argv(unit, argv)
+            with self.lock:
+                if self.cancelled.is_set():
+                    return Outcome(target, "CANCELLED")
+                with open(log, "wb") as out:
+                    proc = subprocess.Popen(argv, cwd=self.repo, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+                                            start_new_session=True)
+                self.live[target.name] = proc
+                if unit:
+                    self.units[target.name] = unit
+        except Exception as error:  # log not writable, executable missing or not runnable
+            return Outcome(target, "FAIL", seconds=time.monotonic() - started, note=f"could not start: {type(error).__name__}: {error}")
+        timed_out = False
+        survivors = []
+        try:
+            try:
+                proc.wait(timeout=self.timeout)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+        finally:
+            # Also after a normal exit: a test that left a child behind (fake agent, server, a tool in its own session)
+            # must not outlive its target. The group goes first, then the scope and everything that carries the target's marker.
+            try:
+                terminate_groups([proc], self.grace)
+            finally:
+                try:
+                    survivors = self.sweep(target)
+                finally:
+                    with self.lock:
+                        self.live.pop(target.name, None)
+                        self.units.pop(target.name, None)
+        seconds = time.monotonic() - started
+        text = _tail(log)
+        summary = parse_summary(text) if target.kind == "unit" else None
+        outcome = Outcome(target, "PASS", rc=proc.returncode, seconds=seconds, log=str(log))
+        if summary:
+            outcome.ran, outcome.skipped, outcome.failures, outcome.errors = summary["ran"], summary["skipped"], summary["failures"], summary["errors"]
+        if self.cancelled.is_set():
+            outcome.result = "CANCELLED"
+        elif timed_out:
+            outcome.result, outcome.note = "TIMEOUT", f"killed after {self.timeout:g} s"
+        elif proc.returncode != 0:
+            outcome.result = "FAIL"
+        elif target.kind == "unit" and summary is None:
+            outcome.result, outcome.note = "FAIL", "no unittest summary in the output"
+        elif target.kind == "unit" and summary["ran"] == 0 and not target.allow_empty:
+            outcome.result, outcome.note = "FAIL", "ran zero tests"
+        if survivors and outcome.result != "CANCELLED":
+            left = f"processes survived cleanup: {', '.join(map(str, survivors))}"
+            outcome.note = f"{outcome.note}; {left}" if outcome.note else left
+            if outcome.result == "PASS":
+                outcome.result = "FAIL"
+        if outcome.result == "PASS":
+            log.unlink(missing_ok=True)
+            outcome.log = None
+        return outcome
+
+    def kill_all(self):
+        """Cancels the run: ends every live group, the scope of every live target, then every process carrying any marker of this run.
+
+        Returns the number of groups that were live; what could not be ended is left in self.survivors.
+        """
+        self.cancelled.set()
+        with self.lock:
+            procs = list(self.live.values())
+        terminate_groups(procs, self.grace)
+        self.survivors = self.sweep()
+        return len(procs)
+
+
+def _tail(path, limit=256 * 1024):
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            f.seek(max(0, size - limit))
+            return f.read().decode(errors="replace")
+    except OSError:
+        return ""
+
+
+# ---------------------------------------------------------------- preflight
+
+def read_proc_listing(proc="/proc"):
+    """[(pid, ppid, cmdline)] of every process, from /proc."""
+    listing = []
+    for entry in os.listdir(proc):
+        if not entry.isdigit():
+            continue
+        try:
+            with open(f"{proc}/{entry}/cmdline", "rb") as f:
+                cmdline = f.read().replace(b"\0", b" ").decode(errors="replace").strip()
+            with open(f"{proc}/{entry}/stat", "rb") as f:
+                stat = f.read().decode(errors="replace")
+            ppid = int(stat[stat.rindex(")") + 2:].split()[1])
+        except (OSError, ValueError):
+            continue
+        listing.append((int(entry), ppid, cmdline))
+    return listing
+
+
+def own_tree(listing, self_pid):
+    """pids of this process, its ancestors and its descendants."""
+    parent = {pid: ppid for pid, ppid, _ in listing}
+    mine = {self_pid}
+    pid = self_pid
+    while pid in parent and parent[pid] not in mine and parent[pid] > 0:
+        pid = parent[pid]
+        mine.add(pid)
+    children = collections.defaultdict(list)
+    for pid, ppid, _ in listing:
+        children[ppid].append(pid)
+    stack = [self_pid]
+    while stack:
+        for child in children.get(stack.pop(), ()):
+            if child not in mine:
+                mine.add(child)
+                stack.append(child)
+    return mine
+
+
+def find_orphans(listing, self_pid=None, markers=ORPHAN_MARKERS):
+    """Processes whose command line contains a marker substring and that are not this process, an ancestor of it or a descendant of it.
+
+    A name match is only a candidate: it does not say whose process it is. classify_leftovers decides.
+    """
+    self_pid = os.getpid() if self_pid is None else self_pid
+    mine = own_tree(listing, self_pid)
+    return [(pid, ppid, cmdline) for pid, ppid, cmdline in listing if pid not in mine and any(m in cmdline for m in markers)]
+
+
+def user_managers(listing):
+    """pids of the `systemd --user` managers: the subreapers an orphan of a user's session is reparented to (as pid 1 is for the system)."""
+    found = set()
+    for pid, _, cmdline in listing:
+        words = cmdline.split()
+        if words and os.path.basename(words[0]) == "systemd" and "--user" in words[1:]:
+            found.add(pid)
+    return found
+
+
+def classify_leftovers(listing, self_pid=None, proc="/proc"):
+    """(stale, blocked) among the processes that are not part of this run. Everything else is somebody's running test and is ignored.
+
+    stale: [(pid, ppid, cmdline)], every process whose environ carries the WSCHECK_RUN marker of a wscheck run that is gone.
+    Ignored entirely: a process whose marker names a wscheck run that is alive (a second session, a parallel worktree), and a process
+    that has no marker but a test-server name in its command line and a live parent that is not pid 1 or a user systemd manager.
+    blocked: [(pid, ppid, cmdline, why)], processes with a test-server name and no marker whose parent is gone (reparented to pid 1
+    or to the user manager): whose they are is unknown. Never signalled.
+    """
+    self_pid = os.getpid() if self_pid is None else self_pid
+    mine = own_tree(listing, self_pid)
+    named = {pid for pid, _, _ in find_orphans(listing, self_pid)}
+    managers = user_managers(listing)
+    stale, blocked = [], []
+    for pid, ppid, cmdline in listing:
+        if pid in mine:
+            continue
+        marker = read_marker(pid, proc)
+        if marker is not None:
+            if marker_is_stale(marker, proc):
+                stale.append((pid, ppid, cmdline))
+        elif pid in named and (ppid <= 1 or ppid in managers):
+            where = f"pid {ppid}" if ppid <= 1 else f"the user manager, pid {ppid}"
+            blocked.append((pid, ppid, cmdline, f"no wscheck marker, parent gone: now a child of {where}"))
+    return stale, blocked
+
+
+def process_alive(pid, proc="/proc"):
+    """Alive and not a zombie."""
+    fields = _stat_fields(pid, proc)
+    return bool(fields) and fields[0] != "Z"
+
+
+def preflight(kill_orphans=False, listing=None, kill=os.kill, alive=process_alive, wait=5.0, out=None, proc="/proc", self_pid=None,
+              scope_list=None, contain=contain_scope):
+    """0 when nothing would collide with this run (or --kill-orphans ended every orphan of a finished wscheck run); 2 when the run must refuse.
+
+    Only a process whose environ has the marker of a wscheck run that is gone is ever signalled, and its environ is read
+    again before the signal. Processes of a wscheck run that is alive, and test servers started by a process that is alive (not pid 1 or a
+    user systemd manager), are somebody's running tests and are ignored; test servers without a marker whose parent is gone are listed and make the run refuse.
+    """
+    out = out or sys.stderr
+    listing = read_proc_listing(proc) if listing is None else listing
+    stale, blocked = classify_leftovers(listing, self_pid, proc)
+    stale_scopes = [(unit, pid) for unit, pid, ticks, index in (list_scopes() if scope_list is None else scope_list)
+                    if marker_is_stale((pid, ticks, index), proc)]
+    if not stale and not blocked and not stale_scopes:
+        return 0
+    print("wscheck: processes are alive that would collide with this run (ports, files):", file=out)
+    for pid, ppid, cmdline in stale:
+        print(f"  pid {pid} (parent {ppid}), left by a wscheck run that is gone: {cmdline[:200]}", file=out)
+    for pid, ppid, cmdline, why in blocked:
+        print(f"  pid {pid} (parent {ppid}), not ours to signal ({why}): {cmdline[:200]}", file=out)
+    for unit, pid in stale_scopes:
+        members = scope_members(unit)
+        print(f"  scope {unit}.scope, left by a wscheck run that is gone (pid {pid}): "
+              f"{('holds pid ' + ', '.join(map(str, members))) if members else 'no process alive in it'}", file=out)
+    survivors, changed = [], []
+    if stale and kill_orphans:
+        targeted = []
+        for pid, _, _ in stale:
+            marker = read_marker(pid, proc)
+            if marker is None or not marker_is_stale(marker, proc):
+                if alive(pid):
+                    print(f"wscheck: pid {pid} no longer carries the marker of a finished run; not signalled", file=out)
+                    changed.append(pid)
+                continue
+            targeted.append(pid)
+            try:
+                kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            except OSError as error:
+                print(f"wscheck: cannot signal pid {pid}: {error}", file=out)
+        deadline = time.monotonic() + wait
+        survivors = [pid for pid in targeted if alive(pid)]
+        while survivors and time.monotonic() < deadline:
+            time.sleep(0.1)
+            survivors = [pid for pid in survivors if alive(pid)]
+        if not survivors:
+            print(f"wscheck: sent SIGTERM to {len(targeted)} orphan(s) of finished wscheck runs; all gone", file=out)
+    if stale_scopes and kill_orphans:
+        left = []
+        for unit, _ in stale_scopes:
+            left += contain(unit)
+        survivors += left
+        if not left:
+            print(f"wscheck: stopped {len(stale_scopes)} scope(s) of finished wscheck runs; nothing alive in them", file=out)
+    if blocked:
+        print("wscheck: refusing to start: the process(es) marked 'not ours to signal' match a test-server name, carry no marker and have lost their parent,",
+              file=out)
+        print("  so whose they are is unknown; wscheck never signals them, not even with --kill-orphans. Stop them yourself.", file=out)
+    if survivors:
+        print(f"wscheck: still alive after SIGTERM and {wait:g} s: {', '.join(map(str, survivors))}", file=out)
+        return 2
+    if blocked or changed:
+        return 2
+    if (stale or stale_scopes) and not kill_orphans:
+        print("wscheck: refusing to start; stop them or pass --kill-orphans", file=out)
+        return 2
+    return 0
+
+
+# ---------------------------------------------------------------- run
+
+def _on_signal(signum, _frame):
+    raise Interrupted(signum)
+
+
+class Run:
+    def __init__(self, runner, jobs, serial, record, say=print):
+        self.runner, self.jobs, self.serial, self.record, self.say = runner, max(1, jobs), serial, record, say
+        self.outcomes = []
+        self.lock = threading.Lock()
+        self.total = 0
+
+    def done(self, outcome):
+        """Records a terminal outcome. Never raises: the outcome is appended first, a ledger or print failure is only reported."""
+        if outcome.result == "CANCELLED":
+            return
+        with self.lock:
+            self.outcomes.append(outcome)
+            try:
+                self.record(outcome)
+                extra = f"  ({outcome.note})" if outcome.note else ""
+                self.say(f"[{len(self.outcomes):>3}/{self.total}] {outcome.result:<7} {outcome.seconds:7.1f}s  {outcome.target.name}{extra}", flush=True)
+            except Exception as error:
+                with contextlib.suppress(Exception):
+                    print(f"wscheck: could not report the outcome of {outcome.target.name}: {type(error).__name__}: {error}", file=sys.stderr)
+
+    def run_one(self, target):
+        """One target to exactly one recorded outcome; an exception from the runner becomes a FAIL outcome."""
+        try:
+            outcome = self.runner.run_target(target)
+        except Exception as error:
+            outcome = Outcome(target, "FAIL", note=f"wscheck error while running it: {type(error).__name__}: {error}")
+        self.done(outcome)
+
+    def execute(self, targets):
+        """Parallel pool for the non-serial targets (given longest first), then the serial ones one at a time."""
+        self.total = len(targets)
+        pool = collections.deque(t for t in targets if not is_serial(t, self.serial))
+        alone = [t for t in targets if is_serial(t, self.serial)]
+        qlock = threading.Lock()
+
+        def worker():
+            while not self.runner.cancelled.is_set():
+                with qlock:
+                    if not pool:
+                        return
+                    target = pool.popleft()
+                self.run_one(target)
+
+        threads = [threading.Thread(target=worker, daemon=True) for _ in range(min(self.jobs, len(pool)))]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            while thread.is_alive():
+                thread.join(0.2)
+        for target in alone:
+            self.run_one(target)
+        return self.outcomes
+
+
+def account(targets, outcomes):
+    """Problems in the bookkeeping of a finished run: [] when every selected target has exactly one outcome and nothing else has one."""
+    counts = collections.Counter(o.target.name for o in outcomes)
+    selected = [t.name for t in targets]
+    problems = []
+    missing = [name for name in selected if counts[name] == 0]
+    if missing:
+        problems.append(f"{len(missing)} selected target(s) have no outcome (not run): {', '.join(missing)}")
+    repeated = sorted(name for name in selected if counts[name] > 1)
+    if repeated:
+        problems.append(f"more than one outcome for: {', '.join(repeated)}")
+    unexpected = sorted(name for name in counts if name not in set(selected))
+    if unexpected:
+        problems.append(f"outcome for a target that was not selected: {', '.join(unexpected)}")
+    return problems
+
+
+def format_table(outcomes):
+    rows = sorted(outcomes, key=lambda o: (-o.seconds, o.target.name))
+    lines = [f"{'seconds':>8}  {'result':<7} {'tests':>6} {'skip':>5} {'fail':>5}  target"]
+    for o in rows:
+        tests = "-" if o.ran is None else str(o.ran)
+        skipped = "-" if o.skipped is None else str(o.skipped)
+        failed = "-" if o.failures is None else str(o.failures + o.errors)
+        lines.append(f"{o.seconds:8.1f}  {o.result:<7} {tests:>6} {skipped:>5} {failed:>5}  {o.target.name}")
+    return lines
+
+
+def format_totals(outcomes, wall, jobs):
+    passed = sum(o.result == "PASS" for o in outcomes)
+    ran = sum(o.ran or 0 for o in outcomes)
+    skipped = sum(o.skipped or 0 for o in outcomes)
+    failures = sum(o.failures or 0 for o in outcomes)
+    errors = sum(o.errors or 0 for o in outcomes)
+    busy = sum(o.seconds for o in outcomes)
+    return (f"{len(outcomes)} targets: {passed} passed, {len(outcomes) - passed} not passed; tests run {ran}, skipped {skipped}, "
+            f"failures {failures}, errors {errors}; wall {wall:.1f}s (sum of targets {busy:.1f}s, jobs {jobs})")
+
+
+def _ledger():
+    sys.path.insert(0, str(REPO / "lab" / "android-lab-common"))
+    try:
+        import results_ledger
+    finally:
+        sys.path.pop(0)
+    return results_ledger
+
+
+def lock_path():
+    return pathlib.Path(os.environ.get("WSCHECK_LOCK") or os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "phone-agent-wscheck-all.lock"))
+
+
+def _holder_path(path):
+    return path.with_name(path.name + ".holder")
+
+
+def _read_holder(path):
+    """The holder file as {key: value}; empty when it is missing or unreadable."""
+    try:
+        text = _holder_path(path).read_text()
+    except OSError:
+        return {}
+    return dict(line.split("=", 1) for line in text.splitlines() if "=" in line)
+
+
+def _describe_holder(path):
+    h = _read_holder(path)
+    if not h:
+        return "holder unknown"
+    return f"pid {h.get('pid', '?')}, {h.get('who', '?')}, cwd {h.get('cwd', '?')}, started {h.get('started_utc', '?')}"
+
+
+def lock_status():
+    """`free`, or `busy <holder>`. Probes with a shared non-blocking flock and lets go of it at once."""
+    path = lock_path()
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except FileNotFoundError:
+        return "free"
+    except OSError as error:
+        return f"free (lock file not readable: {error})"
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except OSError:
+            return f"busy {_describe_holder(path)}"
+        return "free"
+    finally:
+        os.close(fd)
+
+
+def _inherited_lock_ok(path):
+    """True when WSCHECK_LOCK_FD names an open file that is the lock file (same st_dev/st_ino as the lock path) and whose flock this
+    process can take without waiting (it does for the holder's own open file description, inherited across exec). Anything else, a
+    forged or stale value included, is ignored so that the lock is taken normally."""
+    text = os.environ.get("WSCHECK_LOCK_FD")
+    if not text or not text.isascii() or not text.isdigit():
+        return False
+    fd = int(text)
+    try:
+        held, named = os.fstat(fd), os.stat(path)
+        if (held.st_dev, held.st_ino) != (named.st_dev, named.st_ino):
+            return False
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (OSError, OverflowError, ValueError):
+        return False
+    return True
+
+
+def take_full_lock(lock):
+    """Hold the workstation-wide full-run lock until release_full_lock(lock). 0 when held, 75 after WSCHECK_LOCK_WAIT seconds, 2 for a bad WSCHECK_LOCK_WAIT.
+
+    With a verified WSCHECK_LOCK_FD (see _inherited_lock_ok) the caller already holds the lock: nothing is taken, written or released here."""
+    path = lock_path()
+    try:
+        wait = float(os.environ.get("WSCHECK_LOCK_WAIT", "3600"))
+    except ValueError:
+        wait = math.nan
+    if not math.isfinite(wait) or wait < 0:
+        print("wscheck: WSCHECK_LOCK_WAIT must be a finite number of seconds >= 0", file=sys.stderr)
+        return 2
+    if _inherited_lock_ok(path):
+        return 0
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
+    except OSError as error:
+        print(f"wscheck: cannot open the full-run lock {path}: {error}", file=sys.stderr)
+        return 2
+    deadline = time.monotonic() + wait
+    announced = False
+    while True:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except OSError as error:
+            if error.errno not in (errno.EWOULDBLOCK, errno.EAGAIN, errno.EACCES):
+                os.close(fd)
+                print(f"wscheck: cannot take the full-run lock {path}: {error}", file=sys.stderr)
+                return 2
+        if not announced:
+            print(f"wscheck: full run busy ({_describe_holder(path)}), waiting up to {wait:g} s", flush=True)
+            announced = True
+        if time.monotonic() >= deadline:
+            os.close(fd)
+            print(f"wscheck: full run still busy after {wait:g} s; nothing was run", file=sys.stderr)
+            return 75
+        time.sleep(min(LOCK_POLL, max(0.0, deadline - time.monotonic())))
+    lock.append(fd)
+    try:
+        who = f"{os.environ.get('USER') or os.environ.get('LOGNAME') or 'unknown'}@{socket.gethostname()}"
+        started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        holder = _holder_path(path)
+        tmp = holder.with_name(f"{holder.name}.{os.getpid()}.tmp")
+        tmp.write_text(f"pid={os.getpid()}\nwho={who}\ncwd={os.getcwd()}\nstarted_utc={started}\n")
+        os.replace(tmp, holder)
+    except OSError as error:
+        print(f"wscheck: warning: could not write the lock holder file: {error}", file=sys.stderr)
+    return 0
+
+
+def release_full_lock(lock):
+    """Remove the holder file (while the lock is still held), then let go of the lock."""
+    for fd in lock:
+        with contextlib.suppress(OSError):
+            _holder_path(lock_path()).unlink()
+        with contextlib.suppress(OSError):
+            os.close(fd)
+    lock.clear()
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(prog="wscheck", description="Run the workstation test block as parallel processes.",
+                                     epilog="Exit codes: 0 all passed, 1 a target failed, 2 usage or preflight refusal, 130/143 interrupted.")
+    parser.add_argument("--all", action="store_true", help="the whole docs/HARDENING_BACKLOG.md section 4 block (the default)")
+    parser.add_argument("--changed", action="store_true", help="the targets scripts/testplan.py maps from the changed paths")
+    parser.add_argument("--base", default="origin/main", help="base ref for --changed (default origin/main)")
+    parser.add_argument("--target", action="append", default=[], metavar="T", help="a test file, FILE::Class, test directory or step:NAME (repeatable)")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="parallel processes (default: CPU count)")
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help=f"seconds per target before its process group is killed (default {DEFAULT_TIMEOUT:g})")
+    parser.add_argument("--kill-orphans", action="store_true",
+                        help="SIGTERM processes left by a wscheck run that is gone (their WSCHECK_RUN marker names a dead wscheck) instead of refusing; "
+                             "servers that only match by name are never signalled")
+    parser.add_argument("--list", action="store_true", help="print the targets with estimated seconds and exit")
+    parser.add_argument("--lock-status", action="store_true", help="print `free` or `busy <holder>` for the full-run lock and exit")
+    parser.add_argument("--mapping", default=str(MAPPING), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if args.all and (args.changed or args.target):
+        parser.error("--all cannot be combined with --changed or --target")
+    if args.jobs < 1:
+        parser.error("--jobs must be at least 1")
+    return args
+
+
+def select_targets(args, mapping):
+    if args.changed or args.target:
+        specs = list(args.target)
+        if args.changed:
+            from_plan = changed_specs(args.base)
+            if from_plan is None:
+                return block_targets(mapping)
+            specs = from_plan + specs
+        return resolve(specs, mapping)
+    return block_targets(mapping)
+
+
+def main(argv=None):
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    if args.lock_status:
+        print(lock_status())
+        return 0
+    lock = []
+    try:
+        return _main(args, lock)
+    finally:
+        release_full_lock(lock)
+
+
+def _main(args, lock):
+    try:
+        mapping = load_mapping(args.mapping)
+        targets = select_targets(args, mapping)
+    except UsageError as error:
+        print(f"wscheck: {error}", file=sys.stderr)
+        return 2
+    except subprocess.CalledProcessError as error:
+        print(f"wscheck: {error}", file=sys.stderr)
+        return 2
+    if not targets:
+        print("wscheck: nothing to run (no workstation target for the changed paths)")
+        return 0
+    ledger = _ledger()
+    targets = order_targets(targets, last_known_seconds(ledger.read()), mapping["shards"])
+    if args.list:
+        for t in targets:
+            print(f"{t.est:8.1f}s  {'serial ' if is_serial(t, mapping['serial']) else 'parallel'}  {t.name}")
+        return 0
+    if not args.changed and not args.target:
+        status = take_full_lock(lock)
+        if status:
+            return status
+    scopes = scopes_available()
+    status = preflight(args.kill_orphans)
+    if status:
+        return status
+    if not scopes:
+        print("wscheck: warning: systemd-run --user is not available; targets run without a scope, so children that clear their environment "
+              "(env -i) and start their own session cannot be contained", file=sys.stderr)
+    env = child_env()
+    if not pathlib.Path(env["JAVA_HOME"]).is_dir():
+        print(f"wscheck: warning: {env['JAVA_HOME']} does not exist; the redactor and auth-lab steps may fail", file=sys.stderr)
+
+    def record(outcome):
+        problem = ledger.append(backend="ws", runner="wscheck", harness=None, task=outcome.target.name,
+                                result="PASS" if outcome.result == "PASS" else "FAIL", seconds=round(outcome.seconds, 1), file=outcome.log)
+        if problem:
+            print(f"wscheck: {problem}", file=sys.stderr)
+
+    logdir = pathlib.Path(tempfile.mkdtemp(prefix="wscheck-"))
+    runner = Runner(env, logdir, args.timeout, scopes=scopes)
+    run = Run(runner, args.jobs, mapping["serial"], record)
+    previous = {s: signal.signal(s, _on_signal) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    started = time.monotonic()
+    try:
+        print(f"wscheck: {len(targets)} targets, jobs {min(args.jobs, len(targets))}, timeout {args.timeout:g}s, logs in {logdir}", flush=True)
+        outcomes = run.execute(targets)
+    except Interrupted as stop:
+        for s in previous:
+            signal.signal(s, signal.SIG_IGN)
+        killed = runner.kill_all()
+        print(f"\nwscheck: interrupted (signal {stop.signum}); killed {killed} process group(s), the scope of every live target and everything carrying this run's marker",
+              file=sys.stderr)
+        if runner.survivors:
+            print(f"wscheck: processes survived cleanup: {', '.join(map(str, runner.survivors))}", file=sys.stderr)
+        return 128 + stop.signum
+    except Exception as error:
+        for s in previous:
+            signal.signal(s, signal.SIG_IGN)
+        runner.kill_all()
+        if runner.survivors:
+            print(f"wscheck: processes survived cleanup: {', '.join(map(str, runner.survivors))}", file=sys.stderr)
+        print(f"wscheck: internal error while running the targets: {type(error).__name__}: {error}; logs in {logdir}", file=sys.stderr)
+        return 1
+    finally:
+        for s, handler in previous.items():
+            signal.signal(s, handler)
+    wall = time.monotonic() - started
+    print()
+    print("\n".join(format_table(outcomes)))
+    print()
+    print(format_totals(outcomes, wall, min(args.jobs, len(targets))))
+    failed = [o for o in outcomes if o.result != "PASS"]
+    for o in sorted(failed, key=lambda o: o.target.name):
+        print(f"{o.result} {o.target.name} (exit {o.rc}{'; ' + o.note if o.note else ''}): {o.log or 'no log'}")
+    problems = account(targets, outcomes)
+    for problem in problems:
+        print(f"wscheck: INCOMPLETE RUN: {problem}", file=sys.stderr)
+    if not failed and not problems:
+        shutil.rmtree(logdir, ignore_errors=True)
+    return 1 if failed or problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

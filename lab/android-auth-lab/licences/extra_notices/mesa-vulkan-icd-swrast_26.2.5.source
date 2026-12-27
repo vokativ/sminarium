@@ -1,0 +1,1 @@
+Mesa tag mesa-26.2.5 (tarball https://archive.mesa3d.org/mesa-26.2.5.tar.xz, SHA-256 794b3d17...a0a5, verified 5 November 2026): docs/license.rst (SHA-256 0d1a0472...d6615), the lavapipe/lvp_device.c header, and the licence headers of src/util/softfloat.c, src/util/xxhash.h, src/vulkan/runtime/radix_sort/LICENSE and the BLAKE3 README

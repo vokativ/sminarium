@@ -1,0 +1,907 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "name": "token sk-ant-oat01",
+   "input": "before sk-ant-oat01-FAKEfakeFAKEfakeFAKEfakeFAKEfake0123456789 after",
+   "must_not_contain": [
+    "sk-ant-oat01-FAKEfakeFAKEfakeFAKEfakeFAKEfake0123456789"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token sk-ant-api03",
+   "input": "before sk-ant-api03-FAKEfakeFAKEfakeFAKEfake_0123456789-abc after",
+   "must_not_contain": [
+    "sk-ant-api03-FAKEfakeFAKEfakeFAKEfake_0123456789-abc"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token sk-proj-FAKE",
+   "input": "before sk-proj-FAKEfakeFAKEfakeFAKEfake0123456789abcdef after",
+   "must_not_contain": [
+    "sk-proj-FAKEfakeFAKEfakeFAKEfake0123456789abcdef"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token sk-FAKEfakeF",
+   "input": "before sk-FAKEfakeFAKEfakeFAKEfake01234567 after",
+   "must_not_contain": [
+    "sk-FAKEfakeFAKEfakeFAKEfake01234567"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token ya29.FAKEfak",
+   "input": "before ya29.FAKEfakeFAKEfakeFAKEfake0123456789 after",
+   "must_not_contain": [
+    "ya29.FAKEfakeFAKEfakeFAKEfake0123456789"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token 1//0gFAKEfak",
+   "input": "before 1//0gFAKEfakeFAKEfakeFAKEfake0123456789 after",
+   "must_not_contain": [
+    "1//0gFAKEfakeFAKEfakeFAKEfake0123456789"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token AIzaSyFAKEfa",
+   "input": "before AIzaSyFAKEfakeFAKEfakeFAKEfake012345678 after",
+   "must_not_contain": [
+    "AIzaSyFAKEfakeFAKEfakeFAKEfake012345678"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token ghp_FAKEfake",
+   "input": "before ghp_FAKEfakeFAKEfakeFAKEfake0123456789ab after",
+   "must_not_contain": [
+    "ghp_FAKEfakeFAKEfakeFAKEfake0123456789ab"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token gho_FAKEfake",
+   "input": "before gho_FAKEfakeFAKEfakeFAKEfake0123456789ab after",
+   "must_not_contain": [
+    "gho_FAKEfakeFAKEfakeFAKEfake0123456789ab"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token github_pat_F",
+   "input": "before github_pat_FAKEfakeFAKEfake0123456789_abcdef after",
+   "must_not_contain": [
+    "github_pat_FAKEfakeFAKEfake0123456789_abcdef"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token eyJhbGciOiJS",
+   "input": "before eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJmYWtlIn0.FAKEsignatureFAKEsignature after",
+   "must_not_contain": [
+    "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJmYWtlIn0.FAKEsignatureFAKEsignature"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "field \"access_token\"",
+   "input": "{\"access_token\": \"opaqueFAKEvalue123456\", \"x\": 1}",
+   "must_not_contain": [
+    "opaqueFAKEvalue123456"
+   ],
+   "must_contain": [
+    "\"access_token\"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "field \"refresh_token\"",
+   "input": "{\"refresh_token\":\"rtFAKEopaque-value_99\"}",
+   "must_not_contain": [
+    "rtFAKEopaque-value_99"
+   ],
+   "must_contain": [
+    "\"refresh_token\"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "field \"accessToken\"",
+   "input": "\"accessToken\" : \"atFAKEopaqueValue00\"",
+   "must_not_contain": [
+    "atFAKEopaqueValue00"
+   ],
+   "must_contain": [
+    "\"accessToken\"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "field access_token=",
+   "input": "GET /cb?state=abc&access_token=qsFAKEopaqueValue1&x=2",
+   "must_not_contain": [
+    "qsFAKEopaqueValue1"
+   ],
+   "must_contain": [
+    "access_token=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "field Bearer ",
+   "input": "Authorization: Bearer brFAKEopaqueBearerValue123",
+   "must_not_contain": [
+    "brFAKEopaqueBearerValue123"
+   ],
+   "must_contain": [
+    "Bearer ",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "escaped FAKEfakeFA",
+   "input": "{\"out\": \"x\\tsk-proj-FAKEfakeFAKEfakeFAKEfake0123\"}",
+   "must_not_contain": [
+    "FAKEfakeFAKEfakeFAKEfake0123"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "escaped FAKEsignat",
+   "input": "{\"out\": \"a\\neyJhbGciOiJub25lIn0.eyJGQUtFIjp0cnVlfQ.FAKEsignatureFAKE\"}",
+   "must_not_contain": [
+    "FAKEsignatureFAKE"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "escaped FAKEfakeFA (2)",
+   "input": "redirect?key%3Dsk-FAKEfakeFAKEfakeFAKEfake0123",
+   "must_not_contain": [
+    "FAKEfakeFAKEfakeFAKEfake0123"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "escaped FAKEescape",
+   "input": "{\\\"refresh_token\\\": \\\"FAKEescapedOpaque123\\\"}",
+   "must_not_contain": [
+    "FAKEescapedOpaque123"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value GH_TOKEN=",
+   "input": "GH_TOKEN=FAKEghTokenOpaque0123",
+   "must_not_contain": [
+    "FAKEghTokenOpaque0123"
+   ],
+   "must_contain": [
+    "GH_TOKEN=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value client_secret=",
+   "input": "client_secret=GOCSPX-FAKEcsOpaqueValue01",
+   "must_not_contain": [
+    "GOCSPX-FAKEcsOpaqueValue01"
+   ],
+   "must_contain": [
+    "client_secret=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value token=",
+   "input": "https://x.invalid/cb?state=s&token=FAKEqueryToken0123",
+   "must_not_contain": [
+    "FAKEqueryToken0123"
+   ],
+   "must_contain": [
+    "token=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value 'refresh_token'",
+   "input": "{'refresh_token': 'FAKEpythonRefresh0123'}",
+   "must_not_contain": [
+    "FAKEpythonRefresh0123"
+   ],
+   "must_contain": [
+    "'refresh_token'",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value refresh_token:",
+   "input": "refresh_token: FAKEyamlRefresh0123",
+   "must_not_contain": [
+    "FAKEyamlRefresh0123"
+   ],
+   "must_contain": [
+    "refresh_token:",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value access_token=",
+   "input": "x;access_token=FAKEsemicolonAccess01",
+   "must_not_contain": [
+    "FAKEsemicolonAccess01"
+   ],
+   "must_contain": [
+    "access_token=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value access_token= (2)",
+   "input": "https://x.invalid/cb#access_token=FAKEfragmentAccess01&type=bearer",
+   "must_not_contain": [
+    "FAKEfragmentAccess01"
+   ],
+   "must_contain": [
+    "access_token=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value OPENAI_API_KEY=",
+   "input": "export OPENAI_API_KEY=FAKEenvApiKey012345",
+   "must_not_contain": [
+    "FAKEenvApiKey012345"
+   ],
+   "must_contain": [
+    "OPENAI_API_KEY=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value \"clientSecret\"",
+   "input": "{\"clientSecret\":\"FAKEcamelClientSecret0123\"}",
+   "must_not_contain": [
+    "FAKEcamelClientSecret0123"
+   ],
+   "must_contain": [
+    "\"clientSecret\"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value \"refresh\"",
+   "input": "{\"type\":\"oauth\",\"access\":\"FAKEpiAccessOpaque0123\",\"refresh\":\"FAKEpiRefreshOpaque0123\",\"expires\":1}",
+   "must_not_contain": [
+    "FAKEpiRefreshOpaque0123"
+   ],
+   "must_contain": [
+    "\"refresh\"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value \"access\"",
+   "input": "{\"type\":\"oauth\",\"access\":\"FAKEpiAccessOpaque0123\",\"expires\":1}",
+   "must_not_contain": [
+    "FAKEpiAccessOpaque0123"
+   ],
+   "must_contain": [
+    "\"access\"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value refresh:",
+   "input": "{ refresh: 'FAKEnodeInspectRefresh0123', expires: 1 }",
+   "must_not_contain": [
+    "FAKEnodeInspectRefresh0123"
+   ],
+   "must_contain": [
+    "refresh:",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value authToken=",
+   "input": "authToken=FAKEauthTokenValue0123",
+   "must_not_contain": [
+    "FAKEauthTokenValue0123"
+   ],
+   "must_contain": [
+    "authToken=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value apiToken:",
+   "input": "apiToken: FAKEapiTokenValue0123",
+   "must_not_contain": [
+    "FAKEapiTokenValue0123"
+   ],
+   "must_contain": [
+    "apiToken:",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value x-api-key:",
+   "input": "x-api-key: FAKExApiKeyValue0123",
+   "must_not_contain": [
+    "FAKExApiKeyValue0123"
+   ],
+   "must_contain": [
+    "x-api-key:",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value \"secret\"",
+   "input": "{\"secret\": \"FAKEplainSecretValue0123\"}",
+   "must_not_contain": [
+    "FAKEplainSecretValue0123"
+   ],
+   "must_contain": [
+    "\"secret\"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value password=",
+   "input": "password=FAKEpasswordValue0123",
+   "must_not_contain": [
+    "FAKEpasswordValue0123"
+   ],
+   "must_contain": [
+    "password=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "key-value Basic",
+   "input": "Authorization: Basic RkFLRWJhc2ljQXV0aDAxMjM0NQ==",
+   "must_not_contain": [
+    "RkFLRWJhc2ljQXV0aDAxMjM0NQ"
+   ],
+   "must_contain": [
+    "Basic",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "kept Open https://auth.openai.com/c",
+   "input": "Open https://auth.openai.com/codex/device and enter the code ABCD-12345",
+   "must_not_contain": [],
+   "must_contain": [
+    "Open https://auth.openai.com/codex/device and enter the code ABCD-12345"
+   ]
+  },
+  {
+   "name": "kept https://claude.ai/oauth/author",
+   "input": "https://claude.ai/oauth/authorize?code=true&client_id=9d1c250a&response_type=code&code_challenge=Xy-z_0123456789abcdefABCDEF&state=st4t3",
+   "must_not_contain": [],
+   "must_contain": [
+    "https://claude.ai/oauth/authorize?code=true&client_id=9d1c250a&response_type=code&code_challenge=Xy-z_0123456789abcdefABCDEF&state=st4t3"
+   ]
+  },
+  {
+   "name": "kept https://accounts.google.com/o/",
+   "input": "https://accounts.google.com/o/oauth2/auth?code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAA&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback",
+   "must_not_contain": [],
+   "must_contain": [
+    "https://accounts.google.com/o/oauth2/auth?code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAA&redirect_uri=http%3A%2F%2Flocalhost%3A51121%2Foauth-callback"
+   ]
+  },
+  {
+   "name": "kept sha 4256e71a7c41cd4fdfbcd83272",
+   "input": "sha 4256e71a7c41cd4fdfbcd832727c21548b52b740 and 3f0c1b0d5d1b8f8c6b8f0e3c1a2b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d",
+   "must_not_contain": [],
+   "must_contain": [
+    "sha 4256e71a7c41cd4fdfbcd832727c21548b52b740 and 3f0c1b0d5d1b8f8c6b8f0e3c1a2b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d"
+   ]
+  },
+  {
+   "name": "kept the risk-assessment-framework-",
+   "input": "the risk-assessment-framework-for-everyone and task-sketches-for-the-weekend-2026",
+   "must_not_contain": [],
+   "must_contain": [
+    "the risk-assessment-framework-for-everyone and task-sketches-for-the-weekend-2026"
+   ]
+  },
+  {
+   "name": "kept /data/user/0/com.vokativ.phone",
+   "input": "/data/user/0/com.vokativ.phoneagent.authlab/files/harness/codex/work-20261018T072052Z-codex-run-script",
+   "must_not_contain": [],
+   "must_contain": [
+    "/data/user/0/com.vokativ.phoneagent.authlab/files/harness/codex/work-20261018T072052Z-codex-run-script"
+   ]
+  },
+  {
+   "name": "kept token usage: 4,148 tokens; \"to",
+   "input": "token usage: 4,148 tokens; \"token\": 12",
+   "must_not_contain": [],
+   "must_contain": [
+    "token usage: 4,148 tokens; \"token\": 12"
+   ]
+  },
+  {
+   "name": "kept eyJ alone, and a.b.c",
+   "input": "eyJ alone, and a.b.c",
+   "must_not_contain": [],
+   "must_contain": [
+    "eyJ alone, and a.b.c"
+   ]
+  },
+  {
+   "name": "kept max_tokens: 4096, input_tokens",
+   "input": "max_tokens: 4096, input_tokens: 123456789, tokens used 3,589",
+   "must_not_contain": [],
+   "must_contain": [
+    "max_tokens: 4096, input_tokens: 123456789, tokens used 3,589"
+   ]
+  },
+  {
+   "name": "kept Open https://example.invalid/d",
+   "input": "Open https://example.invalid/device?code=ABCD-EFGH to sign in",
+   "must_not_contain": [],
+   "must_contain": [
+    "Open https://example.invalid/device?code=ABCD-EFGH to sign in"
+   ]
+  },
+  {
+   "name": "kept tool --token \"$TOKEN\" --passwo",
+   "input": "tool --token \"$TOKEN\" --password '<password>' -u \"$USER:$PASS\"",
+   "must_not_contain": [],
+   "must_contain": [
+    "tool --token \"$TOKEN\" --password '<password>' -u \"$USER:$PASS\""
+   ]
+  },
+  {
+   "name": "kept Please login first, then conti",
+   "input": "Please login first, then continue",
+   "must_not_contain": [],
+   "must_contain": [
+    "Please login first, then continue"
+   ]
+  },
+  {
+   "name": "kept docker run -u 1000:1000 -p 808",
+   "input": "docker run -u 1000:1000 -p 8080:80 nginx",
+   "must_not_contain": [],
+   "must_contain": [
+    "docker run -u 1000:1000 -p 8080:80 nginx"
+   ]
+  },
+  {
+   "name": "kept curl -u $USER:$PASS https://x.",
+   "input": "curl -u $USER:$PASS https://x.invalid/",
+   "must_not_contain": [],
+   "must_contain": [
+    "curl -u $USER:$PASS https://x.invalid/"
+   ]
+  },
+  {
+   "name": "kept ssh -p 2222 bob@host.invalid",
+   "input": "ssh -p 2222 bob@host.invalid",
+   "must_not_contain": [],
+   "must_contain": [
+    "ssh -p 2222 bob@host.invalid"
+   ]
+  },
+  {
+   "name": "kept docker login -u bob --password",
+   "input": "docker login -u bob --password-stdin registry.invalid",
+   "must_not_contain": [],
+   "must_contain": [
+    "docker login -u bob --password-stdin registry.invalid"
+   ]
+  },
+  {
+   "name": "kept gh auth login --with-token < t",
+   "input": "gh auth login --with-token < token.txt",
+   "must_not_contain": [],
+   "must_contain": [
+    "gh auth login --with-token < token.txt"
+   ]
+  },
+  {
+   "name": "kept --token-file /path/to/file --a",
+   "input": "--token-file /path/to/file --api-key-file key.txt",
+   "must_not_contain": [],
+   "must_contain": [
+    "--token-file /path/to/file --api-key-file key.txt"
+   ]
+  },
+  {
+   "name": "kept Authorization: Digest username",
+   "input": "Authorization: Digest username=\"bob\", realm=\"x\"",
+   "must_not_contain": [],
+   "must_contain": [
+    "Authorization: Digest username=\"bob\", realm=\"x\""
+   ]
+  },
+  {
+   "name": "kept curl -H 'Authorization: Bearer",
+   "input": "curl -H 'Authorization: Bearer <token>' https://x.invalid/",
+   "must_not_contain": [],
+   "must_contain": [
+    "curl -H 'Authorization: Bearer <token>' https://x.invalid/"
+   ]
+  },
+  {
+   "name": "kept curl -H \"Authorization: Bearer",
+   "input": "curl -H \"Authorization: Bearer $OPENAI_API_KEY\" https://x.invalid/",
+   "must_not_contain": [],
+   "must_contain": [
+    "curl -H \"Authorization: Bearer $OPENAI_API_KEY\" https://x.invalid/"
+   ]
+  },
+  {
+   "name": "kept https://github.com/org/repo an",
+   "input": "https://github.com/org/repo and redis://localhost:6379/0 and http://user@host/",
+   "must_not_contain": [],
+   "must_contain": [
+    "https://github.com/org/repo and redis://localhost:6379/0 and http://user@host/"
+   ]
+  },
+  {
+   "name": "kept git@github.com:org/repo.git",
+   "input": "git@github.com:org/repo.git",
+   "must_not_contain": [],
+   "must_contain": [
+    "git@github.com:org/repo.git"
+   ]
+  },
+  {
+   "name": "kept mongodb://localhost:27017/db",
+   "input": "mongodb://localhost:27017/db",
+   "must_not_contain": [],
+   "must_contain": [
+    "mongodb://localhost:27017/db"
+   ]
+  },
+  {
+   "name": "kept DATABASE_URL=postgres://localh",
+   "input": "DATABASE_URL=postgres://localhost/app",
+   "must_not_contain": [],
+   "must_contain": [
+    "DATABASE_URL=postgres://localhost/app"
+   ]
+  },
+  {
+   "name": "kept ssh_key: ~/.ssh/id_rsa",
+   "input": "ssh_key: ~/.ssh/id_rsa",
+   "must_not_contain": [],
+   "must_contain": [
+    "ssh_key: ~/.ssh/id_rsa"
+   ]
+  },
+  {
+   "name": "kept client_key: /etc/ssl/key.pem",
+   "input": "client_key: /etc/ssl/key.pem",
+   "must_not_contain": [],
+   "must_contain": [
+    "client_key: /etc/ssl/key.pem"
+   ]
+  },
+  {
+   "name": "kept {\"private_key_id\": \"abc123def4",
+   "input": "{\"private_key_id\": \"abc123def456abc123def456\"}",
+   "must_not_contain": [],
+   "must_contain": [
+    "{\"private_key_id\": \"abc123def456abc123def456\"}"
+   ]
+  },
+  {
+   "name": "kept {\"type\":\"api\",\"key\":\"abc\"}",
+   "input": "{\"type\":\"api\",\"key\":\"abc\"}",
+   "must_not_contain": [],
+   "must_contain": [
+    "{\"type\":\"api\",\"key\":\"abc\"}"
+   ]
+  },
+  {
+   "name": "kept {\"token_type\": \"Bearer\", \"expi",
+   "input": "{\"token_type\": \"Bearer\", \"expires_in\": 3600}",
+   "must_not_contain": [],
+   "must_contain": [
+    "{\"token_type\": \"Bearer\", \"expires_in\": 3600}"
+   ]
+  },
+  {
+   "name": "kept scope=org%3Acreate_api_key%20u",
+   "input": "scope=org%3Acreate_api_key%20user%3Aprofile",
+   "must_not_contain": [],
+   "must_contain": [
+    "scope=org%3Acreate_api_key%20user%3Aprofile"
+   ]
+  },
+  {
+   "name": "kept the token-bucket-limiter and k",
+   "input": "the token-bucket-limiter and keyword=search_query_text",
+   "must_not_contain": [],
+   "must_contain": [
+    "the token-bucket-limiter and keyword=search_query_text"
+   ]
+  },
+  {
+   "name": "kept https://auth.openai.com/oauth/",
+   "input": "https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid%20profile%20email%20offline_access&code_challenge=FAKEchallenge0123456789abcdefghijklmnopqrstuvwxyz&code_challenge_method=S256&id_token_add_organizations=true&codex_cli_simplified_flow=true&state=FAKEstate0123456789",
+   "must_not_contain": [],
+   "must_contain": [
+    "https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_EMoamEEZ73f0CkXaXp7hrann&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid%20profile%20email%20offline_access&code_challenge=FAKEchallenge0123456789abcdefghijklmnopqrstuvwxyz&code_challenge_method=S256&id_token_add_organizations=true&codex_cli_simplified_flow=true&state=FAKEstate0123456789"
+   ]
+  },
+  {
+   "name": "fake agent secret, whole in tool output",
+   "input": "output: sk-ant-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN",
+   "must_not_contain": [
+    "sk-ant-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN",
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN"
+   ],
+   "must_contain": [
+    "output: ",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "fake agent secret, merged chunks",
+   "input": "the key is sk-ant-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN and that is all",
+   "must_not_contain": [
+    "sk-ant-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN",
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN"
+   ],
+   "must_contain": [
+    "the key is ",
+    "<redacted>",
+    " and that is all"
+   ]
+  },
+  {
+   "name": "fake agent secret, first half alone survives",
+   "input": "the key is sk-ant-abcdefghij",
+   "must_not_contain": [],
+   "must_contain": [
+    "the key is sk-ant-abcdefghij"
+   ]
+  },
+  {
+   "name": "fake agent secret, second half alone survives",
+   "input": "klmnopqrstuvwxyzABCDEFGHIJKLMN and that is all",
+   "must_not_contain": [],
+   "must_contain": [
+    "klmnopqrstuvwxyzABCDEFGHIJKLMN and that is all"
+   ]
+  },
+  {
+   "name": "secret inside a JSON tool output string",
+   "input": "{\"content\": {\"type\": \"text\", \"text\": \"key sk-ant-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN done\"}}",
+   "must_not_contain": [
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN"
+   ],
+   "must_contain": [
+    "\"content\"",
+    "<redacted>",
+    "done"
+   ]
+  },
+  {
+   "name": "plain prose with non-ASCII",
+   "input": "Grüße aus Zürich: 3 files changed, naïve café ☕",
+   "must_not_contain": [],
+   "must_contain": [
+    "Grüße aus Zürich: 3 files changed, naïve café ☕"
+   ]
+  },
+  {
+   "name": "code with the word token",
+   "input": "def next_token(stream):\n    return stream.read(1)  # one token at a time",
+   "must_not_contain": [],
+   "must_contain": [
+    "def next_token(stream):\n    return stream.read(1)  # one token at a time"
+   ]
+  },
+  {
+   "name": "git diff and shell output",
+   "input": "diff --git a/x.py b/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-print('a')\n+print('b')\n$ ls -la\ntotal 4",
+   "must_not_contain": [],
+   "must_contain": [
+    "diff --git a/x.py b/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-print('a')\n+print('b')\n$ ls -la\ntotal 4"
+   ]
+  },
+  {
+   "name": "echo: prefix then token",
+   "input": "echo: ghp_FAKEfakeFAKEfakeFAKEfake0123456789ab",
+   "must_not_contain": [
+    "ghp_FAKEfakeFAKEfakeFAKEfake0123456789ab"
+   ],
+   "must_contain": [
+    "echo: ",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM RSA block with body and END",
+   "input": "before\n-----BEGIN RSA PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\nLINE2bodyZZZZ0123456789abcdefFAKEfake\n-----END RSA PRIVATE KEY-----\nafter text\n",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake",
+    "BEGIN RSA",
+    "END RSA"
+   ],
+   "must_contain": [
+    "before\n",
+    "<redacted>",
+    "\nafter text\n"
+   ]
+  },
+  {
+   "name": "PEM PKCS8 block",
+   "input": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END PRIVATE KEY-----",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "BEGIN PRIVATE",
+    "END PRIVATE"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM OPENSSH block with CRLF",
+   "input": "x\r\n-----BEGIN OPENSSH PRIVATE KEY-----\r\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\r\nLINE2bodyZZZZ0123456789abcdefFAKEfake\r\n-----END OPENSSH PRIVATE KEY-----\r\ny",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake"
+   ],
+   "must_contain": [
+    "x\r\n",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM EC block unterminated",
+   "input": "key:\n-----BEGIN EC PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\nLINE2bodyZZZZ0123456789abcdefFAKEfake\nmore words after the cut",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake",
+    "more words after"
+   ],
+   "must_contain": [
+    "key:\n",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM ENCRYPTED block",
+   "input": "-----BEGIN ENCRYPTED PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END ENCRYPTED PRIVATE KEY-----\ndone",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "Proc-Type"
+   ],
+   "must_contain": [
+    "<redacted>",
+    "\ndone"
+   ]
+  },
+  {
+   "name": "PEM block inline in a sentence",
+   "input": "the key is -----BEGIN RSA PRIVATE KEY----- MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake -----END RSA PRIVATE KEY----- ok",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake"
+   ],
+   "must_contain": [
+    "the key is ",
+    "<redacted>",
+    " ok"
+   ]
+  },
+  {
+   "name": "PEM two blocks",
+   "input": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END PRIVATE KEY-----\nmiddle\n-----BEGIN PRIVATE KEY-----\nLINE2bodyZZZZ0123456789abcdefFAKEfake\n-----END PRIVATE KEY-----\n",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake"
+   ],
+   "must_contain": [
+    "\nmiddle\n"
+   ]
+  },
+  {
+   "name": "PEM in a JSON string with escaped newlines",
+   "input": "{\"out\": \"-----BEGIN RSA PRIVATE KEY-----\\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\\n-----END RSA PRIVATE KEY-----\\n\", \"n\": 1}",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake"
+   ],
+   "must_contain": [
+    "{\"out\": \"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "kept: a certificate is public",
+   "input": "-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBaMQswCQYDVQQGEwJJ\n-----END CERTIFICATE-----",
+   "must_not_contain": [],
+   "must_contain": [
+    "-----BEGIN CERTIFICATE-----",
+    "MIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBaMQswCQYDVQQGEwJJ",
+    "-----END CERTIFICATE-----"
+   ]
+  },
+  {
+   "name": "kept: a public key",
+   "input": "-----BEGIN PUBLIC KEY-----\nMFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAL\n-----END PUBLIC KEY-----",
+   "must_not_contain": [],
+   "must_contain": [
+    "-----BEGIN PUBLIC KEY-----",
+    "-----END PUBLIC KEY-----"
+   ]
+  },
+  {
+   "name": "kept: prose about private keys",
+   "input": "never paste a PRIVATE KEY or a BEGIN line into chat",
+   "must_not_contain": [],
+   "must_contain": [
+    "never paste a PRIVATE KEY or a BEGIN line into chat"
+   ]
+  }
+ ]
+}

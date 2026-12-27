@@ -1,0 +1,247 @@
+#!/usr/bin/python3
+"""agent-lan-guard on|off|inputs|check on|off: block (or allow) the VM's access to the home network and other private addresses.
+
+Public internet stays open. From private addresses only what the VM needs is allowed: DNS (port 53) to the
+resolver's upstream servers and the default gateway, and DHCP (udp 68 -> 67) to the lease's server and the
+gateway. Everything else to the gateway is rejected even when its address is public, and so is everything to the
+networks the VM is directly on (kernel, RA or DHCP routes without a gateway), such as a home's global IPv6 /64.
+Home networks the VM is not directly on (behind the Android host's NAT) are not covered. Replies are allowed only on
+connections someone else opened to the VM (conntrack direction REPLY), so a connection the VM opened to the LAN
+before the guard went on is cut too. nftables does not work in the Android Terminal VM, so this uses iptables-legacy.
+
+Changes are atomic: each address family's AGENT_LAN chain is replaced in one iptables-restore transaction, after
+both rule sets passed `iptables-restore --test`. If IPv6 fails after IPv4 was committed, IPv4 is rolled back (its
+chain and its OUTPUT jump positions).
+Exit 0: applied. Exit 1: not applied, previous rules still in place. Exit 2: failed and the rollback failed too.
+`inputs` prints the addresses the rules are built from (JSON), so agentd can re-apply when they change.
+`check on|off` exits 0 if the last successful apply was for that setting and the live rules are still what it left;
+3 if not (changed, applied for the other setting, or never applied); 1 on error.
+"""
+import fcntl
+import ipaddress
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+# Appended, so a test can put shims first in PATH.
+os.environ["PATH"] = os.environ.get("PATH", "/usr/bin:/bin") + ":/usr/local/sbin:/usr/sbin:/sbin"
+CHAIN = "AGENT_LAN"
+PRIVATE_V4 = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "100.64.0.0/10"]
+# ULA, link-local, and the private IPv4 ranges embedded in the well-known NAT64 prefix 64:ff9b::/96.
+PRIVATE_V6 = ["fc00::/7", "fe80::/10", "64:ff9b::a00:0/104", "64:ff9b::ac10:0/108", "64:ff9b::c0a8:0/112",
+              "64:ff9b::a9fe:0/112", "64:ff9b::6440:0/106"]
+FAMILIES = {4: "iptables-legacy", 6: "ip6tables-legacy"}
+APPLIED = pathlib.Path("/run/agent-lan-guard.applied")  # what the last successful apply left in place
+
+
+class Failure(Exception):
+    pass
+
+
+def run(argv, stdin=None):
+    try:
+        return subprocess.run(argv, input=stdin, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise Failure(f"{argv[0]}: {error}")
+
+
+def routes(family, *selector):
+    """`ip route show` output; a failed query is an error, never an empty table (it would drop the prefix rules)."""
+    argv = ["ip", family, "route", "show", *selector]
+    result = run(argv)
+    if result.returncode:
+        raise Failure(f"{' '.join(argv)}: {(result.stderr or result.stdout).strip() or f'exit {result.returncode}'}")
+    return result.stdout
+
+
+def address(token):
+    """An IP address from a resolver token such as 1.1.1.1#name, [fe80::1%2]:53, fe80::1%enp0s12 or 10.0.0.1:53."""
+    token = token.split("#", 1)[0].strip()
+    if token.startswith("["):
+        token = token[1:].split("]", 1)[0]
+    elif token.count(":") == 1:
+        token = token.split(":", 1)[0]
+    try:
+        return ipaddress.ip_address(token.split("%", 1)[0])
+    except ValueError:
+        return None
+
+
+def inputs():
+    dns = []
+    result = run(["resolvectl", "dns"]) if shutil.which("resolvectl") else None
+    if result and result.returncode == 0:
+        for line in result.stdout.splitlines():
+            dns += line.split(":", 1)[1].split() if ":" in line else []
+    for conf in ("/run/systemd/resolve/resolv.conf", "/etc/resolv.conf"):
+        try:
+            dns += re.findall(r"^\s*nameserver\s+(\S+)", pathlib.Path(conf).read_text(), re.M)
+        except OSError:
+            pass
+    gateways = []
+    for family in ("-4", "-6"):
+        gateways += re.findall(r"\bvia\s+(\S+)", routes(family, "default"))
+    dhcp = []
+    for lease in sorted(pathlib.Path("/run/systemd/netif/leases").glob("*")):
+        try:
+            dhcp += re.findall(r"^SERVER_ADDRESS=(\S+)", lease.read_text(), re.M)
+        except OSError:
+            pass
+    # Networks the VM is directly on, outside the private ranges: a home's global IPv6 /64 when the VM shares it.
+    # Only kernel/RA/DHCP routes without a gateway: a VPN's split default (0.0.0.0/1 ...) must not block the internet.
+    prefixes = set()
+    for family in ("-4", "-6"):
+        for line in routes(family).splitlines():
+            if " via " in line or not re.search(r"\bproto (kernel|ra|dhcp)\b", line):
+                continue
+            try:
+                net = ipaddress.ip_network(line.split()[0], strict=False)
+            except (IndexError, ValueError):  # default, unreachable, ...
+                continue
+            private = map(ipaddress.ip_network, PRIVATE_V4 if net.version == 4 else PRIVATE_V6)
+            if net.prefixlen and not net.is_loopback and not net.is_multicast and not any(net.subnet_of(p) for p in private):
+                prefixes.add(str(net))
+    def clean(tokens):
+        found = {address(t) for t in tokens} - {None}
+        return sorted((str(a) for a in found if not a.is_loopback and not a.is_unspecified), key=lambda a: (":" in a, a))
+    return {"dns": clean(dns), "gateways": clean(gateways), "dhcp": clean(dhcp),
+            "prefixes": sorted(prefixes, key=lambda n: (":" in n, n))}
+
+
+def ruleset(version, block, data, jumps):
+    """iptables-restore input that replaces the AGENT_LAN chain. `jumps` is the OUTPUT position of each existing jump
+    to it (1-based); unless there is exactly one and it is first, they are removed and one is put first."""
+    lines = ["*filter", f":{CHAIN} - [0:0]"]
+    if jumps != [1]:
+        lines += [f"-D OUTPUT -j {CHAIN}"] * len(jumps) + [f"-I OUTPUT 1 -j {CHAIN}"]
+    if block:
+        mine = [a for a in data["dns"] + data["gateways"] + data["dhcp"] if (":" in a) == (version == 6)]
+        bits = 32 if version == 4 else 128
+        rule = lambda text: lines.append(f"-A {CHAIN} {text}")
+        rule("-o lo -j RETURN")
+        rule("-m conntrack --ctstate ESTABLISHED,RELATED --ctdir REPLY -j RETURN")
+        for dns in dict.fromkeys(a for a in data["dns"] + data["gateways"] if a in mine):
+            rule(f"-d {dns}/{bits} -p udp --dport 53 -j RETURN")
+            rule(f"-d {dns}/{bits} -p tcp --dport 53 -j RETURN")
+        if version == 4:
+            for server in dict.fromkeys(a for a in data["dhcp"] + data["gateways"] if a in mine):
+                rule(f"-d {server}/32 -p udp --sport 68 --dport 67 -j RETURN")
+        else:
+            # Neighbour discovery and DHCPv6 are link-local by design.
+            for kind in ("router-solicitation", "neighbour-solicitation", "neighbour-advertisement"):
+                rule(f"-p ipv6-icmp -m icmp6 --icmpv6-type {kind} -j RETURN")
+            rule("-d fe80::/10 -p udp --sport 546 --dport 547 -j RETURN")
+        for gateway in dict.fromkeys(a for a in data["gateways"] if a in mine):
+            rule(f"-d {gateway}/{bits} -j REJECT")  # also when the gateway's address is not a private one
+        for net in (n for n in data.get("prefixes", []) if (":" in n) == (version == 6)):
+            rule(f"-d {net} -j REJECT")
+        for net in PRIVATE_V4 if version == 4 else PRIVATE_V6:
+            rule(f"-d {net} -j REJECT")
+    lines.append("COMMIT")
+    return "\n".join(lines) + "\n"
+
+
+def current(version):
+    """The chain as it is now, as restore input (to roll back), and the OUTPUT positions that jump to it."""
+    saved = run([FAMILIES[version] + "-save", "-t", "filter"])
+    if saved.returncode:
+        raise Failure(f"{FAMILIES[version]}-save: {saved.stderr.strip()}")
+    lines = saved.stdout.splitlines()
+    rules = [line for line in lines if line.startswith(f"-A {CHAIN} ")]
+    output = [line for line in lines if line.startswith("-A OUTPUT ")]
+    jumps = [i + 1 for i, line in enumerate(output) if line == f"-A OUTPUT -j {CHAIN}"]
+    return "\n".join(["*filter", f":{CHAIN} - [0:0]", *rules, "COMMIT"]) + "\n", jumps
+
+
+def snapshot():
+    """The live state that `check` compares: each family's chain rules and its OUTPUT jump positions."""
+    return {str(v): list(current(v)) for v in FAMILIES}
+
+
+def rollback_text(previous):
+    """Restore input that puts back a chain saved by current(), and its OUTPUT jumps where they were, after a ruleset()
+    that left exactly one jump, first."""
+    text, jumps = previous
+    lines = text.rstrip("\n").split("\n")[:-1]  # without COMMIT
+    if jumps != [1]:
+        lines += [f"-D OUTPUT -j {CHAIN}"] + [f"-I OUTPUT {position} -j {CHAIN}" for position in jumps]
+    return "\n".join(lines + ["COMMIT"]) + "\n"
+
+
+def restore(version, text, test=False):
+    argv = [FAMILIES[version] + "-restore", "--noflush"] + (["--test"] if test else [])
+    result = run(argv, text)
+    if result.returncode:
+        raise Failure(f"{' '.join(argv)}: {(result.stderr or result.stdout).strip()}")
+
+
+def apply(block):
+    data = inputs() if block else {"dns": [], "gateways": [], "dhcp": []}
+    previous = {v: current(v) for v in FAMILIES}
+    new = {v: ruleset(v, block, data, previous[v][1]) for v in FAMILIES}
+    for version in FAMILIES:
+        restore(version, new[version], test=True)
+    committed = []
+    try:
+        for version in FAMILIES:
+            restore(version, new[version])
+            committed.append(version)
+    except Failure:
+        for version in committed:
+            try:
+                restore(version, rollback_text(previous[version]))
+            except Failure as error:
+                print(f"rollback failed: {error}", file=sys.stderr)
+                sys.exit(2)
+        raise
+    try:
+        APPLIED.write_text(json.dumps({"block": block, "rules": snapshot()}))
+    except (OSError, Failure) as error:  # the rules are in place; `check` will report a change and agentd re-applies
+        print(f"applied, but could not record the rules: {error}", file=sys.stderr)
+    return data
+
+
+def main():
+    command = sys.argv[1] if len(sys.argv) > 1 else "on"
+    if command == "inputs":
+        try:
+            print(json.dumps(inputs(), sort_keys=True))
+        except Failure as error:
+            sys.exit(str(error))
+        return
+    if command == "check":
+        wanted = sys.argv[2] if len(sys.argv) > 2 else None
+        if wanted not in ("on", "off"):
+            sys.exit("usage: agent-lan-guard check on|off")
+        try:
+            applied = json.loads(APPLIED.read_text())
+        except (OSError, ValueError):
+            print("never applied")
+            sys.exit(3)
+        if applied.get("block") is not (wanted == "on"):
+            print(f"last applied for the other setting, not {wanted}")
+            sys.exit(3)
+        try:
+            same = snapshot() == applied.get("rules")
+        except Failure as error:
+            sys.exit(str(error))
+        print("rules as applied" if same else "rules changed since they were applied")
+        sys.exit(0 if same else 3)
+    if command not in ("on", "off"):
+        sys.exit("usage: agent-lan-guard on|off|inputs|check on|off")
+    with open("/run/agent-lan-guard.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            data = apply(command == "on")
+        except Failure as error:
+            print(f"LAN guard not changed: {error}", file=sys.stderr)
+            sys.exit(1)
+    print("LAN guard off" if command == "off" else "LAN guard on " + json.dumps(data, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,75 @@
+# Licence map of this repository (REUSE specification 3.3 format, https://reuse.software). Read by people and by `reuse lint`;
+# nothing in the build reads it. Decision D98 (10 December 2026): AGPL-3.0 for the project, MIT for the shims loaded into the
+# agents' processes, and a written exception for Google's Play delivery library. The name and the icon are not licensed:
+# TRADEMARKS.md. Not yet `reuse lint` clean: third-party texts under licences/ and the docs' images carry no per-file entry.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Vulcanus Holdings, Inc."
+SPDX-License-Identifier = "AGPL-3.0-only WITH AdditionRef-Play-library-exception"
+
+[[annotations]]
+path = [
+  "lab/android-tools-lab/native/exec-compat/**",
+  "lab/android-auth-lab/native/exe-override/**",
+  "lab/android-auth-lab/native/omp-compat/**",
+  "lab/android-auth-lab/native/glibc-compat/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Vulcanus Holdings, Inc."
+SPDX-License-Identifier = "MIT"
+
+# The icon artwork and the images made from it are not licensed (D98; TRADEMARKS.md). The generator script is AGPL.
+[[annotations]]
+path = [
+  "lab/android-auth-lab/icon/*.svg",
+  "lab/android-auth-lab/play/ic_launcher-512.png",
+  "lab/android-auth-lab/res/drawable/ic_launcher_foreground.xml",
+  "lab/android-auth-lab/res/drawable/ic_launcher_background.xml",
+  "lab/android-auth-lab/res/drawable-nodpi/ic_launcher_monochrome.png",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Vulcanus Holdings, Inc."
+SPDX-License-Identifier = "LicenseRef-Sminarium-icon-reserved"
+
+# Licence texts and notices of the programs the app ships: each keeps the licence of the program it came from
+# (lab/android-auth-lab/assets/licences/index.json says which).
+[[annotations]]
+path = [
+  "lab/android-auth-lab/licences/texts/**",
+  "lab/android-auth-lab/licences/extra_notices/**",
+  "lab/android-auth-lab/assets/licences/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "the authors named in each file"
+SPDX-License-Identifier = "LicenseRef-Upstream-notice"
+
+# Files of ours among the licence data: the generated index, the app's own notices and the exception text are first-party and AGPL
+# (the shims' notice is the MIT text). REUSE applies the last matching annotation, so these come after the upstream block.
+[[annotations]]
+path = [
+  "lab/android-auth-lab/assets/licences/index.json",
+  "lab/android-auth-lab/assets/licences/coverage.json",
+  "lab/android-auth-lab/assets/licences/packages.txt",
+  "lab/android-auth-lab/licences/extra_notices/sminarium.txt",
+  "lab/android-auth-lab/assets/licences/notices/sminarium.txt",
+  "lab/android-auth-lab/licences/extra_notices/play-library.txt",
+  "lab/android-auth-lab/assets/licences/notices/play-library.txt",
+  "lab/android-auth-lab/licences/texts/Play-library-exception.txt",
+  "lab/android-auth-lab/assets/licences/texts/Play-library-exception.txt",
+  "lab/android-auth-lab/licences/texts/SOURCES.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Vulcanus Holdings, Inc."
+SPDX-License-Identifier = "AGPL-3.0-only WITH AdditionRef-Play-library-exception"
+
+[[annotations]]
+path = [
+  "lab/android-auth-lab/licences/extra_notices/sminarium-shims.txt",
+  "lab/android-auth-lab/assets/licences/notices/sminarium-shims.txt",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Vulcanus Holdings, Inc."
+SPDX-License-Identifier = "MIT"

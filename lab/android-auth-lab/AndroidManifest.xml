@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.vokativ.phoneagent.authlab" android:versionCode="1" android:versionName="1.0">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The short pairing code (PHONE_CLIENT.md section 3.1): NSD needs a Wi-Fi multicast lock before Android 13's NSD module (NsdManager docs);
+         held only while the Pair screen advertises or the scan screen looks for the device. A normal permission: nothing is asked. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- AgentService (backlog §10): a foreground service for sessions and Always on; the wake lock is held only during a session. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- ScanActivity (PHONE_CLIENT.md section 6, A5): reads the pairing QR code; asked with its reason on the screen, and the screen
+         also takes the 6-digit code typed into six boxes (or pasted), so a phone with no camera, or one that refuses it, still pairs. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Linux mode watch (LinuxMode): getLaunchIntentForPackage must see the Terminal app (package visibility, Android 11+).
+         The away-from-home setup (AwayViews) does the same for Tailscale: "Open Tailscale" launches it, or opens its Play page if not seen.
+         AcpSessionActivity's sign-in link needs the same visibility to find a browser when Chrome is absent: an https VIEW/BROWSABLE
+         intent query is how Android 11+ exposes installed browsers (without it the query returns only what is visible by chance). -->
+    <queries>
+        <package android:name="com.android.virtualization.terminal" />
+        <package android:name="com.tailscale.ipn" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+    <application android:name=".AuthLabApplication" android:label="Sminarium" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:debuggable="true" android:allowBackup="false"
+        android:fullBackupContent="false" android:extractNativeLibs="true" android:enableOnBackInvokedCallback="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- Exported for `adb shell am start` only: DUMP is held by the adb shell and cannot be obtained by
+             ordinary apps (signature|privileged|development), so no other app can start, cancel or log out
+             sessions. No launcher entry. Lab-only; see docs/HARDENING_BACKLOG.md §1. -->
+        <activity android:name=".AuthLabActivity" android:exported="true" android:launchMode="singleTop"
+            android:permission="android.permission.DUMP"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- The phone client (docs/PHONE_CLIENT.md section 7.4). FirstRunActivity is the launcher entry: "My agent device" or "My phone"
+             (A1), then the device's setup (A2 to A4). PhoneActivity is the daily phone's screen; it is exported to adb only (DUMP, as above)
+             because phone_client_test.py starts it with scripted-link extras. ScanActivity is internal. -->
+        <activity android:name=".FirstRunActivity" android:exported="true" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- The licences screen (RELEASE_PLAN.md item 6): the programs this app ships and their notices. Opened from FirstRunActivity. Not exported. -->
+        <activity android:name=".LicencesActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- The phone's Settings screen (R4-18): licences, about, change the role, refresh. Opened from PhoneActivity's home. Not exported. -->
+        <activity android:name=".PhoneSettingsActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".PhoneActivity" android:exported="true" android:launchMode="singleTop"
+            android:permission="android.permission.DUMP"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- The spare device's main screen (note 34): opens on every launch after the first run, and from the service notice. Exported to adb only (DUMP,
+             as PhoneActivity) so a test can draw a made-up state (extra scene, HostScenes); a notice tap comes from this app and needs no permission. -->
+        <activity android:name=".HostActivity" android:exported="true" android:launchMode="singleTop" android:permission="android.permission.DUMP"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- The Pair screen (the code lives only here) and Settings and about; both opened from the dashboard. Settings is exported to adb only: a test can
+             draw its Linux row as a supported device would. -->
+        <activity android:name=".PairActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".HostSettingsActivity" android:exported="true" android:permission="android.permission.DUMP"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- The task screen (docs/JOB_API.md; one-shot tasks, D28). Opened from PhoneActivity's home; it takes the link from there, so a scripted
+             test run reaches it too. Not exported. The prompt box moves the page up instead of hiding behind the keyboard. -->
+        <activity android:name=".TaskActivity" android:exported="false" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- The client side of ACP sessions (docs/ACP.md, D43, D44): the board, one session, "New task", and a session's files. Opened from
+             PhoneActivity's home; they take the link from there. The board and the session are exported to adb only (DUMP, as PhoneActivity) so a test can open them. The message box moves the page up instead of hiding behind the keyboard. -->
+        <activity android:name=".AcpBoardActivity" android:exported="true" android:permission="android.permission.DUMP"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".AcpSessionActivity" android:exported="true" android:permission="android.permission.DUMP" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".AcpNewActivity" android:exported="false" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".AcpImportActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".AcpFilesActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- A picture of the conversation or of the work folder, full screen (pinch zoom, swipe, Save, Share), and a text file read in the app (up to 2 MB). Not exported. -->
+        <activity android:name=".AcpImageActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".AcpTextActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- A PDF drawn with PdfRenderer, in its own process: the renderer parses a file an agent wrote, and a crash there must stay out of the process that holds
+             the phone's pairing key. This is crash isolation only: the process has the app's own user ID and data, so a compromised renderer is not kept from them. AuthLabApplication starts nothing in a secondary process. Not exported. -->
+        <activity android:name=".AcpPdfActivity" android:exported="false" android:process=":pdf" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <!-- The agent's files, once fetched, for other apps and for the PDF screen (docs/ACP_CLIENT.md "Opening what the agent made"): not exported; another app
+             reads a copy only through the exact per-intent grant of one Open or Share. Opaque token addresses; at most 24 hours (AcpOutputsCache). -->
+        <provider android:name=".AcpOutputsProvider" android:authorities="com.vokativ.phoneagent.authlab.outputs" android:exported="false" android:grantUriPermissions="true" />
+        <!-- "Away from home" (D31; owner review of 20 November 2026): how it works and the numbered steps, on the daily phone (opened from the offer, the Away row
+             of PhoneActivity's home and the failure wording) and on the spare device (extra where=tablet; opened from the Away card of the dashboard). Exported to
+             adb only (DUMP, as PhoneActivity) so a screen test can start it with the lab extras layout and scene. -->
+        <activity android:name=".AwayActivity" android:exported="true" android:permission="android.permission.DUMP"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".ScanActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden" />
+        <!-- Started by SessionRunner (a session), by AlwaysOn (the user's switch, the boot receiver) and by the notification taps.
+             specialUse: dataSync is capped at 6 h a day on Android 15+. -->
+        <service android:name=".AgentService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="On-device agent server: runs the agent tasks the user asked for while the screen is off" />
+        </service>
+        <!-- Restarts the service after a reboot or an app update when Always on is on; direct boot aware to post the unlock notice. -->
+        <receiver android:name=".BootReceiver" android:exported="false" android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

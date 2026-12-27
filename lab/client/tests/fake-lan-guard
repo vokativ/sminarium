@@ -1,0 +1,12 @@
+#!/bin/sh
+# Stand-in for agent-lan-guard in workstation tests: records the state it is asked for instead of changing iptables.
+# If $FAKE_LAN_GUARD_DIR/fail exists, on/off fail with the exit code it holds (1: rules kept; anything else: unknown).
+dir=${FAKE_LAN_GUARD_DIR:?}
+case $1 in
+  inputs) echo '{"gateway": "192.0.2.1"}' ;;
+  on|off)
+    if [ -f "$dir/fail" ]; then echo "fake guard failure" >&2; exit "$(cat "$dir/fail")"; fi
+    echo "$1" > "$dir/state" ;;
+  check) [ "$(cat "$dir/state" 2>/dev/null)" = "$2" ] ;;
+  *) exit 2 ;;
+esac

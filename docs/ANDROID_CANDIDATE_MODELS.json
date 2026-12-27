@@ -1,0 +1,4367 @@
+{
+ "source": "GSMArena phone finder, captured 22 October 2026 (see ANDROID_CANDIDATE_MODELS.md for criteria and caveats)",
+ "os_filter_meaning": "idOSVersion=2110 (Min OS Version: Android 11) matches the highest Android version GSMArena lists for a phone, including official updates; it is not the launch version.",
+ "models": [
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S24 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s24_ultra-12771.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S23 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s23_ultra-12024.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S22 Ultra 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s22_ultra_5g-11251.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S23",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s23-12082.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A16",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a16-13383.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S24",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s24-12773.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S22 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s22_5g-11253.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A55",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a55-12824.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A54",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a54-12070.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S21 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s21_5g-10626.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A15",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a15-12637.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A06",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a06-13265.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A35",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a35-12705.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S21 Ultra 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s21_ultra_5g-10596.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A16 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a16_5g-13346.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S21 FE 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s21_fe_5g-10954.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S24 FE",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s24_fe-13262.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A14",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a14-12151.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A53 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a53_5g-11268.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Note20 Ultra 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_note20_ultra_5g-10261.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S23 FE",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s23_fe-12520.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A13",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a13-11402.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A34",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a34-12074.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A32",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a32-10753.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A12",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a12-10604.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S20",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s20-10081.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S20 FE 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s20_fe_5g-10377.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A05",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a05-12583.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A52",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a52-10641.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S20 Ultra 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s20_ultra_5g-10040.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A25",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a25-12555.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S24+",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s24+-12772.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A33 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a33_5g-11429.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A05s",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a05s-12584.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S22+ 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s22+_5g-11252.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A73 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a73_5g-11257.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S23+",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s23+-12083.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A52s 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a52s_5g-11039.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A23",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a23-11373.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A15 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a15_5g-12638.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A21s",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a21s-10239.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A24 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a24_4g-12176.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A14 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a14_5g-12004.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S21+ 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s21+_5g-10625.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Fold6",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 45,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_fold6-13147.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A22",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 46,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a22-10948.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A31",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 47,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a31-10149.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Fold5",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 48,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_fold5-12418.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S20+",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 49,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s20+-10080.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Note20",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 50,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_note20-10338.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A04",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 51,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a04-11817.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Flip5",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 52,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_flip5-12252.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Flip6",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 53,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_flip6-13192.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Fold4",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 54,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_fold4-11737.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A72",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 55,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a72-10469.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A32 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 56,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a32_5g-10648.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S20 FE",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 57,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s20_fe-10428.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M31",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 58,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m31-10079.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A22 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 59,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a22_5g-10873.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M35",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 60,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m35-13006.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A23 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 61,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a23_5g-11736.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Flip4",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 62,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_flip4-11538.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M14",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 63,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m14-12160.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M33",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 64,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m33-11404.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S20 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 65,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s20_5g-10044.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M21",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 66,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m21-10111.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M32",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 67,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m32-10887.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Flip3 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 68,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_flip3_5g-11044.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Note10 Lite",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 69,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_note10_lite-10003.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A52 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 70,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a52_5g-10631.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S26 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s26_ultra_5g-14320.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A57",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a57_5g-14379.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A17",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a17_5g-14041.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S26",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s26_5g-14456.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S25 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s25_ultra-13322.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A56",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a56-13603.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S26 FE",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s26_fe_5g-14870.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S25",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s25-13610.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A07 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a07-14066.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A36",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a36-13497.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A37",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a37_5g-14378.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy F70",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_f70_5g-15014.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S25 FE",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s25_fe_5g-14042.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A27",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a27_5g-14606.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Fold8",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_fold_wide_5g-14673.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A07",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a07_5g-14409.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A26",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a26-13679.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Fold8 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_fold8_ultra_5g-14802.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy F70 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_f70_pro_5g-14856.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S26+",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s26+_5g-14457.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M47",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m47_5g-14749.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S25 Edge",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s25_edge-13506.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A17 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a17-14157.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy S25+",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_s25+-13609.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Fold7",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_fold7-13826.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A07s",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a07s-14930.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Flip8",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_flip8_5g-14803.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M17",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m17_5g-14221.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy A06 5G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_a06_5g-13662.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy F70e",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_f70e_5g-14459.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy F17",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_f17_5g-14107.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M17e",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m17e_5g-14534.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M36",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m36_5g-13967.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Flip7",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_flip7-13712.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M56",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m56_5g-13801.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy F36",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_f36_5g-14009.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z TriFold",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_trifold_5g-14292.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy XCover7 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_xcover7_pro-13780.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M16",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m16-13680.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy F56",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_f56_5g-13855.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy F16",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_f16-13721.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy F06 5G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_f06_5g-13663.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy M06",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_m06-13681.php"
+  },
+  {
+   "brand": "Samsung",
+   "model": "Galaxy Z Flip7 FE",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/samsung_galaxy_z_flip7_fe_5g-13844.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 13 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_13_pro-12581.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 13",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_13-12776.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 15",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_15-13472.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 10 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_10_pro-10662.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 14C",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_14c-13291.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 12",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_12-12063.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X6 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x6_pro-12717.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 11",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_11-11336.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 13C",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_13c-12689.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 12 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_12_pro-11955.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 14",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_14-12626.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F6",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f6-13000.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 13 Pro+",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_13_pro+-12572.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 12",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_12-12328.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 10",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_10-10247.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 9A",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_9a-10279.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 9",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_9-10192.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 13",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_13-12013.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Mi 11 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_mi_11_ultra-10737.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 14T",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_14t-13329.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 13",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_13-13102.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X3 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x3_pro-10802.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 13T Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_13t_pro-12388.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 14T Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_14t_pro-13328.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco M7 Pro 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_m7_pro_5g-13570.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi A3",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_a3-12822.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 10S",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_10s-10769.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 13T",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_13t-12389.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F6 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f6_pro-12992.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 14 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_14_ultra-12827.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 12",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_12-11285.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 11 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_11_pro-11334.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F5",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f5-12258.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F3",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f3-10758.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 10",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_10-11060.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 9",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_9-10233.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 13 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_13_4g-12750.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X6",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x6-12723.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 11T Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_11t_pro-11100.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 12C",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_12c-12051.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 13 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_13_ultra-12236.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 12 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_12_4g-12188.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 11T",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_11t-11099.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 15 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_15_pro-13473.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 12 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 45,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_12_pro-11287.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X3 NFC",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 46,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x3_nfc-10415.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 11 Pro 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 47,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_11_pro_5g-11333.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X5 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 48,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x5_pro-12094.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 12 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 49,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_12_5g-12446.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 10 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 50,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_10_5g-10768.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco C75",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 51,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_c75-13435.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 14 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 52,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_14_pro-12643.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 12T Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 53,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_12t_pro-11887.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 13 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 54,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_13_pro-11962.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F4",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 55,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f4-11627.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X5",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 56,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x5-12092.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi K40",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 57,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_k40-10728.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Mi 11 Lite",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 58,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_mi_11_lite-10665.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Turbo 3",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 59,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_turbo_3-12920.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 14 Pro+ 5G (India)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 60,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_14_pro+-13364.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco M4 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 61,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_m4_pro-11388.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 12T",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 62,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_12t-11888.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 13C 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 63,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_13c_5g-12726.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 10A",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 64,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_10a-11449.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Mi 10T Pro 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 65,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_mi_10t_pro_5g-10437.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco C65",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 66,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_c65-12684.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Civi 4 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 67,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_civi_4_pro-12888.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco M6 Pro 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 68,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_m6_pro_4g-12779.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi K80",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 69,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_k80-13525.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 13 Pro 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 70,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_13_pro_4g-12749.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 18 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_18_pro_max_5g-14958.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 17 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_17_pro_max_5g-14845.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 17",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_17_5g-14846.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 17 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_17_pro_5g-14844.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X8 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x8_pro_5g-14506.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 15",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_15_5g_(global)-14328.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 15 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_15_pro_5g_(global)-14327.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F9 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f9_ultra_5g-14876.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 18 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_18_pro_5g-14959.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 17T",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_17t_5g-14652.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X8 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x8_pro_max_5g-14507.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 17",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_17_5g-14869.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 17T Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_17t_pro_5g-14651.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 15",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_15_5g-14036.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X7 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x7_pro-13582.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 14 Pro 5G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_14_pro_5g_(global)-13613.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 17",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_17_5g-14134.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 15 Pro+",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_15_pro+_5g_(global)-14326.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X8",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x8_5g-14911.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 14 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_14_4g_(global)-13616.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 17 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_17_pro_max_5g-14181.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 17 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_17_ultra_5g-14380.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F9 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f9_pro_5g-14877.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 15C 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_15c_4g-14005.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F7",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f7_5g-13951.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi K100 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_k100_pro_max_5g-14865.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 14 5G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_14_5g_(global)-13615.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 15C",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_15c_5g-14039.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F8 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f8_pro_5g-14303.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 18 Fold",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_18_fold_5g-14931.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi A5",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_a5_4g-13737.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 14 Pro+ 5G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_14_pro+_5g_(global)-13612.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Turbo 4 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_turbo_4_pro-13617.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 15T Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_15t_pro_5g-14178.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F8 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f8_ultra_5g-14301.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 15T",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_15t_5g-14177.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X8 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x8_power_5g-14912.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco M8 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_m8_pro_5g-14390.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 17 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_17_pro_5g-14182.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi K100 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_k100_pro_5g-14715.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 15 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_15_ultra-13657.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Turbo 5 Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_turbo_5_max_5g-14453.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Turbo 5",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_turbo_5_5g-14454.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi K90",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_k90_5g-14280.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 17 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 45,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_17-14847.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 15 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 46,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_15-14323.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco C85",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 47,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_c85_5g-14337.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco M8",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 48,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_m8_5g-14391.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco X7",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 49,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_x7-13604.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 17C",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 50,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_17c_5g-14866.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco C95 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 51,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_c95_pro-14933.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 17 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 52,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_17-14807.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco C71",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 53,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_c71_4g-13767.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi K90 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 54,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_k90_pro_max_5g-14252.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco M7 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 55,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_m7-14071.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F7 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 56,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f7_pro-13724.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi A7 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 57,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_a7_pro_5g-14616.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco F7 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 58,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_f7_ultra-13723.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Turbo 4",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 59,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_turbo_4-13598.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Civi 5 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 60,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_civi_5_pro_5g-13875.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco M8 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 61,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_m8_power_5g-14804.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Poco M8x",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 62,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_poco_m8x_5g-14879.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 15 Pro 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 63,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_15_pro_(global)-14330.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 15a",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 64,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_15a_5g-14565.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi K90 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 65,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_k90_ultra_5g-14757.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi 15 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 66,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_15-14037.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 15 Special",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 67,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_15_special_edition_5g-14571.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 14 Pro 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 68,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_14_pro_4g_(global)-13614.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Xiaomi 17 Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 69,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_17_max_5g-14667.php"
+  },
+  {
+   "brand": "Xiaomi",
+   "model": "Redmi Note 17 Pro (China)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 70,
+   "gsmarena_url": "https://www.gsmarena.com/xiaomi_redmi_note_17_pro_5g_(china)-14797.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 8",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_8-12546.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 7 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_7_pro-11908.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 8 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_8_pro-12545.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 7",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_7-11903.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 8a",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_8a-12937.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 9",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_9-13219.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 6 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_6_pro-10918.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 9 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_9_pro-13218.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 7a",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_7a-12170.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 6a",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_6a-11229.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 6",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_6-11037.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 9 Pro XL",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_9_pro_xl-13217.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 5",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_5-10386.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel Fold",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_fold-12265.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 4a",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_4a-10123.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 9 Pro Fold",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_9_pro_fold-13220.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 5a 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_5a_5g-11059.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 4a 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_4a_5g-10385.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 10a",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_10a_5g-14474.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 11 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_11_pro_5g-14801.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 11",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_11_5g-14799.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 11 Pro XL",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_11_pro_xl_5g-14800.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 10",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_10_5g-13979.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 10 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_10_pro_5g-13987.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 9a",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_9a-13478.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 10 Pro XL",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_10_pro_xl_5g-13988.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 11 Pro Fold",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_11_pro_fold-14874.php"
+  },
+  {
+   "brand": "Google",
+   "model": "Pixel 10 Pro Fold",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/google_pixel_10_pro_fold-14014.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE4 Lite (India)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce4_lite_(india)-13155.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 13",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_13-13477.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 12",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_12-12725.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 11",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_11-11893.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 10 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_10_pro-11234.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 12R",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_12r-12727.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 11R",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_11r-11915.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 9 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_9_pro-10806.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord-10289.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord 4",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_4-13200.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE 3 Lite",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce_3_lite-12198.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 5",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_5-13592.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 9",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_9-10747.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord 3",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_3-12135.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 8",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_8-10161.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 8T",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_8t-10420.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord 2 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_2_5g-10960.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE4",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce4-12892.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 8 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_8_pro-9919.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE4 Lite",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce4_lite-13166.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 10T",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_10t-11622.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE 2 Lite 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce_2_lite_5g-11344.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE 2 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce_2_5g-11269.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 9R",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_9r-10807.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce_5g-10944.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE3",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce3-11977.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord 2T",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_2t-11517.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 10R",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_10r-11445.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Open",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_open-12619.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 2V",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_2v-12158.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 9RT 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_9rt_5g-11148.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 5 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_5_pro-13591.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 3 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_3_pro-13179.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord N30",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_n30-12220.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 2 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_2_pro-12473.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 3",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_3-12775.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord N20 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_n20_5g-11218.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 2",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_2-12103.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 3V",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_3v-12889.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace-11488.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_pro-11745.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 8T+ 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_8t+_5g-10512.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace Racing",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_racing-11529.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 10R 150W",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_10r_150w-11598.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 16",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_16_5g-14974.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 15",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_15_5g-14206.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord 6",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_6_5g-14558.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 15R",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_15r_5g-14358.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE6",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce6_5g-14611.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "N6",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_n6-14760.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 13s",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_13s_5g-13818.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 13R",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_13r-13548.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE5",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce5_5g-13792.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord 5",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_5_5g-13992.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Nord CE6 Lite",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_nord_ce6_lite_5g-14567.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 15T",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_15t_5g-14385.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 6",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_6_5g-14259.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "OnePlus 13T",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_13t_5g-13791.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 6T",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_6t_5g-14315.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Turbo 6",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_turbo_6_5g-14260.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 6 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_6_ultra_5g-14637.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Turbo 6X Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_turbo_6x_pro_5g-14711.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Turbo 6X",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_turbo_6x_5g-14712.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Turbo 6V",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_turbo_6v_5g-14404.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 5 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_5_ultra_5g-13891.php"
+  },
+  {
+   "brand": "OnePlus",
+   "model": "Ace 5 Racing",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/oneplus_ace_5_racing_5g-13892.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A78",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a78-12073.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A53",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a53-10376.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno13",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno13-13515.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno10",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno10-12414.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A60",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a60-12964.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A58 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a58_4g-12436.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A17",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a17-11902.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno11",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno11-12791.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno5 Pro 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno5_pro_5g-10606.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A56 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a56_5g-11172.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno6 Pro 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno6_pro_5g-10904.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno12 F",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno12_f-13182.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A38",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a38-12541.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno12",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno12-13133.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno8",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno8-11684.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X8",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x8-13407.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A57",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a57-11476.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A3 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a3_pro-13160.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X5 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x5_pro-11236.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A3",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a3-13269.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X8 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x8_pro-13467.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno5 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno5_5g-10589.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno6",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno6-11028.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F21 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f21_pro-11450.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X7 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x7_ultra-12752.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A55",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a55-11114.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A77s",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a77s-11907.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno11 F",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno11_f-12797.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno12 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno12_pro-13132.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A96",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a96-11434.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A79",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a79-12636.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno10 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno10_pro-12413.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno8 T",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno8_t-12109.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno13 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno13_pro-13514.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno8 T 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno8_t_5g-12069.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A95",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a95-11195.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno6 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno6_5g-10932.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A74",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a74-10829.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A78 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a78_4g-12387.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A3x 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a3x_4g-13261.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno11 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno11_pro-12790.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K12x",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k12x-13237.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F19",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f19-10764.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A76",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a76-11367.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno7 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 45,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno7_5g-11350.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X6 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 46,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x6_pro-12105.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A59",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 47,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a59-12754.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X7",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 48,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x7-12778.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X3 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 49,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x3_pro-10627.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno5 4G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 50,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno5_4g-10654.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F19 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 51,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f19_pro-10761.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A77",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 52,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a77-11599.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno10 Pro+",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 53,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno10_pro+-12275.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno8 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 54,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno8_pro-11683.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A53s 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 55,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a53s_5g-10874.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F27 Pro+",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 56,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f27_pro+-13126.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno7",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 57,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno7-11448.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A74 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 58,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a74_5g-10830.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A98",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 59,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a98-11974.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X5",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 60,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x5-11378.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F25 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 61,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f25_pro-12854.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X6",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 62,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x6-12106.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno7 Pro 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 63,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno7_pro_5g-11190.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno9",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 64,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno9-11998.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A73 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 65,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a73_5g-10499.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F27",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 66,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f27-13270.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno7 Z 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 67,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno7_z_5g-11397.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A16K",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 68,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a16k-11200.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno5 F",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 69,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno5_f-10763.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A94",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 70,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a94-10765.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X10 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x10_pro_max-14939.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X10",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x10-14953.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X9 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x9_ultra_5g-14548.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno16",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno16_5g-14747.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X9 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x9_pro-14094.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6_pro_5g-14171.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno15",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno15_5g_(global)-14395.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A7 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a7_pro_5g-14928.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X9",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x9_5g-14235.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6_5g-14412.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno16 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno16_pro_5g-14746.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno14",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno14_5g-13866.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F35 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f35_pro_5g-14859.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6x 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6x-14322.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F35",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f35_5g-14990.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno16 F",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno16_f_5g-14751.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K14 Plus",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k14_plus_5g-14963.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A5 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a5_pro-13675.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A7 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a7_pro_max_5g-14828.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X9s",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x9s_5g-14617.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno15 F",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno15_f_5g-14396.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno15 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno15_pro_5g_(global)-14394.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6x",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6x_5g_(global)-14414.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K14x",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k14x_5g-14458.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A5",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a5_5g-13872.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X10 E",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x10_e-14954.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K15s",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k15s_5g-14995.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno16c",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno16c_5g-14768.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno15 Pro Mini",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno15_pro_mini_5g-14393.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K13 Turbo Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k13_turbo_pro_5g-14013.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno14 F",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno14_f_5g-13977.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno14 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno14_pro_5g-13865.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find N6",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_n6_5g-14389.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6x (India)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6x_5g-14321.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F33 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f33_pro_5g-14601.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K13",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k13_5g-13789.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno13 F",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno13_f-13607.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6t",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6t_5g-14417.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K14",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k14_5g-14530.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X9s Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x9s_pro-14592.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A5x",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a5x_5g-13898.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X8 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x8_ultra-13753.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6s",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6s_5g-14410.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K15x",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k15x_5g-14996.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F33",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 45,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f33_5g-14602.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K13 Turbo",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 46,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k13_turbo_5g-14022.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6s Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 47,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6s_pro-14523.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno 15c",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 48,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno_15c_5g-14347.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno15 Pro Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 49,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno15_pro_max_5g-14220.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F31",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 50,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f31_5g-14248.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F31 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 51,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f31_pro_5g-14149.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K15",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 52,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k15_5g-14810.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K15 Pro+",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 53,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k15_pro+_5g-14572.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find N5",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 54,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_n5-13659.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A5 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 55,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a5_4g-13871.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K15 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 56,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k15_pro_5g-14573.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 57,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6-14413.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F29 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 58,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f29_pro-13720.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F29",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 59,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f29-13722.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "K13x",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 60,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_k13x_5g-13978.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno15 Pro (India)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 61,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno15_pro_5g_(india)-14406.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno16 FS",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 62,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno16_fs_5g-14752.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A5x 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 63,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a5x-13873.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno16 Pro (China)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 64,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno16_pro_5g_(china)-14675.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A6 Pro 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 65,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a6_pro-14170.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "A5 Pro 4G",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 66,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_a5_pro_4g-13738.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "F31 Pro+",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 67,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_f31_pro+_5g-14148.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno15 FS",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 68,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno15_fs_5g-14373.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Find X8s",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 69,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_find_x8s_5g-13769.php"
+  },
+  {
+   "brand": "OPPO",
+   "model": "Reno16 (China)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 70,
+   "gsmarena_url": "https://www.gsmarena.com/oppo_reno16_5g_(china)-14676.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 50 Fusion",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_50_fusion-12871.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G85",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g85-13144.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G35",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g35-13288.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 50 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_50_pro-12909.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G45",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g45-13267.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Stylus 5G (2024)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_stylus_5g_(2024)-12787.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 50 Neo",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_50_neo-13224.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G84",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g84-12526.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 50",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_50-13231.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 50 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_50_ultra-12919.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G54",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g54-12543.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 40 Neo",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_40_neo-12467.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G34",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g34-12759.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G32",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g32-11733.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 40",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_40-12204.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G05",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g05-13573.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge (2024)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_(2024)-13111.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G15",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g15-13507.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G75",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g75-13372.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G64",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g64-12925.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "ThinkPhone",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_thinkphone-12059.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Power (2024)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_power_(2024)-12867.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G24",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g24-12802.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "ThinkPhone 25",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_thinkphone_25-13373.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G55",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g55-13278.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 30 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_30_pro-11320.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 40",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_40-12311.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 50 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_50_ultra-13150.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G72",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g72-11910.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 30",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_30-11500.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 40 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_40_ultra-12169.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 50",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_50-13151.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto E13",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_e13-12090.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 40 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_40_pro-12127.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G14",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g14-12447.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G04",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g04-12803.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Stylus 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_stylus_5g-10947.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G82",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g82-11508.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 30 Ultra",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_30_ultra-11206.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G52",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g52-11457.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge (2022)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_(2022)-11777.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G60",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g60-10861.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge (2021)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_(2021)-11061.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Stylus 5G (2023)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_stylus_5g_(2023)-12301.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G24 Power",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 45,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g24_power-12813.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge+ 5G UW (2022)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 46,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge+_5g_uw_(2022)-11755.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G73",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 47,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g73-12079.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G15 Power",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 48,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g15_power-13572.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G31",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 49,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g31-11225.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 30 Fusion",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 50,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_30_fusion-11851.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G62 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 51,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g62_5g-11602.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 30 Neo",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 52,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_30_neo-11635.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Power 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 53,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_power_5g-12219.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G04s",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 54,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g04s-12921.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G30",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 55,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g30-10724.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge+ (2023)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 56,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge+_(2023)-12251.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 20",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 57,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_20-11034.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G53",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 58,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g53-12028.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 20 Pro",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 59,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_20_pro-11004.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G54 Power",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 60,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g54_power-12503.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G51 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 61,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g51_5g-11194.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G23",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 62,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g23-12088.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Stylus 5G (2022)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 63,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_stylus_5g_(2022)-11462.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "S50 Neo",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 64,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_s50_neo-13152.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 2024",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 65,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_2024-13214.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G71 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 66,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g71_5g-11223.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G200 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 67,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g200_5g-11222.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 5G",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 68,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_5g-10410.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G40 Fusion",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 69,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g40_fusion-10862.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Stylus (2022)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 70,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_stylus_(2022)-11282.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Signature 27",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_signature_27_5g-14955.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 70 Fusion",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_70_fusion_5g-14432.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 60 Fusion",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_60_fusion-13752.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 70 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_70_pro_5g-14620.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 70",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_70_5g-14216.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Signature",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_signature_5g-14397.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 60 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_60_pro-13815.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G77",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g77_5g-14433.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 70 Plus",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 9,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_70_plus_5g-14920.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 70 Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 10,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_70_max_5g-14789.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G57 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 11,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g57_power_5g-14282.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Max",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 12,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_max_5g-14724.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G37 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 13,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g37_power-14647.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G86 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 14,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g86_power_5g-13918.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 70 Pro+",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 15,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_70_pro+_5g-14702.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G67 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 16,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g67_power_5g-14266.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G06",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 17,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g06-14115.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge (2026)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 18,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_5g_(2026)-14705.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Stylus 5G (2025)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 19,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_stylus_5g_(2025)-13784.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 60",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 20,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_60-13779.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G77 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 21,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g77_power_5g-14772.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "G96",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 22,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_g96_5g-13989.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge (2025)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 23,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_(2025)-13907.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G06 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 24,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g06_power-14125.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G56",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 25,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g56_5g-13841.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G86",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 26,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g86_5g-13917.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G87",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 27,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g87_5g-14644.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr Fold",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 28,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_fold_5g-14402.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G67",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 29,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g67_5g-14434.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G57",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 30,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g57_5g-14284.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G47",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 31,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g47-14645.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Power (2025)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 32,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_power_(2025)-13623.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 60 Neo",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 33,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_60_neo_5g-14124.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Stylus (2026)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 34,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_stylus_(2026)-14581.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 60",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 35,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_60-13749.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 60 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 36,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_60_ultra-13805.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 70 Ultra",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 37,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_70_ultra-14641.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G Power (2026)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 38,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g_power_5g_(2026)-14359.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 60 Stylus",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 39,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_60_stylus_5g-13785.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 70 Fusion+",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 40,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_70_fusion+_5g-14540.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr Ultra 2026",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 41,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_ultra_2026-14638.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G100",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 42,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g100_5g_(china)-14228.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 70",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 43,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_70-14643.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G100S",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 44,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g100s_5g_(china)-14293.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 2026",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 45,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_2026-14640.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr+ 2026",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 46,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr+_2026-14639.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 2025",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 47,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_2025-13824.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr 70+",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 48,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_70+-14642.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Moto G17 Power",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 49,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_moto_g17_power-14452.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr Ultra 2025",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 50,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr_ultra_2025-13823.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Razr+ 2025",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 51,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_razr+_2025-13825.php"
+  },
+  {
+   "brand": "Motorola",
+   "model": "Edge 60s",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 52,
+   "gsmarena_url": "https://www.gsmarena.com/motorola_edge_60s_5g-13856.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (2a)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(2a)-12760.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (1)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(1)-11636.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (2)",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(2)-12386.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "CMF Phone 1",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_cmf_phone_1-13122.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (2a) Plus",
+   "release_band": "2020-2024",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(2a)_plus-13243.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (4a) Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 1,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(4a)_pro_5g-14529.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (4a)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 2,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(4a)_5g-14503.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (4b)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 3,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(4b)_5g-14781.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (3a)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 4,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(3a)-13672.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "CMF Phone 2 Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 5,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_cmf_phone_2_pro_5g-13821.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (3)",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 6,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(3)_5g-13969.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (3a) Pro",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 7,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(3a)_pro-13649.php"
+  },
+  {
+   "brand": "Nothing",
+   "model": "Phone (3a) Lite",
+   "release_band": "2025-2026",
+   "popularity_rank_in_band": 8,
+   "gsmarena_url": "https://www.gsmarena.com/nothing_phone_(3a)_lite_5g-14267.php"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# A fake aapt2 for scripts/tests/test_install_and_test.py: `dump badging <apk>` prints the package line of the real tool.
+# The package is $FAKE_AAPT2_PACKAGE if set, else taken from the APK's file name (auth-lab.apk, tools-lab.apk), else com.example.other.
+[[ "${1:-}" == dump && "${2:-}" == badging ]] || { echo "fake aapt2: unsupported: $*" >&2; exit 1; }
+case "$(basename "$3")" in
+  auth-lab.apk) package=com.vokativ.phoneagent.authlab ;;
+  tools-lab.apk) package=com.vokativ.phoneagent.toolslab ;;
+  *) package=com.example.other ;;
+esac
+printf "package: name='%s' versionCode='1' versionName='1.0' platformBuildVersionName='17'\nsdkVersion:'26'\n" "${FAKE_AAPT2_PACKAGE:-$package}"

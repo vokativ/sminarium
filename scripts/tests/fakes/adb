@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# A fake adb for the workstation tests of scripts/tablet, scripts/install-and-test, run_selftest.sh and the suites.
+# It never touches a device. Behaviour comes from files in $FAKE_ADB_DIR (set by the test):
+#   log                 every call is appended, one line of arguments
+#   no_device           if present, `get-state` fails
+#   install.out/.rc     what `install` prints and returns (default: "Success", 0)
+#   device_apk          a file: the installed base APK. `sha256sum` prints its hash, then "  <path>", with CRLF
+#   sha.out/.rc         if present, override that output/exit code of `sha256sum`
+#   pm_path.out/.rc     what `pm path` prints and returns (default: one base.apk line, CRLF, 0)
+#   data/<pkg>/<path>   files `exec-out run-as <pkg> cat <path>` returns; a missing one prints "cat: <path>: No such file or
+#                       directory" on stderr and exits 1, as the tablet does
+#   latest.fail, latest.fail_count   make the `run-as ... cat files/runs/latest` read fail with no output and exit 1 (see below)
+#   run-as              runs ONE plain command like the tablet (Android 17): an argument after the package that holds a space or a
+#                       quote (a compound script such as `sh -c "'if ...; then ...'"`) is taken as a command NAME and refused with
+#                       "<arg>: inaccessible or not found", exit 1
+#   sleep.lock          written on the sleep call: `held` if another process cannot take $TABLET_LOCK at that moment, else `free`
+#   sleep.rc            if present, `shell input keyevent KEYCODE_SLEEP` exits with that code (default 0); sleep.hang makes it
+#                       sleep 30 first (the caller's timeout must cut it)
+#   on_launch           an executable run, with the arguments, on `shell am start ...`
+# Added for scripts/review-capture (a file named <name>.<serial> beats <name> for calls made with `-s <serial>`):
+#   devices             the lines `adb devices` lists after its header (default: "TESTSERIAL<TAB>device")
+#   logcat              `logcat` prints this file, then stays up (sleep 30) like a live stream until killed
+#   device_files<path>  what `pull <path> <local>` copies; a missing one fails like adb ("failed to stat remote object")
+#   device_now          what `shell date +%s` prints (default: the real time)
+#   clock_skew          seconds the device's clock is ahead (negative: behind) for `shell date +%s.%N` (default: none, the real time)
+#   stat.out            what `shell stat -c ...` prints (the screenshot listing)
+#   show_touches        the value `settings get system show_touches` prints (default 0); `settings put system show_touches <v>`
+#                       writes show_touches.<serial>
+#   data/<pkg>/<dir>    `exec-out run-as <pkg> ls <dir>` lists a directory of it, one name per line
+# Added for the live debug follow of scripts/review-capture (review_timeline.py):
+#   prop.<name>[.<serial>]   `shell getprop <name>` prints it (default: empty); `shell setprop <name> <value>` writes prop.<name>.<serial>
+#                            (the two characters "" mean empty, as the shell would pass them)
+#   data/<pkg>/<path>        also what `exec-out run-as <pkg> stat -c %Y,%s,%n <path>...` (one line `mtime,size,path` per file that exists, an
+#                            error line for the rest, exit 1) and `exec-out run-as <pkg> tail -c +N <path>` read
+#   run_as.fail              if present, every `exec-out run-as` call fails with "run-as: package not debuggable", exit 1
+# Added for the sign-in screenshots (review_shots.py):
+#   screencap.png            what `exec-out screencap -p` prints (a missing file: it fails with "screencap: no display", exit 1); a file may be swapped while the test runs
+#   window_focus             what `shell dumpsys window | grep ...; dumpsys input_method | grep ...` prints (mCurrentFocus, mFocusedApp, mInputShown lines)
+# `shell` commands read stdin, as the real adb does, so a caller that forgot </dev/null loses its input.
+D="${FAKE_ADB_DIR:?FAKE_ADB_DIR not set}"
+printf '%s\n' "$*" >> "$D/log"
+SER=""
+if [[ "${1:-}" == "-s" ]]; then SER="$2"; shift 2; fi
+pick() { if [[ -n "$SER" && -e "$D/$1.$SER" ]]; then echo "$D/$1.$SER"; else echo "$D/$1"; fi; }
+command="${1:-}"; shift || true
+case "$command" in
+  devices)
+    echo "List of devices attached"
+    if [[ -e "$D/devices" ]]; then cat "$D/devices"; else printf 'TESTSERIAL\tdevice\n'; fi
+    echo ;;
+  logcat)
+    [[ -f "$(pick logcat)" ]] && cat "$(pick logcat)"
+    exec sleep 30 ;;
+  pull)
+    src="$D/device_files$1"
+    if [[ -f "$src" ]]; then cp "$src" "$2"; echo "$1: 1 file pulled"
+    else echo "adb: error: failed to stat remote object '$1': No such file or directory" >&2; exit 1; fi
+    exit 0 ;;
+  get-state)
+    [[ -e "$D/no_device" ]] && exit 1
+    echo device ;;
+  install)
+    if [[ -e "$D/install.out" ]]; then cat "$D/install.out"; else printf 'Performing Streamed Install\nSuccess\n'; fi
+    [[ -e "$D/install.rc" ]] && exit "$(cat "$D/install.rc")"
+    exit 0 ;;
+  exec-out)
+    if [[ "${1:-}" == screencap ]]; then
+      [[ -f "$(pick screencap.png)" ]] || { echo "screencap: no display" >&2; exit 1; }
+      cat "$(pick screencap.png)"
+      exit 0
+    fi
+    if [[ "${1:-}" == run-as ]]; then
+      for arg in "${@:3}"; do
+        if [[ "$arg" == *[[:space:]\'\"]* ]]; then echo "sh: $arg: inaccessible or not found" >&2; exit 1; fi
+      done
+    fi
+    # "latest.fail" makes any read of files/runs/latest fail with no output (a failed adb call) and "latest.fail_count"
+    # (a number) does that for that many reads only.
+    if [[ "${1:-}" == run-as && "${3:-}" == cat && "${4:-}" == files/runs/latest ]]; then
+      if [[ -e "$D/latest.fail" ]]; then exit 1; fi
+      if [[ -s "$D/latest.fail_count" ]]; then
+        left="$(cat "$D/latest.fail_count")"
+        if ((left > 0)); then echo $((left - 1)) > "$D/latest.fail_count"; exit 1; fi
+      fi
+    fi
+    if [[ "${1:-}" == run-as && -e "$D/run_as.fail" ]]; then echo "run-as: package not debuggable: $2" >&2; exit 1; fi
+    if [[ "${1:-}" == run-as && "${3:-}" == stat && "${4:-}" == -c ]]; then
+      rc=0
+      for path in "${@:6}"; do
+        file="$D/data/$2/$path"
+        if [[ -f "$file" ]]; then printf '%s,%s,%s\n' "$(stat -c %Y "$file")" "$(stat -c %s "$file")" "$path"
+        else echo "stat: '$path': No such file or directory" >&2; rc=1; fi
+      done
+      exit $rc
+    fi
+    if [[ "${1:-}" == run-as && "${3:-}" == tail && "${4:-}" == -c ]]; then
+      file="$D/data/$2/$6"
+      [[ -f "$file" ]] || { echo "tail: $6: No such file or directory" >&2; exit 1; }
+      tail -c "$5" "$file"
+      exit 0
+    fi
+    if [[ "${1:-}" == run-as && "${3:-}" == ls ]]; then
+      dir="$D/data/$2/$4"
+      [[ -d "$dir" ]] || { echo "ls: $4: No such file or directory" >&2; exit 1; }
+      ls -1 "$dir"
+      exit 0
+    fi
+    if [[ "${1:-}" == run-as && "${3:-}" == cat ]]; then
+      file="$D/data/$2/$4"
+      [[ -f "$file" ]] || { echo "cat: $4: No such file or directory" >&2; exit 1; }
+      cat "$file"
+      exit 0
+    fi
+    exit 1 ;;
+  shell)
+    cat >/dev/null
+    line="$*"
+    case "$line" in
+      "pm path "*)
+        if [[ -e "$D/pm_path.out" ]]; then cat "$D/pm_path.out"; else printf 'package:/data/app/~~abc==/com.example-xyz==/base.apk\r\n'; fi
+        [[ -e "$D/pm_path.rc" ]] && exit "$(cat "$D/pm_path.rc")"
+        exit 0 ;;
+      "sha256sum "*)
+        if [[ -e "$D/sha.out" ]]; then cat "$D/sha.out"
+        elif [[ -e "$(pick device_apk)" ]]; then printf '%s  %s\r\n' "$(sha256sum "$(pick device_apk)" | cut -d' ' -f1)" "${line#sha256sum }"
+        else echo "sha256sum: no such file" >&2; exit 1; fi
+        [[ -e "$D/sha.rc" ]] && exit "$(cat "$D/sha.rc")"
+        exit 0 ;;
+      "am start"*)
+        [[ -x "$D/on_launch" ]] && "$D/on_launch" "$@"
+        exit 0 ;;
+      "input keyevent KEYCODE_SLEEP")
+        if flock -n "${TABLET_LOCK:?}" true 9>&-; then echo free > "$D/sleep.lock"; else echo held > "$D/sleep.lock"; fi
+        [[ -e "$D/sleep.hang" ]] && sleep 30
+        [[ -e "$D/sleep.rc" ]] && exit "$(cat "$D/sleep.rc")"
+        exit 0 ;;
+      "date +%s") if [[ -e "$(pick device_now)" ]]; then cat "$(pick device_now)"; else date +%s; fi; exit 0 ;;
+      "date +%s.%N") if [[ -e "$(pick clock_skew)" ]]; then python3 -c "import sys,time; print('%.6f' % (time.time() + float(sys.argv[1])))" "$(cat "$(pick clock_skew)")"; else date +%s.%N; fi; exit 0 ;;
+      "stat -c "*) [[ -f "$(pick stat.out)" ]] && cat "$(pick stat.out)"; exit 0 ;;
+      "settings put system show_touches "*) echo "${line##* }" > "$D/show_touches.$SER"; exit 0 ;;
+      "settings get system show_touches") if [[ -e "$(pick show_touches)" ]]; then cat "$(pick show_touches)"; else echo 0; fi; exit 0 ;;
+      "date -u"*) echo "20261020T100000Z"; exit 0 ;;
+      "dumpsys power"*) echo "mWakefulness=Awake"; exit 0 ;;
+      "dumpsys window | grep"*) [[ -f "$(pick window_focus)" ]] && cat "$(pick window_focus)"; exit 0 ;;
+      "dumpsys window"*) echo "isKeyguardShowing=false"; exit 0 ;;
+      "getprop "*) if [[ -e "$(pick "prop.${line#getprop }")" ]]; then cat "$(pick "prop.${line#getprop }")"; else echo; fi; exit 0 ;;
+      "setprop "*) set -- $line; value="${3:-}"; [[ "$value" == '""' ]] && value=""; printf '%s\n' "$value" > "$D/prop.$2.$SER"; exit 0 ;;
+      "settings get"*) echo 0; exit 0 ;;
+      *) exit 0 ;;
+    esac ;;
+  *) exit 0 ;;
+esac

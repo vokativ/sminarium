@@ -1,0 +1,2827 @@
+{
+ "about": "Test planner rules (4 November 2026, decisions A to G of the owner's testing-throughput approval (D53), amended 8 December 2026 (D93)). scripts/testplan.py reads this file; scripts/wscheck reads `shards` and `serial`. Docs: docs/TESTING.md.",
+ "fallback_ws": "all",
+ "test_files": [
+  "lab/android-auth-lab/tests/test_*.py",
+  "lab/client/tests/test_*.py",
+  "lab/linux-vm/agentd/tests/test_*.py",
+  "lab/linux-vm/tests/test_*.py",
+  "lab/tests/test_*.py",
+  "scripts/tests/test_*.py"
+ ],
+ "release": [
+  {
+   "layer": "L4",
+   "backend": "app",
+   "runner": "run_suite",
+   "harness": null,
+   "task": null,
+   "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --output <new>.jsonl",
+   "why": "Full app suite: 5 harnesses x 10 tasks (50 runs). Before a release or when the owner asks (R10); a re-stage runs only the canary cell of each re-staged harness (D91).",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "backend": "vm",
+   "runner": "vm_suite",
+   "harness": null,
+   "task": null,
+   "cmd": "scripts/tablet python3 lab/linux-vm/vm_suite.py --key ~/.config/phone-based-agent/vm/vmkey --output <new>.jsonl",
+   "why": "Full VM suite: 5 harnesses x 10 tasks. Release, or when the VM's harness command or checks changed.",
+   "manual": true,
+   "paused": "D91"
+  },
+  {
+   "layer": "L4",
+   "backend": "app",
+   "runner": "acp_suite",
+   "harness": null,
+   "task": null,
+   "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/acp_suite.py --backend app --harness codex --harness claude --harness agy --harness pi --harness vibe --output <new>.jsonl",
+   "why": "ACP core tasks, 5 harnesses on the app backend (5 of the 10 cells).",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "backend": "vm",
+   "runner": "acp_suite",
+   "harness": null,
+   "task": null,
+   "cmd": "scripts/tablet python3 lab/android-auth-lab/acp_suite.py --backend vm --harness codex --harness claude --harness agy --harness pi --harness vibe --output <new>.jsonl",
+   "why": "ACP core tasks, 5 harnesses on the VM backend (the other 5 of the 10 cells).",
+   "manual": true,
+   "paused": "D91"
+  },
+  {
+   "layer": "L4",
+   "backend": "app",
+   "runner": "acp_suite",
+   "harness": null,
+   "task": null,
+   "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/acp_suite.py --backend app --harness <h> --task send_next --task queue_control --task steering --task terminal_output --task delete_copy --task delete_copy_live --task list_import --task fork --task capabilities --output <new>.jsonl",
+   "why": "The opt-in ACP tasks, per harness, on both backends (--backend vm: scripts/tablet instead).",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "tools-lab-build-checks",
+   "backend": "app",
+   "runner": "tools_lab_build_checks",
+   "harness": null,
+   "task": ["compare_builds", "compare_builds_negative", "inputs_lock_negative"],
+   "cmd": "python3 lab/android-tools-lab/tests/compare_builds.py <run-dir-1> <run-dir-2>; python3 lab/android-tools-lab/tests/compare_builds_negative.py <new scratch dir> <run-dir-1> <run-dir-2>; python3 lab/android-tools-lab/tests/inputs_lock_negative.py <new sandbox dir> <checkout>",
+   "why": "These checks build the labs and compare the builds; no workstation target reads them, so a change to one is tested only by running it (two builds of one lab into the same --output or --stream; no device, no quota). No runner writes a ledger row: confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "several-tasks",
+   "backend": "app",
+   "runner": "changed_device_runner",
+   "harness": "claude",
+   "task": "several-tasks",
+   "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/task_several_test.py --agents claude claude claude --expect-max 2 --expect-reason agent_busy --allow-unauthenticated-loopback --output <new>.jsonl   (3 haiku prompts; on the OPPO add --package com.vokativ.phoneagent.authlab.fixture and use --expect-reason device_full (its number is 2); lab only, D87)",
+   "why": "Several tasks at once on the real host: two run together, a third waits in line, all end, sessions deleted. No runner writes a ledger row: confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "task-cleanup",
+   "backend": "app",
+   "runner": "changed_device_runner",
+   "harness": null,
+   "task": "task-cleanup-neighbour",
+   "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/task_cleanup_test.py --output <new>.jsonl   (add --with-session claude --allow-unauthenticated-loopback (lab only, D87): one real session stays live beside the test, two haiku prompts)",
+   "why": "Ending one task must not touch another: two tasks started and stopped like adapters, one stopped, the other and a real session's adapter checked. No runner writes a ledger row: confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "app-vault",
+   "backend": "app",
+   "runner": "vaulttest",
+   "harness": null,
+   "task": "vaulttest",
+   "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action vaulttest && sleep 15 && adb shell run-as com.vokativ.phoneagent.authlab cat files/vault-test/result.json'",
+   "why": "VaultTest's 47 checks on fake files; read result.json, `pass` must be true. No runner writes a ledger row for it: confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "app-logins",
+   "backend": "app",
+   "runner": "vibe_signin",
+   "harness": "vibe",
+   "task": "login",
+   "cmd": "scripts/tablet python3 lab/android-auth-lab/vibe_signin.py --check   (the real sign-in, without --check, only with the owner present)",
+   "why": "Sign-in flows need the owner's browser and account: `--check` runs everything but the sign-in itself (no link is made, no quota); the real sign-in is the owner's. No runner writes a ledger row: confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "screen-walk-runner",
+   "backend": "emu",
+   "runner": "screen_walk",
+   "harness": null,
+   "task": "walk",
+   "cmd": "python3 lab/android-auth-lab/screen_walk.py --serial emulator-<NNNN> --out <new-dir> --output <new>.jsonl",
+   "why": "The screen-walk add-on on the emulator (install the client_repack.py APK first): one screenshot, dump and pre-score row per checkpoint. It writes evidence, not a ledger row, so you confirm it by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "device-runners-with-own-tests",
+   "backend": "app",
+   "runner": "changed_device_runner",
+   "harness": null,
+   "task": "changed-script",
+   "cmd": "scripts/tablet python3 lab/android-auth-lab/<changed script>.py --output <new>.jsonl   (options of each script: docs/TESTING.md, runner table)",
+   "why": "Owner-run device scripts: only their own unit tests run on the workstation. They need the owner, the real vault or quota in ways the plan cannot decide, so run the changed script by hand. No runner writes a ledger row: confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "takeover-canary",
+   "backend": "app",
+   "runner": "takeover_canary",
+   "harness": "claude",
+   "task": "takeover",
+   "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/takeover_canary.py --output <new>.jsonl",
+   "why": "A real Claude Code agent opens a page, the workstation as the phone takes it, types and gives it back; the agent's call waits through the hold and then sees what was typed (two turns; add --hold-seconds 150 when pba-browser's wait limit changes).",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "takeover-canary",
+   "backend": "app",
+   "runner": "takeover_canary",
+   "harness": "codex",
+   "task": "takeover",
+   "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/takeover_canary.py --harness codex --output <new>.jsonl",
+   "why": "The same takeover canary through Codex: a Codex run differs in timeouts (D91). A real Codex agent opens a page, the workstation as the phone takes it, types and gives it back; the agent's call waits through the hold and then sees what was typed (two turns).",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "outputs-picture-scenarios",
+   "backend": "emu",
+   "runner": "phone_client_test",
+   "harness": null,
+   "task": "acp_files_pictures+acp_html_open (API 37)",
+   "cmd": "python3 lab/pba_avd.py run --name pba-pics37 --port <even port> -- sh -c 'adb install -r <client-only.apk> && python3 lab/android-auth-lab/phone_client_test.py acp_files_pictures acp_html_open --serial $ANDROID_SERIAL --output <new>.jsonl'   (opt-in scenarios: the default run does not include them)",
+   "why": "The picture viewer's long page, the SVG viewer and the Pictures grid (owner's review of 27 November 2026) are exercised only by these two opt-in scenarios: the default phone_client_test run records `task: all` without them, so name them here. No ledger row for a subset: confirm by hand and cite the results file. API 37 stays on an emulator: no lab client has it (D102).",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "outputs-picture-scenarios",
+   "backend": "emu",
+   "runner": "phone_client_test",
+   "harness": null,
+   "task": "acp_files_pictures+acp_html_open (API 30)",
+   "cmd": "python3 lab/pba_avd.py run --name pba-pics30 --port <even port> --api 30 -- sh -c 'adb install -r <client-only.apk> && python3 lab/android-auth-lab/phone_client_test.py acp_files_pictures acp_html_open --serial $ANDROID_SERIAL --output <new>.jsonl'",
+   "why": "The same two scenarios on Android 11 (the app's floor, D73). Emulator only; confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "emulator-update-restore",
+   "backend": "emu",
+   "runner": "update_test",
+   "harness": null,
+   "task": "all",
+   "cmd": "python3 lab/android-auth-lab/update_test.py --serial emulator-<NNNN> --apk-v1 <v1.apk> --apk-v2 <v2.apk> --uninstall-first --output <new>.jsonl   (v1: build.py --stream <name>; v2: the same with --version-code 2; payload-stripped copies by client_repack.py when the full APK does not fit)",
+   "why": "The upgrade path on an emulator: pairing, settings, job records and the sealed vault survive `adb install -r`, and Android refuses the downgrade. Emulators only. No runner writes a ledger row: confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "emulator-update-restore",
+   "backend": "emu",
+   "runner": "restore_test",
+   "harness": null,
+   "task": "all",
+   "cmd": "python3 lab/android-auth-lab/restore_test.py --serial emulator-<NNNN> --apk <auth-lab.apk> --uninstall-first --output <new>.jsonl   (JAVA_HOME set: it builds the control app with the SDK)",
+   "why": "A platform backup carries none of the app's data and a restore onto a clean install leaves no pairing and no job token. Emulators only. No runner writes a ledger row: confirm by hand.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "app-browser",
+   "backend": "emu",
+   "runner": "browser_test",
+   "harness": null,
+   "task": "api30",
+   "cmd": "python3 lab/pba_avd.py run --name pba-browser30 --port <even port> --data-size 22G --api 30 -- python3 lab/android-auth-lab/browser_test.py --apk <auth-lab.apk> --output <new>.jsonl",
+   "why": "pba-browser (D77) in a real test-shell job on Android 11 (WebView 83): shots, text, click, fill, pdf, the address and file refusals, a fresh browser per task. No quota. Emulator only; no ledger row, so cite the results file.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "app-browser",
+   "backend": "emu",
+   "runner": "browser_test",
+   "harness": null,
+   "task": "api34",
+   "cmd": "python3 lab/pba_avd.py run --name pba-browser34 --port <even port> --data-size 22G --api 34 -- python3 lab/android-auth-lab/browser_test.py --apk <auth-lab.apk> --output <new>.jsonl",
+   "why": "pba-browser (D77) in a real test-shell job on Android 14 (WebView 113): shots, text, click, fill, pdf, the address and file refusals, a fresh browser per task. No quota. Emulator only; no ledger row, so cite the results file.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "app-browser",
+   "backend": "emu",
+   "runner": "browser_test",
+   "harness": null,
+   "task": "api37",
+   "cmd": "python3 lab/pba_avd.py run --name pba-browser37 --port <even port> --data-size 22G -- python3 lab/android-auth-lab/browser_test.py --apk <auth-lab.apk> --output <new>.jsonl",
+   "why": "pba-browser (D77) in a real test-shell job on Android 17: shots, text, click, fill, pdf, the address and file refusals, a fresh browser per task. No quota. Emulator only; no ledger row, so cite the results file.",
+   "manual": true
+  },
+  {
+   "layer": "L4",
+   "rule": "app-live-browser",
+   "backend": "emu",
+   "runner": "phone_client_test",
+   "harness": null,
+   "task": "acp_browser_live+acp_browser_takeover",
+   "cmd": "python3 lab/pba_avd.py run --name pba-live-phone --port <even port> -- sh -c 'adb install -r <client-only.apk> && python3 lab/android-auth-lab/phone_client_test.py acp_browser_live acp_browser_takeover --serial $ANDROID_SERIAL --output <new>.jsonl'",
+   "why": "The phone shows the live page, stops polling when closed or backgrounded, sends input only while it holds the page, and gives the page back. Name the two opt-in scenarios; no model or sign-in.",
+   "manual": true
+  }
+ ],
+ "shards": {
+  "lab/android-auth-lab/tests/test_acp_suite.py": [
+   "AppBackendTest",
+   "AppGapTasksTest",
+   "VmGapTasksTest",
+   "AppCapabilityTasksTest",
+   "VmCapabilityTasksTest",
+   "PureTest",
+   "ModelGuardTest"
+  ],
+  "lab/client/tests/test_acp_end_to_end.py": [
+   "AppChainTest",
+   "VmChainTest"
+  ],
+  "lab/client/tests/test_acp_agentd.py": [
+   "HarnessesAndCreateTest",
+   "TurnTest",
+   "PermissionTest",
+   "CancelTest",
+   "FaultTest",
+   "TimersTest",
+   "EnrollTest",
+   "ScopeStdioTest"
+  ],
+  "lab/android-auth-lab/tests/test_acp_broker_faults.py": [
+   "TimersTest",
+   "FaultsTest",
+   "GateTest",
+   "ConcurrencyTest",
+   "DurabilityTest"
+  ],
+  "lab/android-auth-lab/tests/test_acp_core.py": [
+   "JavaChecksTest",
+   "ConformanceTest"
+  ]
+ },
+ "serial": [],
+ "serial_why": {
+  "_note": "Empty since 4 November 2026 (D54): the four targets that ran alone (test_acp_agentd.py::ScopeStdioTest, test_linux_mode_watch.py, test_runner_common.py, test_phone_link.py) had a global pgrep, freed-port races and a lost SIGINT in their child script; all were fixed so they pass with several wscheck runs at once. Add a target here only with its reason, when a fix is not found."
+ },
+ "rules": [
+  {
+   "name": "licence-records",
+   "paths": [
+    "lab/android-auth-lab/licences.py",
+    "lab/android-auth-lab/licences/*",
+    "lab/android-auth-lab/assets/licences/*",
+    "lab/android-auth-lab/assets/licences/*/*",
+    "lab/android-auth-lab/inputs.lock.json",
+    "lab/android-tools-lab/inputs.lock.json",
+    "lab/android-auth-lab/src/LicencesActivity.java",
+    "lab/android-auth-lab/tests/test_licences.py",
+    "LICENSE",
+    "PLAY-LIBRARY-EXCEPTION.txt"
+   ],
+   "ws": ["lab/android-auth-lab/tests/test_licences.py", "lab/android-auth-lab/tests/test_wording.py"],
+   "device": [],
+   "note": "Licence records (release plan item 6): every locked binary needs a record, and the committed records must match the locks. A change to a lock or to the records runs it; the on-device check of the Licences screen is a separate, manual step (docs/TOOL_TESTS.md section 4)."
+  },
+  {
+   "name": "e2e-runner",
+   "paths": ["lab/e2e/*", "lab/tests/test_e2e_run.py", "lab/tests/test_screenoff_reach.py"],
+   "ws": ["lab/tests/test_e2e_run.py", "lab/tests/test_screenoff_reach.py"],
+   "device": [],
+   "note": "End-to-end runner (lab/e2e/run.py): pure logic is unit-tested here; a real run uses the tablet and is manual (docs/TESTING.md, End-to-end runs)."
+  },
+  {
+   "name": "docs",
+   "paths": [
+    "docs/*",
+    "*.md",
+    "LICENSES/*",
+    "REUSE.toml",
+    "LICENSE",
+    "LICENSE.*",
+    ".gitignore",
+    ".env.example",
+    ".claude/*"
+   ],
+   "ws": [],
+   "device": [],
+   "note": "Docs only: nothing runs. A change that also touches code or scripts gets the rules of that code."
+  },
+  {
+   "name": "python-syntax",
+   "paths": [
+    "*.py"
+   ],
+   "ws": [
+    "step:py-compile"
+   ],
+   "device": [],
+   "additive": true,
+   "note": "Every .py file: the py_compile step. Adds to the other rules; a path matched only by this rule still counts as unknown."
+  },
+  {
+   "name": "app-compile",
+   "paths": [
+    "lab/android-auth-lab/src/*.java",
+    "lab/android-auth-lab/tests/RedactorCheck.java",
+    "lab/android-lab-common/src/*.java",
+    "lab/android-auth-lab/build.py"
+   ],
+   "ws": [
+    "step:app-compile"
+   ],
+   "device": [],
+   "additive": true,
+   "note": "javac of every source the app build compiles, against the build's android.jar and flags (build.py --compile-check, seconds, no dex or APK): a compile error in Android-typed code that no unit test compiles. Adds to the other rules; a path matched only by this rule still counts as unknown."
+  },
+  {
+   "name": "go-vet",
+   "paths": [
+    "lab/android-auth-lab/native/ptyrun/*"
+   ],
+   "ws": [
+    "step:go-vet",
+    "lab/android-auth-lab/tests/test_task_cleanup.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "ptyrun runs every harness session on the device."
+  },
+  {
+   "name": "scripts",
+   "paths": [
+    "scripts/*"
+   ],
+   "ws": [
+    "scripts/tests"
+   ],
+   "device": [],
+   "exclude": [
+    "scripts/tests/test_*.py"
+   ],
+   "note": "scripts/**: the scripts test directory (fake adb, no device). A changed scripts/tests/test_*.py runs as itself."
+  },
+  {
+   "name": "scripts-lock-runner",
+   "paths": [
+    "scripts/tablet",
+    "scripts/tablet-lock.sh",
+    "scripts/install-and-test"
+   ],
+   "ws": [
+    "scripts/tests"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "selftest",
+     "harness": null,
+     "task": "selftest",
+     "cmd": "scripts/install-and-test --apk <tools-lab.apk> -- lab/android-tools-lab/run_selftest.sh",
+     "why": "The toolset's own checks on the device; no quota."
+    }
+   ],
+   "note": "The tablet lock and the install step: one smoke through them (the selftest runs under the install-and-test lock)."
+  },
+  {
+   "name": "lab-common-python",
+   "paths": [
+    "lab/android-lab-common/*.py",
+    "lab/android-lab-common/native_alignment_exceptions.json"
+   ],
+   "ws": [
+    "lab/tests",
+    "step:verify-only-tools",
+    "step:verify-only-auth"
+   ],
+   "device": [],
+   "note": "lab_retention.py, native_alignment.py (with its exceptions list) and the ledger are imported by every build.py."
+  },
+  {
+   "name": "results-ledger",
+   "paths": [
+    "lab/android-lab-common/results_ledger.py"
+   ],
+   "ws": [
+    "scripts/tests",
+    "lab/linux-vm/tests/test_vm_suite.py",
+    "lab/android-auth-lab/tests/test_runner_common.py"
+   ],
+   "device": [],
+   "note": "Every runner imports the ledger."
+  },
+  {
+   "name": "build-scripts",
+   "paths": [
+    "lab/*/build.py",
+    "lab/clean.py"
+   ],
+   "ws": [
+    "lab/tests"
+   ],
+   "device": [],
+   "note": "test_builders drives all five build scripts; test_clean drives lab/clean.py."
+  },
+  {
+   "name": "build-verify",
+   "paths": [
+    "lab/android-auth-lab/build.py",
+    "lab/android-tools-lab/build.py",
+    "lab/android-auth-lab/inputs.lock.json",
+    "lab/android-tools-lab/inputs.lock.json"
+   ],
+   "ws": [
+    "lab/tests",
+    "step:verify-only-tools",
+    "step:verify-only-auth",
+    "lab/android-auth-lab/tests/test_stage_acp.py"
+   ],
+   "device": [],
+   "note": "The input locks and the two builds that read them: build.py --verify-only on both labs."
+  },
+  {
+   "name": "stage-base",
+   "paths": [
+    "lab/android-auth-lab/stage_base.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_stage_base.py"
+   ],
+   "device": [],
+   "note": "Stages Node, Alpine and ZXing into an empty cache. It changes no build until its pins or a lock change, and those have their own rules."
+  },
+  {
+   "name": "restage",
+   "paths": [
+    "lab/android-auth-lab/stage_harnesses.py",
+    "lab/android-tools-lab/stage.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_stage_acp.py",
+    "lab/android-auth-lab/tests/test_stage_vibe.py",
+    "lab/tests",
+    "step:verify-only-tools",
+    "step:verify-only-auth"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "selftest",
+     "harness": null,
+     "task": "selftest",
+     "cmd": "scripts/install-and-test --apk <tools-lab.apk> -- lab/android-tools-lab/run_selftest.sh",
+     "why": "The toolset's own checks on the device; no quota."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "Re-stage or harness bump (decision D of 4 November 2026): the canary cell of each re-staged harness (D91); full suites only at release."
+  },
+  {
+   "name": "vibe-runtime",
+   "paths": [
+    "lab/android-auth-lab/vibe_runtime.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_stage_vibe.py",
+    "lab/tests",
+    "step:verify-only-tools",
+    "step:verify-only-auth"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "vibe_device_test",
+     "harness": "vibe",
+     "task": "vibe_device_test",
+     "cmd": "scripts/install-and-test --force-install --apk <auth-lab.apk> -- python3 lab/android-auth-lab/vibe_device_test.py --output <new>.jsonl",
+     "why": "Mistral Vibe's runtime in the app sandbox, no sign-in, no quota. Run twice with the same APK: the reinstall case.",
+     "count": 2
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "vibe",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness vibe --task script --output <new>.jsonl",
+     "why": "One real vibe cell through the app's session path (canary)."
+    }
+   ],
+   "note": "Vibe-only: its own harness is the canary."
+  },
+  {
+   "name": "adapters-lock",
+   "paths": [
+    "lab/linux-vm/adapters-lock/*",
+    "lab/linux-vm/install-adapters.sh"
+   ],
+   "ws": [
+    "lab/linux-vm/tests/test_install_adapters.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "vm",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/tablet python3 lab/android-auth-lab/acp_suite.py --backend vm --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "ACP canary on the vm backend: cancel and restart_mid_turn exercise the broker's hardest paths with claude.",
+     "paused": "D91"
+    }
+   ],
+   "note": "Paused (D91): The VM's ACP adapters; the ACP canary on the VM."
+  },
+  {
+   "name": "probes",
+   "paths": [
+    "lab/android-omp-probe/*",
+    "lab/android-pi-node-probe/*",
+    "lab/android-runtime-controls/*",
+    "lab/android-toolchain-probe/*",
+    "lab/android-claude-cli-probe/*",
+    "lab/android-codex-probe/*",
+    "lab/android-google-cli-probe/*",
+    "lab/android-codex-bionic-probe/*",
+    "lab/android-play-probe/*"
+   ],
+   "ws": [
+    "lab/tests"
+   ],
+   "device": [],
+   "note": "Research probes: only the build-script tests reach them."
+  },
+  {
+   "name": "tools-lab",
+   "paths": [
+    "lab/android-tools-lab/AndroidManifest.xml",
+    "lab/android-tools-lab/src/*",
+    "lab/android-tools-lab/assets/*",
+    "lab/android-tools-lab/native/*",
+    "lab/android-tools-lab/recipes/*",
+    "lab/android-tools-lab/run_exec.sh"
+   ],
+   "ws": [
+    "lab/tests",
+    "step:verify-only-tools"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "selftest",
+     "harness": null,
+     "task": "selftest",
+     "cmd": "scripts/install-and-test --apk <tools-lab.apk> -- lab/android-tools-lab/run_selftest.sh",
+     "why": "The toolset's own checks on the device; no quota."
+    }
+   ]
+  },
+  {
+   "name": "run-selftest",
+   "paths": [
+    "lab/android-tools-lab/run_selftest.sh"
+   ],
+   "ws": [
+    "scripts/tests"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "selftest",
+     "harness": null,
+     "task": "selftest",
+     "cmd": "scripts/install-and-test --apk <tools-lab.apk> -- lab/android-tools-lab/run_selftest.sh",
+     "why": "The toolset's own checks on the device; no quota."
+    }
+   ]
+  },
+  {
+   "name": "tools-lab-build-checks",
+   "paths": [
+    "lab/android-tools-lab/tests/*"
+   ],
+   "ws": [],
+   "device": [],
+   "note": "compare_builds.py and the *_negative.py checks build the labs: run them when the lock logic changes (docs/TESTING.md); the on-device check runs before a release, see the `release` list."
+  },
+  {
+   "name": "app-session-runner",
+   "paths": [
+    "lab/android-auth-lab/src/SessionRunner.java",
+    "lab/android-auth-lab/src/SessionStore.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_launch_recipe.py",
+    "lab/android-auth-lab/tests/test_login_link_channel.py",
+    "lab/android-auth-lab/tests/test_logins.py",
+    "lab/android-auth-lab/tests/test_sign_out.py",
+    "lab/android-auth-lab/tests/test_startup_barrier.py",
+    "lab/android-auth-lab/tests/test_play_modules.py",
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/android-auth-lab/tests/test_tamper_test.py",
+    "lab/android-auth-lab/tests/test_harness_modules.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ]
+  },
+  {
+   "name": "several-tasks",
+   "paths": [
+    "lab/android-auth-lab/src/AcpLimits.java",
+    "lab/android-auth-lab/src/AgentService.java",
+    "lab/android-auth-lab/src/WakeOwner.java",
+    "lab/android-auth-lab/src/TaskLimit.java",
+    "lab/android-auth-lab/task_several_test.py",
+    "lab/android-auth-lab/tests/AcpLimitsCheck.java",
+    "lab/android-auth-lab/tests/test_acp_limits.py",
+    "lab/android-auth-lab/tests/test_task_several.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_limits.py",
+    "lab/android-auth-lab/tests/test_task_several.py",
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_core.py"
+   ],
+   "device": [],
+   "note": "Several tasks at once (D86): the limits, the service for several, the gate as a set; the on-device check runs before a release, see the `release` list."
+  },
+  {
+   "name": "task-cleanup",
+   "paths": [
+    "lab/android-auth-lab/src/TaskCleanupScenario.java",
+    "lab/android-auth-lab/src/TaskCleanupTest.java",
+    "lab/android-auth-lab/task_cleanup_test.py",
+    "lab/android-auth-lab/tests/TaskCleanupCheck.java",
+    "lab/android-auth-lab/tests/test_task_cleanup.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_task_cleanup.py"
+   ],
+   "device": [],
+   "note": "The per-task clean-up (docs/ACP.md 9.6): the Linux test of the keeper and the stop; the on-device neighbour test runs before a release, see the `release` list."
+  },
+  {
+   "name": "app-process-supervisor",
+   "paths": [
+    "lab/android-lab-common/src/*/ProcessSupervisor.java",
+    "lab/android-lab-common/src/*/LabFiles.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_launch_recipe.py",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/android-auth-lab/tests/test_task_cleanup.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ]
+  },
+  {
+   "name": "app-harness-env",
+   "paths": [
+    "lab/android-lab-common/src/*/HarnessEnv.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/android-auth-lab/tests/test_launch_recipe.py",
+    "lab/android-auth-lab/tests/test_jobserver.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "selftest",
+     "harness": null,
+     "task": "selftest",
+     "cmd": "scripts/install-and-test --apk <tools-lab.apk> -- lab/android-tools-lab/run_selftest.sh",
+     "why": "The toolset's own checks on the device; no quota."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "HarnessEnv builds the harness environment: the selftest and one real cell."
+  },
+  {
+   "name": "app-jobserver",
+   "paths": [
+    "lab/android-auth-lab/src/JobServer.java",
+    "lab/android-auth-lab/src/SweepTest.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_files_route.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_logins.py",
+    "lab/android-auth-lab/tests/test_sign_out.py",
+    "lab/android-auth-lab/tests/test_launch_recipe.py",
+    "lab/android-auth-lab/tests/test_phone_link.py",
+    "lab/android-auth-lab/tests/test_qr.py",
+    "lab/android-auth-lab/tests/test_tamper_test.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ]
+  },
+  {
+   "name": "app-job-sessions",
+   "paths": [
+    "lab/android-auth-lab/src/JobSessions.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_startup_barrier.py",
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/android-auth-lab/tests/test_acp_core.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "JobSessions maps each harness to a provider and model (TEST_MODELS): shared layer, one cell on one backend."
+  },
+  {
+   "name": "app-launch",
+   "paths": [
+    "lab/android-auth-lab/src/HarnessLaunch.java",
+    "lab/android-auth-lab/src/AcpRuntime.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_launch_recipe.py",
+    "lab/android-auth-lab/tests/test_updater_check.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/acp_suite.py --backend app --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "ACP canary on the app backend: cancel and restart_mid_turn exercise the broker's hardest paths with claude."
+    }
+   ],
+   "note": "The launch recipes of every harness: one canary cell for the job path, one for the ACP path."
+  },
+  {
+   "name": "app-play",
+   "paths": [
+    "lab/android-auth-lab/src/AgentDownload.java",
+    "lab/android-auth-lab/src/AgentParts.java",
+    "lab/android-auth-lab/src/AgentsActivity.java",
+    "lab/android-auth-lab/src/ModuleStore.java",
+    "lab/android-auth-lab/src/PartsWording.java",
+    "lab/android-auth-lab/src-play/*.java",
+    "lab/android-auth-lab/play_build.py",
+    "lab/android-auth-lab/bundle.py",
+    "lab/android-auth-lab/play_app_test.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_agent_parts.py",
+    "lab/android-auth-lab/tests/test_bundle.py",
+    "lab/tests/test_release_build.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "play_app_test",
+     "harness": null,
+     "task": "screens",
+     "manual": true,
+     "cmd": "python3 lab/pba_avd.py run --name pba-play37 --port <even port> --data-size 22G -- python3 lab/android-auth-lab/play_app_test.py screens --bundle <play.aab> --output <new dir>   (build it first: python3 lab/android-auth-lab/build.py --play --stream play)",
+     "why": "The download flow of the Google Play app and the setup after it. No ledger row: confirm by hand and cite the results file."
+    },
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "play_app_test",
+     "harness": null,
+     "task": "agents",
+     "manual": true,
+     "cmd": "scripts/oppo python3 lab/android-auth-lab/play_app_test.py agents --bundle <play.aab> --output <new dir>",
+     "why": "Every agent started from a module under the Play package, and one added to the running app; no sign-in, no quota. No ledger row."
+    }
+   ],
+   "note": "The Google Play app (docs/PLAY_MODULES.md section 0). src-play/ is compiled only by build.py --play, so a change there also owes that build, by hand."
+  },
+  {
+   "name": "app-harness-modules",
+   "paths": [
+    "lab/android-auth-lab/src/HarnessModules.java",
+    "lab/android-auth-lab/src/HarnessDevice.java",
+    "lab/android-auth-lab/play_modules.py",
+    "lab/android-auth-lab/split_apk.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_harness_modules.py",
+    "lab/android-auth-lab/tests/test_play_modules.py",
+    "lab/android-auth-lab/tests/test_split_apk.py",
+    "lab/android-auth-lab/tests/test_split_device_check.py",
+    "lab/android-auth-lab/tests/test_stage_acp.py",
+    "lab/android-auth-lab/tests/test_updater_check.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "vibe_device_test",
+     "harness": "vibe",
+     "task": "vibe_device_test",
+     "cmd": "scripts/install-and-test --force-install --apk <auth-lab.apk> -- python3 lab/android-auth-lab/vibe_device_test.py --output <new>.jsonl",
+     "why": "Mistral Vibe's runtime in the app sandbox, no sign-in, no quota. Run twice with the same APK: the reinstall case.",
+     "count": 2
+    }
+   ],
+   "note": "Play modules and the runtime unpack; vibe_device_test covers the unpack and its reinstall case."
+  },
+  {
+   "name": "app-tasks-table",
+   "paths": [
+    "lab/android-auth-lab/src/Tasks.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_tamper_test.py",
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/linux-vm/tests/test_vm_suite.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "Shared layer (decision B): one real cell on one backend; the office verifier is also tested in lab/linux-vm/tests."
+  },
+  {
+   "name": "app-vault",
+   "paths": [
+    "lab/android-auth-lab/src/Vault.java",
+    "lab/android-auth-lab/src/VaultTest.java",
+    "lab/android-auth-lab/src/DotenvResidue.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_keystore_probe_test.py",
+    "lab/android-auth-lab/tests/test_tamper_test.py",
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/android-auth-lab/tests/test_vault_wiring_test.py",
+    "lab/android-auth-lab/tests/test_dotenv_residue.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "VaultTest's on-device run: the on-device check runs before a release, see the `release` list."
+  },
+  {
+   "name": "app-redactor",
+   "paths": [
+    "lab/android-auth-lab/src/Redactor.java"
+   ],
+   "ws": [
+    "step:redactor",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_login_link_channel.py",
+    "lab/android-auth-lab/tests/test_logins.py",
+    "lab/android-auth-lab/tests/test_sign_out.py",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/linux-vm/agentd/tests/test_acp_redaction_rules.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "Redactor.java sits in the session path and in the ACP broker's compile list."
+  },
+  {
+   "name": "app-wire-json",
+   "paths": [
+    "lab/android-auth-lab/src/Json.java",
+    "lab/android-auth-lab/src/Wire.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_logins.py",
+    "lab/android-auth-lab/tests/test_sign_out.py",
+    "lab/android-auth-lab/tests/test_launch_recipe.py",
+    "lab/android-auth-lab/tests/test_login_link_channel.py",
+    "lab/android-auth-lab/tests/test_phone_link.py",
+    "lab/android-auth-lab/tests/test_qr.py",
+    "lab/android-auth-lab/tests/test_startup_barrier.py",
+    "lab/android-auth-lab/tests/test_acp_board.py",
+    "lab/android-auth-lab/tests/test_acp_client_core.py",
+    "lab/android-auth-lab/tests/test_acp_follower.py",
+    "lab/android-auth-lab/tests/test_acp_render.py",
+    "lab/android-auth-lab/tests/test_acp_folders.py",
+    "lab/android-auth-lab/tests/test_acp_outputs.py",
+    "lab/android-auth-lab/tests/test_acp_timeline.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    }
+   ],
+   "note": "Used by every Java check; no real cell needed for plain encoding code."
+  },
+  {
+   "name": "app-logins",
+   "paths": [
+    "lab/android-auth-lab/src/LoginFlows.java",
+    "lab/android-auth-lab/src/LoginLinkChannel.java",
+    "lab/android-auth-lab/src/AgyLogin.java",
+    "lab/android-auth-lab/assets/vibe-login.py",
+    "lab/android-auth-lab/assets/pi-login.mjs",
+    "lab/android-auth-lab/src/SignOutFiles.java",
+    "lab/android-auth-lab/tests/SignOutFilesCheck.java",
+    "lab/android-auth-lab/signout_device_test.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_logins.py",
+    "lab/android-auth-lab/tests/test_sign_out.py",
+    "lab/android-auth-lab/tests/test_signout_device_test.py",
+    "lab/android-auth-lab/tests/test_login_link_channel.py",
+    "lab/android-auth-lab/tests/test_login_rules.py",
+    "lab/android-auth-lab/tests/test_startup_barrier.py",
+    "lab/android-auth-lab/tests/test_vibe_signin.py",
+    "lab/android-auth-lab/tests/test_vibe_login_persist.py",
+    "lab/android-auth-lab/tests/test_launch_recipe.py",
+    "lab/android-auth-lab/tests/test_updater_check.py"
+   ],
+   "device": [],
+   "note": "Sign-in flows need the owner: the workstation tests here; the on-device check (vibe_signin.py --check, no ledger row) runs before a release, see the `release` list."
+  },
+  {
+   "name": "app-startup",
+   "paths": [
+    "lab/android-auth-lab/src/StartupBarrier.java",
+    "lab/android-auth-lab/src/AuthLabApplication.java",
+    "lab/android-auth-lab/src/AuthLabActivity.java",
+    "lab/android-auth-lab/AndroidManifest.xml"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_startup_barrier.py",
+    "lab/android-auth-lab/tests/test_tamper_test.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_phone_client_test.py",
+    "lab/android-auth-lab/tests/test_split_apk.py",
+    "lab/android-auth-lab/tests/test_play_modules.py",
+    "lab/android-auth-lab/tests/test_split_device_check.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ]
+  },
+  {
+   "name": "app-always-on",
+   "paths": [
+    "lab/android-auth-lab/src/AgentService.java",
+    "lab/android-auth-lab/src/AlwaysOn.java",
+    "lab/android-auth-lab/src/BootReceiver.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_always_on_test.py",
+    "lab/android-auth-lab/tests/test_battery_states_test.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_logins.py",
+    "lab/android-auth-lab/tests/test_sign_out.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "always_on_test",
+     "harness": null,
+     "task": [
+      "enable",
+      "idle",
+      "job",
+      "kill",
+      "forcestop",
+      "update"
+     ],
+     "cmd": "scripts/tablet python3 lab/android-auth-lab/always_on_test.py enable idle job kill forcestop --output <new>.jsonl ; then scripts/install-and-test --force-install --apk <auth-lab.apk> -- python3 lab/android-auth-lab/always_on_test.py update --output <new2>.jsonl",
+     "why": "Does the always-on service come back by itself (test-shell jobs, no quota)? `update` needs its own install, so its own command."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ]
+  },
+  {
+   "name": "app-native",
+   "paths": [
+    "lab/android-auth-lab/native/exe-override/*",
+    "lab/android-auth-lab/native/glibc-compat/*",
+    "lab/android-auth-lab/native/omp-compat/*"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_glibc_compat_dns.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "selftest",
+     "harness": null,
+     "task": "selftest",
+     "cmd": "scripts/install-and-test --apk <tools-lab.apk> -- lab/android-tools-lab/run_selftest.sh",
+     "why": "The toolset's own checks on the device; no quota."
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "Native shims loaded into every harness process. Claude Code's musl launch preloads the omp-compat shim, so it is the canary."
+  },
+  {
+   "name": "app-vibe",
+   "paths": [
+    "lab/android-auth-lab/src/VibeLinks.java",
+    "lab/android-auth-lab/vibe_fake_model.py",
+    "lab/android-auth-lab/vibe_device_test.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_vibe_links.py",
+    "lab/android-auth-lab/tests/test_vibe_device_test.py",
+    "lab/android-auth-lab/tests/test_glibc_compat_dns.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "vibe_device_test",
+     "harness": "vibe",
+     "task": "vibe_device_test",
+     "cmd": "scripts/install-and-test --force-install --apk <auth-lab.apk> -- python3 lab/android-auth-lab/vibe_device_test.py --output <new>.jsonl",
+     "why": "Mistral Vibe's runtime in the app sandbox, no sign-in, no quota. Run twice with the same APK: the reinstall case.",
+     "count": 2
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "vibe",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness vibe --task script --output <new>.jsonl",
+     "why": "One real vibe cell through the app's session path (canary)."
+    }
+   ],
+   "note": "Vibe-only paths: the vibe_device_test twice, and Vibe's own cell."
+  },
+  {
+   "name": "app-vibe-device-test-only",
+   "paths": [
+    "lab/android-auth-lab/vibe_signin.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_vibe_signin.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "app-linux-mode",
+   "paths": [
+    "lab/android-auth-lab/src/LinuxCapability.java",
+    "lab/android-auth-lab/tests/LinuxCapabilityCheck.java",
+    "lab/android-auth-lab/src/LinuxMode.java",
+    "lab/android-auth-lab/src/LinuxModeWatch.java",
+    "lab/android-auth-lab/linux_mode_test.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_linux_capability.py",
+    "lab/android-auth-lab/tests/test_linux_mode_test.py",
+    "lab/android-auth-lab/tests/test_linux_mode_watch.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "vm",
+     "runner": "linux_mode_test",
+     "harness": null,
+     "task": ["off", "never", "outage"],
+     "cmd": "scripts/tablet python3 lab/android-auth-lab/linux_mode_test.py off never outage --output <new>.jsonl",
+     "why": "The Linux mode watch needs the VM up, Always on on (always_on_test.py enable first) and the owner's lock window: it stops agentd inside the VM. No runner writes a ledger row: confirm by hand.",
+     "manual": true,
+     "paused": "D91"
+    }
+   ],
+   "note": "Paused (D91): The Linux mode watch needs the VM and the owner's lock window: a manual entry runs linux_mode_test.py by hand."
+  },
+  {
+   "name": "app-acp-broker",
+   "paths": [
+    "lab/android-auth-lab/src/AcpBroker.java",
+    "lab/android-auth-lab/src/AcpSession.java",
+    "lab/android-auth-lab/src/AcpAsks.java",
+    "lab/android-auth-lab/src/AcpLifecycle.java",
+    "lab/android-auth-lab/src/AcpLog.java",
+    "lab/android-auth-lab/src/AcpTranscript.java",
+    "lab/android-auth-lab/src/AcpFrames.java",
+    "lab/android-auth-lab/src/AcpOutputImages.java",
+    "lab/android-auth-lab/src/AcpJson.java",
+    "lab/android-auth-lab/src/AcpUploads.java",
+    "lab/android-auth-lab/src/AcpWorkFiles.java",
+    "lab/android-auth-lab/src/AcpPreview.java",
+    "lab/android-auth-lab/src/AcpPreviewFiles.java",
+    "lab/android-auth-lab/src/AcpBrowserLive.java",
+    "lab/android-auth-lab/src/AcpPng.java",
+    "lab/android-auth-lab/tests/AcpFilesCheck.java",
+    "lab/android-auth-lab/src/AcpImportable.java",
+    "lab/android-auth-lab/src/AcpAdapters.java",
+    "lab/android-auth-lab/src/AcpNative.java",
+    "lab/android-auth-lab/tests/AcpRemoteCheck.java",
+    "lab/android-auth-lab/src/AcpLaunchers.java",
+    "lab/android-auth-lab/src/WakeOwner.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_files_route.py",
+    "lab/android-auth-lab/tests/test_acp_browser_route.py",
+    "lab/android-auth-lab/tests/test_acp_remote.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/acp_suite.py --backend app --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "ACP canary on the app backend: cancel and restart_mid_turn exercise the broker's hardest paths with claude."
+    }
+   ],
+   "note": "App ACP host code: the broker's workstation tests and one ACP canary (decision A)."
+  },
+  {
+   "name": "app-acp-shared-values",
+   "paths": [
+    "lab/android-auth-lab/src/AcpValues.java",
+    "lab/android-auth-lab/src/AcpElicit.java",
+    "lab/android-auth-lab/src/AcpUri.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_files_route.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest",
+    "lab/android-auth-lab/tests/test_acp_board.py",
+    "lab/android-auth-lab/tests/test_acp_client_core.py",
+    "lab/android-auth-lab/tests/test_acp_follower.py",
+    "lab/android-auth-lab/tests/test_acp_render.py",
+    "lab/android-auth-lab/tests/test_acp_folders.py",
+    "lab/android-auth-lab/tests/test_acp_outputs.py",
+    "lab/android-auth-lab/tests/test_acp_timeline.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/acp_suite.py --backend app --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "ACP canary on the app backend: cancel and restart_mid_turn exercise the broker's hardest paths with claude."
+    }
+   ],
+   "note": "Used by both the broker and the phone client's checks."
+  },
+  {
+   "name": "app-acp-client",
+   "paths": [
+    "lab/android-auth-lab/src/AcpBoard.java",
+    "lab/android-auth-lab/src/AcpAsks.java",
+    "lab/android-auth-lab/src/AcpAsksLog.java",
+    "lab/android-auth-lab/src/BoardFeed.java",
+    "lab/android-auth-lab/src/BoardViews.java",
+    "lab/android-auth-lab/src/AcpFollower.java",
+    "lab/android-auth-lab/src/AcpLink.java",
+    "lab/android-auth-lab/src/AcpTimeline.java",
+    "lab/android-auth-lab/src/AcpMarkdown.java",
+    "lab/android-auth-lab/src/AcpDiff.java",
+    "lab/android-auth-lab/src/AcpTar.java",
+    "lab/android-auth-lab/src/AcpPermission.java",
+    "lab/android-auth-lab/src/AcpModes.java",
+    "lab/android-auth-lab/src/AcpRecords.java",
+    "lab/android-auth-lab/src/AcpBackends.java",
+    "lab/android-auth-lab/src/AcpImages.java",
+    "lab/android-auth-lab/src/AcpDocs.java",
+    "lab/android-auth-lab/src/AcpFileTypes.java",
+    "lab/android-auth-lab/src/AcpHtml.java",
+    "lab/android-auth-lab/src/AcpPage.java",
+    "lab/android-auth-lab/src/AcpSvgPath.java",
+    "lab/android-auth-lab/src/AcpIcons.java",
+    "lab/android-auth-lab/src/AcpOutputsCache.java",
+    "lab/android-auth-lab/src/AcpOutputImages.java",
+    "lab/android-auth-lab/src/AcpOutputsProvider.java",
+    "lab/android-auth-lab/src/AcpSave.java",
+    "lab/android-auth-lab/src/AcpOpen.java",
+    "lab/android-auth-lab/src/AcpImageActivity.java",
+    "lab/android-auth-lab/src/AcpZoomView.java",
+    "lab/android-auth-lab/src/AcpPageTiles.java",
+    "lab/android-auth-lab/src/AcpStitch.java",
+    "lab/android-auth-lab/src/AcpTextActivity.java",
+    "lab/android-auth-lab/src/AcpPdfActivity.java",
+    "lab/android-auth-lab/tests/AcpOutputsCheck.java",
+    "lab/android-auth-lab/src/AcpUsage.java",
+    "lab/android-auth-lab/src/AcpCache.java",
+    "lab/android-auth-lab/src/AcpSteering.java",
+    "lab/android-auth-lab/src/AcpCreateFlow.java",
+    "lab/android-auth-lab/src/AcpBlank.java",
+    "lab/android-auth-lab/src/AcpFolders.java",
+    "lab/android-auth-lab/src/AcpPointed.java",
+    "lab/android-auth-lab/src/AcpFilesWording.java",
+    "lab/android-auth-lab/src/AcpChangedLine.java",
+    "lab/android-auth-lab/src/AcpPick.java",
+    "lab/android-auth-lab/src/AcpLastTask.java",
+    "lab/android-auth-lab/src/AcpLinks.java",
+    "lab/android-auth-lab/src/AcpBrowser.java",
+    "lab/android-auth-lab/src/Preferences.java",
+    "lab/android-auth-lab/src/PreferencesWording.java",
+    "lab/android-auth-lab/src/AcpNoteFreeze.java",
+    "lab/android-auth-lab/src/AcpSubmitFence.java",
+    "lab/android-auth-lab/src/PreferencesViews.java",
+    "lab/android-auth-lab/src/AcpImportSelection.java",
+    "lab/android-auth-lab/src/AcpImportCount.java",
+    "lab/android-auth-lab/src/AcpWording.java",
+    "lab/android-auth-lab/src/AcpContinuePrefs.java",
+    "lab/android-auth-lab/src/AcpModelPrefs.java",
+    "lab/android-auth-lab/src/AcpSettingSaves.java",
+    "lab/android-auth-lab/src/AcpApp.java",
+    "lab/android-auth-lab/src/AcpViews.java",
+    "lab/android-auth-lab/src/ThinkingViews.java",
+    "lab/android-auth-lab/src/AcpSuperpowersSheet.java",
+    "lab/android-auth-lab/src/AcpModelSheet.java",
+    "lab/android-auth-lab/src/AcpBoardActivity.java",
+    "lab/android-auth-lab/src/AcpDeleteDialog.java",
+    "lab/android-auth-lab/src/ReportForm.java",
+    "lab/android-auth-lab/src/ReportSheet.java",
+    "lab/android-auth-lab/src/AcpFilesActivity.java",
+    "lab/android-auth-lab/src/AcpThumbs.java",
+    "lab/android-auth-lab/src/AcpImportActivity.java",
+    "lab/android-auth-lab/src/AcpNewActivity.java",
+    "lab/android-auth-lab/src/AcpSessionActivity.java",
+    "lab/android-auth-lab/acp_emulator_host.py",
+    "lab/android-auth-lab/src/LinuxSignIns.java",
+    "lab/android-auth-lab/src/LinuxInfo.java",
+    "lab/android-auth-lab/src/WhereChooser.java",
+    "lab/android-auth-lab/tests/LinuxSignInsCheck.java",
+    "lab/android-auth-lab/tests/test_linux_signins.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_asks.py",
+    "lab/android-auth-lab/tests/test_acp_board.py",
+    "lab/android-auth-lab/tests/test_acp_client_core.py",
+    "lab/android-auth-lab/tests/test_acp_follower.py",
+    "lab/android-auth-lab/tests/test_acp_render.py",
+    "lab/android-auth-lab/tests/test_acp_folders.py",
+    "lab/android-auth-lab/tests/test_acp_outputs.py",
+    "lab/android-auth-lab/tests/test_acp_timeline.py",
+    "lab/android-auth-lab/tests/test_linux_signins.py",
+    "lab/android-auth-lab/tests/test_wording.py",
+    "lab/android-auth-lab/tests/test_phone_client_test.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "oppo",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": "all",
+     "cmd": "scripts/oppo install-and-test --apk <client-copy-only.apk> --package com.vokativ.phoneagent.authlab.client -- python3 lab/android-auth-lab/phone_client_test.py --serial OPPOSERIAL000001 --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl   (<client-copy-only.apk>: build.py --client-copy --stream <name>, then client_repack.py; the run uninstalls the copy at the end, D104)",
+     "why": "The phone client's screens on the OPPO, the client (D102, D104): every default scenario but the emulator track (NOT_ON_LAB_DEVICE), against the scripted link or the workstation test host through adb reverse."
+    },
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": [
+      "scan_screen",
+      "scan_no_paste",
+      "scan_screen_small",
+      "scan_screen_landscape",
+      "roles_landscape",
+      "roles_phone_landscape",
+      "home_landscape",
+      "host_layout",
+      "task_away_warning",
+      "task_on_home",
+      "task_cancel"
+     ],
+     "manual": true,
+     "cmd": "python3 lab/pba_avd.py run --name pba-track37 --port <even port> -- sh -c 'adb install -r <client-copy-only.apk> && python3 lab/android-auth-lab/phone_client_test.py scan_screen scan_no_paste scan_screen_small scan_screen_landscape roles_landscape roles_phone_landscape home_landscape host_layout task_away_warning task_on_home task_cancel --serial $ANDROID_SERIAL --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl'   (<client-copy-only.apk>: the client copy, as for the OPPO entry above, not the base-package <client-only.apk> of the other emulator entries)",
+     "why": "The emulator track of D104 (the runner's NOT_ON_LAB_DEVICE): the scan screens need the camera permission by pm grant (ColorOS refuses it until the owner turns on \"Disable permission monitoring\", after 27 December 2026), a smaller display or a locked rotation, which the OPPO's shell cannot set; the three task screens tick, which Android 11's uiautomator cannot read. No ledger row for a subset: confirm by hand."
+    }
+   ],
+   "note": "The phone client's ACP screens and pure logic: workstation checks and the emulator."
+  },
+  {
+   "name": "app-phone-link",
+   "paths": [
+    "lab/android-auth-lab/src/PhoneLink.java",
+    "lab/android-auth-lab/src/PhoneListener.java",
+    "lab/android-auth-lab/src/PhoneGateway.java",
+    "lab/android-auth-lab/src/PairingStore.java",
+    "lab/android-auth-lab/src/Spake2.java",
+    "lab/android-auth-lab/src/ShortCode.java",
+    "lab/android-auth-lab/src/PairAdvert.java",
+    "lab/android-auth-lab/src/PairFinder.java",
+    "lab/android-auth-lab/tests/ShortPairCheck.java",
+    "lab/android-auth-lab/src/Identity.java",
+    "lab/android-auth-lab/src/Tls.java",
+    "lab/android-auth-lab/src/Addresses.java",
+    "lab/android-auth-lab/src/AgentdEnrollment.java",
+    "lab/android-auth-lab/src/AndroidIdentity.java",
+    "lab/android-auth-lab/src/Link.java",
+    "lab/android-auth-lab/src/Role.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_phone_link.py",
+    "lab/android-auth-lab/tests/test_acp_files_route.py",
+    "lab/android-auth-lab/tests/test_qr.py",
+    "lab/android-auth-lab/tests/test_away_setup.py",
+    "lab/android-auth-lab/tests/test_phone_client_test.py",
+    "lab/android-auth-lab/tests/test_acp_board.py",
+    "lab/android-auth-lab/tests/test_acp_client_core.py",
+    "lab/android-auth-lab/tests/test_acp_follower.py",
+    "lab/android-auth-lab/tests/test_acp_render.py",
+    "lab/android-auth-lab/tests/test_acp_folders.py",
+    "lab/android-auth-lab/tests/test_acp_outputs.py",
+    "lab/android-auth-lab/tests/test_acp_timeline.py",
+    "lab/client/tests/test_phonelink.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "oppo",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": "all",
+     "cmd": "scripts/oppo install-and-test --apk <client-copy-only.apk> --package com.vokativ.phoneagent.authlab.client -- python3 lab/android-auth-lab/phone_client_test.py --serial OPPOSERIAL000001 --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl   (<client-copy-only.apk>: build.py --client-copy --stream <name>, then client_repack.py; the run uninstalls the copy at the end, D104)",
+     "why": "The phone client's screens on the OPPO, the client (D102, D104): every default scenario but the emulator track (NOT_ON_LAB_DEVICE), against the scripted link or the workstation test host through adb reverse."
+    },
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": [
+      "scan_screen",
+      "scan_no_paste",
+      "scan_screen_small",
+      "scan_screen_landscape",
+      "roles_landscape",
+      "roles_phone_landscape",
+      "home_landscape",
+      "host_layout",
+      "task_away_warning",
+      "task_on_home",
+      "task_cancel"
+     ],
+     "manual": true,
+     "cmd": "python3 lab/pba_avd.py run --name pba-track37 --port <even port> -- sh -c 'adb install -r <client-copy-only.apk> && python3 lab/android-auth-lab/phone_client_test.py scan_screen scan_no_paste scan_screen_small scan_screen_landscape roles_landscape roles_phone_landscape home_landscape host_layout task_away_warning task_on_home task_cancel --serial $ANDROID_SERIAL --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl'   (<client-copy-only.apk>: the client copy, as for the OPPO entry above, not the base-package <client-only.apk> of the other emulator entries)",
+     "why": "The emulator track of D104 (the runner's NOT_ON_LAB_DEVICE): the scan screens need the camera permission by pm grant (ColorOS refuses it until the owner turns on \"Disable permission monitoring\", after 27 December 2026), a smaller display or a locked rotation, which the OPPO's shell cannot set; the three task screens tick, which Android 11's uiautomator cannot read. No ledger row for a subset: confirm by hand."
+    }
+   ]
+  },
+  {
+   "name": "app-phone-screens",
+   "paths": [
+    "lab/android-auth-lab/src/PhoneActivity.java",
+    "lab/android-auth-lab/src/Glyphs.java",
+    "lab/android-auth-lab/src/AgentChooser.java",
+    "lab/android-auth-lab/src/TaskActivity.java",
+    "lab/android-auth-lab/src/FirstRunActivity.java",
+    "lab/android-auth-lab/src/Ui.java",
+    "lab/android-auth-lab/src/Wording.java",
+    "lab/android-auth-lab/src/ScriptedLink.java",
+    "lab/android-auth-lab/src/AwayActivity.java",
+    "lab/android-auth-lab/src/AwayViews.java",
+    "lab/android-auth-lab/src/AwayWording.java",
+    "lab/android-auth-lab/src/AwayGuide.java",
+    "lab/android-auth-lab/src/AwayGuideViews.java",
+    "lab/android-auth-lab/src/AwayGuideLayout.java",
+    "lab/android-auth-lab/src/AwayContent.java",
+    "lab/android-auth-lab/src/AwayPictures.java",
+    "lab/android-auth-lab/src/AwayHost.java",
+    "lab/android-auth-lab/src/AwayHostGuide.java",
+    "lab/android-auth-lab/src/TailscaleState.java",
+    "lab/android-auth-lab/src/MagicDns.java",
+    "lab/android-auth-lab/assets/away/*",
+    "lab/android-auth-lab/src/AwayAnswers.java",
+    "lab/android-auth-lab/src/AwayReady.java",
+    "lab/android-auth-lab/src/AwayOutage.java",
+    "lab/android-auth-lab/src/AwaySetup.java",
+    "lab/android-auth-lab/src/AwayTest.java",
+    "lab/android-auth-lab/src/NetworkWatch.java",
+    "lab/android-auth-lab/src/AndroidNetwork.java",
+    "lab/android-auth-lab/src/ScanActivity.java",
+    "lab/android-auth-lab/src/QrView.java",
+    "lab/android-auth-lab/src/Qr.java",
+    "lab/android-auth-lab/src/PollPace.java",
+    "lab/android-auth-lab/src/SignInLink.java",
+    "lab/android-auth-lab/src/SignInProof.java",
+    "lab/android-auth-lab/src/HomeRows.java",
+    "lab/android-auth-lab/src/HomeViews.java",
+    "lab/android-auth-lab/src/NarrowColumn.java",
+    "lab/android-auth-lab/src/PhoneSettingsActivity.java",
+    "lab/android-auth-lab/src/LoginBusy.java",
+    "lab/android-auth-lab/src/PasteRules.java",
+    "lab/android-auth-lab/src/PasteShape.java",
+    "lab/android-auth-lab/src/SignInButtons.java",
+    "lab/android-auth-lab/src/Marked.java",
+    "lab/android-auth-lab/src/TaskRecord.java",
+    "lab/android-auth-lab/src/Art.java",
+    "lab/android-auth-lab/src/FirstRunArt.java",
+    "lab/android-auth-lab/src/SignInArt.java",
+    "lab/android-auth-lab/assets/art/*",
+    "lab/android-auth-lab/art_process.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_art.py",
+    "lab/android-auth-lab/tests/test_phone_link.py",
+    "lab/android-auth-lab/tests/test_qr.py",
+    "lab/android-auth-lab/tests/test_away_setup.py",
+    "lab/android-auth-lab/tests/test_wording.py",
+    "lab/android-auth-lab/tests/test_poll_pace.py",
+    "lab/android-auth-lab/tests/test_task_record.py",
+    "lab/android-auth-lab/tests/test_sign_in_link.py",
+    "lab/android-auth-lab/tests/test_sign_in_proof.py",
+    "lab/android-auth-lab/tests/test_home_rows.py",
+    "lab/android-auth-lab/tests/test_login_rules.py",
+    "lab/android-auth-lab/tests/test_phone_client_test.py",
+    "lab/android-auth-lab/tests/test_acp_board.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "oppo",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": "all",
+     "cmd": "scripts/oppo install-and-test --apk <client-copy-only.apk> --package com.vokativ.phoneagent.authlab.client -- python3 lab/android-auth-lab/phone_client_test.py --serial OPPOSERIAL000001 --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl   (<client-copy-only.apk>: build.py --client-copy --stream <name>, then client_repack.py; the run uninstalls the copy at the end, D104)",
+     "why": "The phone client's screens on the OPPO, the client (D102, D104): every default scenario but the emulator track (NOT_ON_LAB_DEVICE), against the scripted link or the workstation test host through adb reverse."
+    },
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": [
+      "scan_screen",
+      "scan_no_paste",
+      "scan_screen_small",
+      "scan_screen_landscape",
+      "roles_landscape",
+      "roles_phone_landscape",
+      "home_landscape",
+      "host_layout",
+      "task_away_warning",
+      "task_on_home",
+      "task_cancel"
+     ],
+     "manual": true,
+     "cmd": "python3 lab/pba_avd.py run --name pba-track37 --port <even port> -- sh -c 'adb install -r <client-copy-only.apk> && python3 lab/android-auth-lab/phone_client_test.py scan_screen scan_no_paste scan_screen_small scan_screen_landscape roles_landscape roles_phone_landscape home_landscape host_layout task_away_warning task_on_home task_cancel --serial $ANDROID_SERIAL --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl'   (<client-copy-only.apk>: the client copy, as for the OPPO entry above, not the base-package <client-only.apk> of the other emulator entries)",
+     "why": "The emulator track of D104 (the runner's NOT_ON_LAB_DEVICE): the scan screens need the camera permission by pm grant (ColorOS refuses it until the owner turns on \"Disable permission monitoring\", after 27 December 2026), a smaller display or a locked rotation, which the OPPO's shell cannot set; the three task screens tick, which Android 11's uiautomator cannot read. No ledger row for a subset: confirm by hand."
+    }
+   ],
+   "note": "The phone role's screens."
+  },
+  {
+   "name": "app-host-dashboard",
+   "paths": [
+    "lab/android-auth-lab/src/HostActivity.java",
+    "lab/android-auth-lab/src/HostRead.java",
+    "lab/android-auth-lab/src/HostScenes.java",
+    "lab/android-auth-lab/src/HostSettingsActivity.java",
+    "lab/android-auth-lab/src/HostSnapshot.java",
+    "lab/android-auth-lab/src/HostStatus.java",
+    "lab/android-auth-lab/src/HostTasks.java",
+    "lab/android-auth-lab/src/HostWording.java",
+    "lab/android-auth-lab/src/PairActivity.java",
+    "lab/android-auth-lab/src/ScreenLock.java",
+    "lab/android-auth-lab/src/TaskLimit.java",
+    "lab/android-auth-lab/tests/HostStatusCheck.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_host_status.py",
+    "lab/android-auth-lab/tests/test_phone_link.py",
+    "lab/android-auth-lab/tests/test_wording.py",
+    "lab/android-auth-lab/tests/test_phone_client_test.py",
+    "lab/android-auth-lab/tests/test_acp_board.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": ["host_states", "host_layout", "host_pair", "roles", "roles_landscape"],
+     "cmd": "python3 lab/android-auth-lab/phone_client_test.py host_states host_layout host_pair roles roles_landscape --serial emulator-<NNNN> --output <new>.jsonl",
+     "why": "The spare device's dashboard (every made-up state, both orientations), the Pair screen's end state and the first run, on the emulator (the full APK, 22G data)."
+    }
+   ],
+   "note": "The spare device's dashboard, Pair screen and Settings and about (note 34)."
+  },
+  {
+   "name": "phone-client-runner",
+   "paths": [
+    "lab/android-auth-lab/phone_client_test.py",
+    "lab/android-auth-lab/back_walk.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_phone_client_test.py",
+    "lab/android-auth-lab/tests/test_wording.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "oppo",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": "all",
+     "cmd": "scripts/oppo install-and-test --apk <client-copy-only.apk> --package com.vokativ.phoneagent.authlab.client -- python3 lab/android-auth-lab/phone_client_test.py --serial OPPOSERIAL000001 --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl   (<client-copy-only.apk>: build.py --client-copy --stream <name>, then client_repack.py; the run uninstalls the copy at the end, D104)",
+     "why": "The phone client's screens on the OPPO, the client (D102, D104): every default scenario but the emulator track (NOT_ON_LAB_DEVICE), against the scripted link or the workstation test host through adb reverse."
+    },
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": [
+      "scan_screen",
+      "scan_no_paste",
+      "scan_screen_small",
+      "scan_screen_landscape",
+      "roles_landscape",
+      "roles_phone_landscape",
+      "home_landscape",
+      "host_layout",
+      "task_away_warning",
+      "task_on_home",
+      "task_cancel"
+     ],
+     "manual": true,
+     "cmd": "python3 lab/pba_avd.py run --name pba-track37 --port <even port> -- sh -c 'adb install -r <client-copy-only.apk> && python3 lab/android-auth-lab/phone_client_test.py scan_screen scan_no_paste scan_screen_small scan_screen_landscape roles_landscape roles_phone_landscape home_landscape host_layout task_away_warning task_on_home task_cancel --serial $ANDROID_SERIAL --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl'   (<client-copy-only.apk>: the client copy, as for the OPPO entry above, not the base-package <client-only.apk> of the other emulator entries)",
+     "why": "The emulator track of D104 (the runner's NOT_ON_LAB_DEVICE): the scan screens need the camera permission by pm grant (ColorOS refuses it until the owner turns on \"Disable permission monitoring\", after 27 December 2026), a smaller display or a locked rotation, which the OPPO's shell cannot set; the three task screens tick, which Android 11's uiautomator cannot read. No ledger row for a subset: confirm by hand."
+    }
+   ]
+  },
+  {
+   "name": "screen-walk-runner",
+   "paths": [
+    "lab/android-auth-lab/screen_walk.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_screen_walk.py",
+    "lab/android-auth-lab/tests/test_phone_client_test.py"
+   ],
+   "device": [],
+   "note": "The screen-walk add-on on the emulator: the on-device check runs before a release, see the `release` list."
+  },
+  {
+   "name": "run-suite-py",
+   "paths": [
+    "lab/android-auth-lab/run_suite.py"
+   ],
+   "ws": [
+    "scripts/tests",
+    "lab/linux-vm/tests/test_vm_suite.py",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/android-auth-lab/tests/test_background_limits_test.py",
+    "lab/android-auth-lab/tests/test_battery_states_test.py",
+    "lab/android-auth-lab/tests/test_split_device_check.py",
+    "lab/android-auth-lab/tests/test_runner_common.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "The changed runner: one real cell through it."
+    }
+   ]
+  },
+  {
+   "name": "runner-common",
+   "paths": [
+    "lab/android-auth-lab/runner_common.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_runner_common.py",
+    "lab/android-auth-lab/tests/test_background_limits_test.py",
+    "lab/android-auth-lab/tests/test_battery_states_test.py",
+    "lab/android-auth-lab/tests/test_split_device_check.py",
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "acp-suite-py",
+   "paths": [
+    "lab/android-auth-lab/acp_suite.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_suite.py",
+    "lab/android-auth-lab/tests/test_acp_suite_cli.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/acp_suite.py --backend app --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "The changed runner: its two hardest tasks with one real harness."
+    }
+   ]
+  },
+  {
+   "name": "always-on-runners",
+   "paths": [
+    "lab/android-auth-lab/always_on_test.py",
+    "lab/android-auth-lab/screen_off_test.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_always_on_test.py",
+    "lab/android-auth-lab/tests/test_battery_states_test.py",
+    "lab/android-auth-lab/tests/test_linux_mode_test.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "always_on_test",
+     "harness": null,
+     "task": [
+      "enable",
+      "idle",
+      "job",
+      "kill",
+      "forcestop",
+      "update"
+     ],
+     "cmd": "scripts/tablet python3 lab/android-auth-lab/always_on_test.py enable idle job kill forcestop --output <new>.jsonl ; then scripts/install-and-test --force-install --apk <auth-lab.apk> -- python3 lab/android-auth-lab/always_on_test.py update --output <new2>.jsonl",
+     "why": "Does the always-on service come back by itself (test-shell jobs, no quota)? `update` needs its own install, so its own command."
+    }
+   ]
+  },
+  {
+   "name": "device-runners-with-own-tests",
+   "paths": [
+    "lab/android-auth-lab/battery_states_test.py",
+    "lab/android-auth-lab/background_limits_test.py",
+    "lab/android-auth-lab/tamper_test.py",
+    "lab/android-auth-lab/vault_wiring_test.py",
+    "lab/android-auth-lab/keystore_probe_test.py",
+    "lab/android-auth-lab/updater_check.py",
+    "lab/android-auth-lab/job_each.py",
+    "lab/android-auth-lab/client_repack.py",
+    "lab/android-auth-lab/split_device_check.sh",
+    "lab/android-auth-lab/probes/*",
+    "lab/android-auth-lab/cancel_test.py",
+    "lab/android-auth-lab/redaction_test.py",
+    "lab/android-auth-lab/phone_link_device_test.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_battery_states_test.py",
+    "lab/android-auth-lab/tests/test_background_limits_test.py",
+    "lab/android-auth-lab/tests/test_tamper_test.py",
+    "lab/android-auth-lab/tests/test_vault_wiring_test.py",
+    "lab/android-auth-lab/tests/test_keystore_probe_test.py",
+    "lab/android-auth-lab/tests/test_updater_check.py",
+    "lab/android-auth-lab/tests/test_job_each.py",
+    "lab/android-auth-lab/tests/test_client_repack.py",
+    "lab/android-auth-lab/tests/test_split_device_check.py"
+   ],
+   "device": [],
+   "note": "Owner-run device scripts: their own unit tests here; running the changed script on the device is in the `release` list (before a release)."
+  },
+  {
+   "name": "auth-test-broker-helpers",
+   "paths": [
+    "lab/android-auth-lab/tests/acp_testlib.py",
+    "lab/android-auth-lab/tests/AcpServe.java",
+    "lab/android-auth-lab/tests/StubAcpLauncher.java",
+    "lab/android-auth-lab/tests/AcpRulesFile.java",
+    "lab/android-auth-lab/tests/AcpRulesProbe.java",
+    "lab/android-auth-lab/tests/AcpCoreCheck.java",
+    "lab/android-auth-lab/tests/AcpLifecycleCheck.java",
+    "lab/android-auth-lab/tests/AcpRedactionCheck.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_files_route.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest"
+   ],
+   "device": []
+  },
+  {
+   "name": "auth-test-wrapper-agent",
+   "paths": [
+    "lab/android-auth-lab/tests/acp_wrapper_agent.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "auth-test-job-helpers",
+   "paths": [
+    "lab/android-auth-lab/tests/StubJobRunner.java",
+    "lab/android-auth-lab/tests/StubLogins.java",
+    "lab/android-auth-lab/tests/AccountsProbe.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_logins.py",
+    "lab/android-auth-lab/tests/test_sign_out.py",
+    "lab/android-auth-lab/tests/test_login_link_channel.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "auth-test-client-helpers",
+   "paths": [
+    "lab/android-auth-lab/tests/acp_client_runner.py",
+    "lab/android-auth-lab/tests/AcpKit.java",
+    "lab/android-auth-lab/tests/AcpAsksCheck.java",
+    "lab/android-auth-lab/tests/AcpBoardCheck.java",
+    "lab/android-auth-lab/tests/AcpClientCoreCheck.java",
+    "lab/android-auth-lab/tests/AcpFollowerCheck.java",
+    "lab/android-auth-lab/tests/AcpRenderCheck.java",
+    "lab/android-auth-lab/tests/AcpFoldersCheck.java",
+    "lab/android-auth-lab/tests/AcpTimelineCheck.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_asks.py",
+    "lab/android-auth-lab/tests/test_acp_board.py",
+    "lab/android-auth-lab/tests/test_acp_client_core.py",
+    "lab/android-auth-lab/tests/test_acp_follower.py",
+    "lab/android-auth-lab/tests/test_acp_render.py",
+    "lab/android-auth-lab/tests/test_acp_folders.py",
+    "lab/android-auth-lab/tests/test_acp_outputs.py",
+    "lab/android-auth-lab/tests/test_acp_timeline.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "auth-test-phone-helpers",
+   "paths": [
+    "lab/android-auth-lab/tests/AgentdEnrollmentCheck.java",
+    "lab/android-auth-lab/tests/PhoneAcpCheck.java",
+    "lab/android-auth-lab/tests/PhoneLinkCheck.java",
+    "lab/android-auth-lab/tests/PhoneLinkClientCheck.java",
+    "lab/android-auth-lab/tests/TestIdentity.java",
+    "lab/android-auth-lab/tests/PhoneListenerServe.java",
+    "lab/android-auth-lab/tests/QrCheck.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_phone_link.py",
+    "lab/android-auth-lab/tests/test_qr.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "auth-test-java-checks",
+   "paths": [
+    "lab/android-auth-lab/tests/AwaySetupCheck.java",
+    "lab/android-auth-lab/tests/DotenvResidueCheck.java",
+    "lab/android-auth-lab/tests/HarnessLaunchCheck.java",
+    "lab/android-auth-lab/tests/LaunchCases.java",
+    "lab/android-auth-lab/tests/HarnessModulesCheck.java",
+    "lab/android-auth-lab/tests/KeystoreProbeCheck.java",
+    "lab/android-auth-lab/tests/LinuxModeWatchCheck.java",
+    "lab/android-auth-lab/tests/LoginLinkChannelCheck.java",
+    "lab/android-auth-lab/tests/LoginRulesCheck.java",
+    "lab/android-auth-lab/tests/PollPaceCheck.java",
+    "lab/android-auth-lab/tests/SignInLinkCheck.java",
+    "lab/android-auth-lab/tests/SignInProofCheck.java",
+    "lab/android-auth-lab/tests/HomeRowsCheck.java",
+    "lab/android-auth-lab/tests/StartupBarrierCheck.java",
+    "lab/android-auth-lab/tests/TaskRecordCheck.java",
+    "lab/android-auth-lab/tests/VibeLinksCheck.java",
+    "lab/android-auth-lab/tests/capture_launch_golden.py",
+    "lab/android-auth-lab/tests/fixtures/*"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_away_setup.py",
+    "lab/android-auth-lab/tests/test_dotenv_residue.py",
+    "lab/android-auth-lab/tests/test_launch_recipe.py",
+    "lab/android-auth-lab/tests/test_harness_modules.py",
+    "lab/android-auth-lab/tests/test_play_modules.py",
+    "lab/android-auth-lab/tests/test_split_apk.py",
+    "lab/android-auth-lab/tests/test_background_limits_test.py",
+    "lab/android-auth-lab/tests/test_keystore_probe_test.py",
+    "lab/android-auth-lab/tests/test_linux_mode_watch.py",
+    "lab/android-auth-lab/tests/test_login_link_channel.py",
+    "lab/android-auth-lab/tests/test_login_rules.py",
+    "lab/android-auth-lab/tests/test_poll_pace.py",
+    "lab/android-auth-lab/tests/test_sign_in_link.py",
+    "lab/android-auth-lab/tests/test_sign_in_proof.py",
+    "lab/android-auth-lab/tests/test_home_rows.py",
+    "lab/android-auth-lab/tests/test_startup_barrier.py",
+    "lab/android-auth-lab/tests/test_task_record.py",
+    "lab/android-auth-lab/tests/test_vibe_links.py",
+    "lab/android-auth-lab/tests/test_acp_core.py"
+   ],
+   "device": [],
+   "note": "One Check class or fixture per test file; the list is the files that read it (fixtures: launch golden, ACP golden, manifests, provenance)."
+  },
+  {
+   "name": "auth-test-office-redactor",
+   "paths": [
+    "lab/android-auth-lab/tests/OfficeCheck.java"
+   ],
+   "ws": [
+    "lab/linux-vm/tests/test_vm_suite.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "auth-test-redactor-checks",
+   "paths": [
+    "lab/android-auth-lab/tests/RedactorCheck.java",
+    "lab/android-auth-lab/tests/RedactorFuzz.java"
+   ],
+   "ws": [
+    "step:redactor"
+   ],
+   "device": []
+  },
+  {
+   "name": "client-jobclient",
+   "paths": [
+    "lab/client/jobclient.py"
+   ],
+   "ws": [
+    "lab/client/tests/test_client.py",
+    "lab/client/tests/test_phonelink.py",
+    "lab/client/tests/test_acpclient.py",
+    "lab/android-auth-lab/tests/test_jobserver.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    },
+    {
+     "layer": "L1",
+     "backend": "vm",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/tablet adb forward tcp:8765 tcp:8765 && scripts/tablet python3 lab/client/conformance.py --url http://127.0.0.1:8765 --token-file ~/.config/phone-based-agent/vm/agentd-token --output <new>.jsonl   (test-mode drop-in on first, off after: lab/linux-vm/agentd/tests/live/README.md)",
+     "why": "The job API checks against agentd in the VM in test mode (no quota).",
+     "paused": "D91"
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ],
+   "note": "Shared layer (decision B): conformance on both backends, one real cell on one backend."
+  },
+  {
+   "name": "client-conformance",
+   "paths": [
+    "lab/client/conformance.py"
+   ],
+   "ws": [
+    "lab/client/tests/test_client.py",
+    "lab/client/tests/test_phonelink.py",
+    "lab/client/tests/test_acpclient.py",
+    "lab/android-auth-lab/tests/test_jobserver.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/client/tests/test_acp_agentd.py::ConformanceTest",
+    "lab/client/tests/test_acp_agentd.py::ConformanceForkTest"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "app",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- bash -c 'adb shell am start -n com.vokativ.phoneagent.authlab/.AuthLabActivity --es action jobserver --es test_mode 1 && adb forward tcp:8766 tcp:8766 && python3 lab/client/conformance.py --url http://127.0.0.1:8766 --token-file ~/.config/phone-based-agent/app/jobserver-token --output <new>.jsonl'",
+     "why": "The job API checks against the app's JobServer in test mode (test-shell harness, no quota)."
+    },
+    {
+     "layer": "L1",
+     "backend": "vm",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/tablet adb forward tcp:8765 tcp:8765 && scripts/tablet python3 lab/client/conformance.py --url http://127.0.0.1:8765 --token-file ~/.config/phone-based-agent/vm/agentd-token --output <new>.jsonl   (test-mode drop-in on first, off after: lab/linux-vm/agentd/tests/live/README.md)",
+     "why": "The job API checks against agentd in the VM in test mode (no quota).",
+     "paused": "D91"
+    },
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "run_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/run_suite.py --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through the app's session path (canary)."
+    }
+   ]
+  },
+  {
+   "name": "client-acpclient",
+   "paths": [
+    "lab/client/acpclient.py"
+   ],
+   "ws": [
+    "lab/client/tests/test_acpclient.py",
+    "lab/client/tests/test_phonelink.py",
+    "lab/client/tests/test_acp_agentd.py",
+    "lab/client/tests/test_acp_end_to_end.py",
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/acp_suite.py --backend app --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "ACP canary on the app backend: cancel and restart_mid_turn exercise the broker's hardest paths with claude."
+    }
+   ],
+   "note": "ACP host client: the ACP canary on the app backend."
+  },
+  {
+   "name": "client-acp-conformance",
+   "paths": [
+    "lab/client/acp_conformance.py"
+   ],
+   "ws": [
+    "lab/client/tests/test_acp_conformance_guard.py",
+    "lab/client/tests/test_acp_end_to_end.py",
+    "lab/client/tests/test_acpclient.py",
+    "lab/client/tests/test_acp_agentd.py::ConformanceTest",
+    "lab/client/tests/test_acp_agentd.py::ConformanceForkTest",
+    "lab/android-auth-lab/tests/test_acp_core.py::ConformanceTest",
+    "lab/android-auth-lab/tests/test_acp_gaps.py::ForkConformanceTest"
+   ],
+   "device": [],
+   "note": "Decision C (4 November 2026): ACP conformance runs on the workstation only."
+  },
+  {
+   "name": "client-phonelink",
+   "paths": [
+    "lab/client/phonelink.py"
+   ],
+   "ws": [
+    "lab/client/tests/test_phonelink.py",
+    "lab/client/tests/test_acpclient.py",
+    "lab/client/tests/test_acp_end_to_end.py",
+    "lab/android-auth-lab/tests/test_phone_link.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "continue-canary",
+   "paths": [
+    "lab/android-auth-lab/continue_canary.py",
+    "lab/android-auth-lab/tests/test_continue_canary.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_continue_canary.py"
+   ],
+   "device": [],
+   "note": "The tablet canary of Continue in Claude (docs/TESTING.md): its verdict logic against a made-up host. The real run is the tablet canary of the pull request."
+  },
+  {
+   "name": "takeover-canary",
+   "paths": [
+    "lab/android-auth-lab/takeover_canary.py",
+    "lab/android-auth-lab/tests/test_takeover_canary.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_takeover_canary.py"
+   ],
+   "device": [],
+   "note": "Tablet canary of the live view and takeover of the agent's browser page (docs/BROWSER.md): the on-device check runs before a release, see the `release` list (one Claude and one Codex run, two turns each). The workstation test covers its pure helpers only."
+  },
+  {
+   "name": "agy-remote-probe",
+   "paths": [
+    "lab/android-auth-lab/agy_remote_probe.py",
+    "lab/android-auth-lab/tests/test_agy_remote_probe.py",
+    "lab/android-auth-lab/agy_remote_trial.py",
+    "lab/android-auth-lab/src/AgyRemoteScreen.java",
+    "lab/android-auth-lab/tests/test_agy_remote_trial.py",
+    "lab/android-auth-lab/tests/test_agy_terms.py",
+    "lab/android-auth-lab/tests/AgyTermsCheck.java",
+    "lab/android-auth-lab/src/RawCapture.java",
+    "lab/android-auth-lab/tests/RawCaptureCheck.java",
+    "lab/android-auth-lab/tests/AgyReplay.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_agy_remote_probe.py",
+    "lab/android-auth-lab/tests/test_agy_remote_trial.py",
+    "lab/android-auth-lab/tests/test_agy_terms.py"
+   ],
+   "device": [],
+   "note": "Antigravity Remote Control capability inspection; the regional end-to-end test requires the shared tablet and the same Google account in the browser."
+  },
+  {
+   "name": "client-fake-agent",
+   "paths": [
+    "lab/client/tests/fake_acp_agent.py",
+    "lab/client/tests/workstation_agentd.py",
+    "lab/client/tests/acp_e2e_support.py",
+    "lab/client/tests/acp_stub.py",
+    "lab/client/tests/fake-lan-guard",
+    "lab/client/tests/acp_redaction_*.json",
+    "lab/client/tests/acp_schema_v1_subset.json"
+   ],
+   "ws": [
+    "lab/client/tests",
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_remote.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest"
+   ],
+   "device": [],
+   "note": "Shared by most client tests and the app broker's tests: the whole client test directory."
+  },
+  {
+   "name": "shared-redaction-rules",
+   "paths": [
+    "lab/shared/*"
+   ],
+   "ws": [
+    "lab/linux-vm/agentd/tests/test_acp_redaction_rules.py",
+    "lab/linux-vm/agentd/tests/test_acp.py",
+    "lab/client/tests/test_acp_agentd.py",
+    "lab/android-auth-lab/tests/test_acp_broker.py",
+    "lab/android-auth-lab/tests/test_acp_broker_faults.py",
+    "lab/android-auth-lab/tests/test_acp_core.py",
+    "lab/android-auth-lab/tests/test_acp_gaps.py",
+    "lab/android-auth-lab/tests/test_acp_round4_s3.py",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppBackendTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppGapTasksTest",
+    "lab/android-auth-lab/tests/test_acp_suite.py::AppCapabilityTasksTest",
+    "lab/client/tests/test_acp_end_to_end.py::AppChainTest",
+    "lab/client/tests/test_acp_end_to_end.py::VmChainTest"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "app",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/install-and-test --apk <auth-lab.apk> -- python3 lab/android-auth-lab/acp_suite.py --backend app --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "ACP canary on the app backend: cancel and restart_mid_turn exercise the broker's hardest paths with claude."
+    },
+    {
+     "layer": "L2",
+     "backend": "vm",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/tablet python3 lab/android-auth-lab/acp_suite.py --backend vm --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "ACP canary on the vm backend: cancel and restart_mid_turn exercise the broker's hardest paths with claude.",
+     "paused": "D91"
+    }
+   ],
+   "note": "Both brokers load these rules: the ACP canary on both backends."
+  },
+  {
+   "name": "agentd-core",
+   "paths": [
+    "lab/linux-vm/agentd/agentd.py",
+    "lab/linux-vm/agentd/agentd.service",
+    "lab/linux-vm/agentd/agent-browser.service",
+    "lab/linux-vm/agentd/agent-lan-guard",
+    "lab/linux-vm/agentd/agentd-forwarder-fix",
+    "lab/linux-vm/agentd/install.sh"
+   ],
+   "ws": [
+    "lab/linux-vm/agentd/tests",
+    "lab/client/tests/test_acp_agentd.py",
+    "lab/client/tests/test_client.py",
+    "lab/client/tests/test_acp_end_to_end.py::VmChainTest",
+    "lab/linux-vm/tests",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "vm",
+     "runner": "conformance",
+     "harness": null,
+     "task": "conformance",
+     "cmd": "scripts/tablet adb forward tcp:8765 tcp:8765 && scripts/tablet python3 lab/client/conformance.py --url http://127.0.0.1:8765 --token-file ~/.config/phone-based-agent/vm/agentd-token --output <new>.jsonl   (test-mode drop-in on first, off after: lab/linux-vm/agentd/tests/live/README.md)",
+     "why": "The job API checks against agentd in the VM in test mode (no quota).",
+     "paused": "D91"
+    },
+    {
+     "layer": "L1",
+     "backend": "vm",
+     "runner": "mech",
+     "harness": null,
+     "task": "f18",
+     "cmd": "scripts/tablet python3 lab/linux-vm/agentd/tests/live/mech.py f18   (test-mode drop-in on)",
+     "why": "The privilege probes of backlog section 18 (test mode, no quota); mech.py writes its PASS/FAIL to the ledger.",
+     "paused": "D91"
+    },
+    {
+     "layer": "L1",
+     "backend": "vm",
+     "runner": "mech",
+     "harness": null,
+     "task": [
+      "f01",
+      "f04",
+      "f05"
+     ],
+     "cmd": "for t in f01 f04 f05; do scripts/tablet python3 lab/linux-vm/agentd/tests/live/mech.py $t; done   (test-mode drop-in on)",
+     "why": "Job directory ownership, stray processes, queued cancel (test mode, no quota). These print evidence for a person to read and write no verdict: confirm by hand.",
+     "manual": true,
+     "paused": "D91"
+    },
+    {
+     "layer": "L2",
+     "backend": "vm",
+     "runner": "vm_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/tablet python3 lab/linux-vm/vm_suite.py --key ~/.config/phone-based-agent/vm/vmkey --harness claude --task script --output <new>.jsonl",
+     "why": "One real claude cell through agentd in the VM (canary).",
+     "paused": "D91"
+    }
+   ],
+   "note": "Paused (D91): agentd runtime, scope, privilege and install: conformance and mech in test mode, then one real VM cell."
+  },
+  {
+   "name": "agentd-acp",
+   "paths": [
+    "lab/linux-vm/agentd/acp_broker.py",
+    "lab/linux-vm/agentd/acp_redact.py",
+    "lab/linux-vm/agentd/acp_asks.py",
+    "lab/linux-vm/agentd/enrollment.py",
+    "lab/linux-vm/agentd/agentd-enroll"
+   ],
+   "ws": [
+    "lab/linux-vm/agentd/tests",
+    "lab/client/tests/test_acp_agentd.py",
+    "lab/client/tests/test_client.py",
+    "lab/client/tests/test_acp_end_to_end.py::VmChainTest",
+    "lab/android-auth-lab/tests/test_acp_shared_rules.py"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "vm",
+     "runner": "acp_suite",
+     "harness": "claude",
+     "task": [
+      "cancel",
+      "restart_mid_turn"
+     ],
+     "cmd": "scripts/tablet python3 lab/android-auth-lab/acp_suite.py --backend vm --harness claude --task cancel --task restart_mid_turn --output <new>.jsonl",
+     "why": "ACP canary on the vm backend: cancel and restart_mid_turn exercise the broker's hardest paths with claude.",
+     "paused": "D91"
+    }
+   ],
+   "note": "Paused (D91): agentd's ACP host code: one ACP canary on the VM."
+  },
+  {
+   "name": "asks-classifier-fixtures",
+   "paths": [
+    "lab/client/tests/acp_asks_cases.json",
+    "lab/client/tests/acp_asks_corpus_vectors.json"
+   ],
+   "ws": [
+    "lab/linux-vm/agentd/tests/test_acp_asks.py",
+    "lab/android-auth-lab/tests/test_acp_asks.py"
+   ],
+   "device": [],
+   "note": "The shared cases of the asks classifier (docs/ACP.md 8A): both implementations, the Java one and agentd's, are run through the same files."
+  },
+  {
+   "name": "agentd-move-signins",
+   "paths": [
+    "lab/linux-vm/agentd/move-signins.py"
+   ],
+   "ws": [
+    "lab/linux-vm/agentd/tests/test_move_signins.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "agentd-test-helpers",
+   "paths": [
+    "lab/linux-vm/agentd/tests/acp_redaction_extra.json"
+   ],
+   "ws": [
+    "lab/linux-vm/agentd/tests/test_acp_redaction_rules.py"
+   ],
+   "device": []
+  },
+  {
+   "name": "agentd-live-tests",
+   "paths": [
+    "lab/linux-vm/agentd/tests/live/*"
+   ],
+   "ws": [],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "vm",
+     "runner": "agentd_live_script",
+     "harness": null,
+     "task": "changed-script",
+     "cmd": "scripts/tablet python3 lab/linux-vm/agentd/tests/live/<changed script>.py <args>   (mech.py f01|f04|f05|f18 need the test-mode drop-in; preexisting.sh: scripts/tablet bash lab/linux-vm/agentd/tests/live/preexisting.sh <label>; usage: lab/linux-vm/agentd/tests/live/README.md)",
+     "why": "Device-only live scripts: no workstation test reads them, so a change is tested only by running the changed script against the VM. No runner writes a ledger row: confirm by hand.",
+     "manual": true,
+     "paused": "D91"
+    }
+   ],
+   "note": "Paused (D91): Device-only live scripts: no workstation test reads them; a manual entry runs the changed script by hand."
+  },
+  {
+   "name": "vm-suite-py",
+   "paths": [
+    "lab/linux-vm/vm_suite.py"
+   ],
+   "ws": [
+    "lab/linux-vm/tests",
+    "scripts/tests"
+   ],
+   "device": [
+    {
+     "layer": "L2",
+     "backend": "vm",
+     "runner": "vm_suite",
+     "harness": "claude",
+     "task": "script",
+     "cmd": "scripts/tablet python3 lab/linux-vm/vm_suite.py --key ~/.config/phone-based-agent/vm/vmkey --harness claude --task script --output <new>.jsonl",
+     "why": "The changed runner: one real cell through it.",
+     "paused": "D91"
+    }
+   ],
+   "note": "Paused (D91): the Linux-mode cells are not planned; the workstation tests still run."
+  },
+  {
+   "name": "vm-soak",
+   "paths": [
+    "lab/linux-vm/soak.py"
+   ],
+   "ws": [
+    "lab/linux-vm/tests",
+    "scripts/tests"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "vm",
+     "runner": "soak",
+     "harness": null,
+     "task": "soak",
+     "cmd": "scripts/tablet python3 lab/linux-vm/soak.py --output <new>.jsonl --artifacts private-artifacts/soak/<date> --until 06:00 --hours 7   (owner-run; --always-on only on a night the owner approved)",
+     "why": "Soak is owner-run and over an hour, so it is never part of a change's automatic run; a change to soak.py is confirmed on the owner's next soak night. No runner writes a ledger row: confirm by hand.",
+     "manual": true,
+     "paused": "D91"
+    }
+   ],
+   "note": "Paused (D91): Soak is owner-run and over an hour: a manual entry, no ledger row."
+  },
+  {
+   "name": "outputs-picture-scenarios",
+   "paths": [
+    "lab/android-auth-lab/src/AcpImageActivity.java",
+    "lab/android-auth-lab/src/AcpZoomView.java",
+    "lab/android-auth-lab/src/AcpPageTiles.java",
+    "lab/android-auth-lab/src/AcpStitch.java",
+    "lab/android-auth-lab/src/AcpPng.java",
+    "lab/android-auth-lab/src/AcpThumbs.java",
+    "lab/android-auth-lab/src/AcpPage.java",
+    "lab/android-auth-lab/src/AcpFilesActivity.java",
+    "lab/android-auth-lab/src/AcpFolders.java",
+    "lab/android-auth-lab/src/AcpOpen.java",
+    "lab/android-auth-lab/src/AcpHtml.java",
+    "lab/android-auth-lab/src/AcpBroker.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_outputs.py",
+    "lab/android-auth-lab/tests/test_acp_files_route.py"
+   ],
+   "device": [],
+   "note": "Opt-in emulator scenarios for the picture viewer on API 37 and API 30: the on-device check runs before a release, see the `release` list."
+  },
+  {
+   "name": "old-android-screens-and-back",
+   "paths": [
+    "lab/android-auth-lab/src/*Activity.java",
+    "lab/android-auth-lab/src/StepBack.java",
+    "lab/android-auth-lab/src/Ui.java",
+    "lab/android-auth-lab/src/AcpViews.java",
+    "lab/android-auth-lab/src/AcpSuperpowersSheet.java",
+    "lab/android-auth-lab/src/AcpModelSheet.java",
+    "lab/android-auth-lab/src/Glyphs.java",
+    "lab/android-auth-lab/back_walk.py",
+    "lab/pba_avd.py"
+   ],
+   "ws": [
+    "lab/tests/test_pba_avd.py"
+   ],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "back_walk",
+     "harness": null,
+     "task": "api30",
+     "manual": true,
+     "cmd": "python3 lab/pba_avd.py run --name pba-back30 --port <even port> --api 30 -- python3 lab/android-auth-lab/back_walk.py <client-only.apk> <out-dir>   (the same walk on Android 11, the app's minSdk)",
+     "why": "Android 11 is the app's floor (D73) and keeps the old Back path and the pre-Android-12 drawing code (D93). Emulator only; no ledger row, so confirm by hand and cite the results file."
+    },
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "back_walk",
+     "harness": null,
+     "task": "api31",
+     "manual": true,
+     "cmd": "python3 lab/pba_avd.py run --name pba-back31 --port <even port> --api 31 -- python3 lab/android-auth-lab/back_walk.py <client-only.apk> <out-dir>   (the same walk on Android 12, the last level before the new Back API)",
+     "why": "Android 12 is the last level with the old Back path and without predictive back (owner, 22 November 2026). Emulator only; no ledger row, so confirm by hand."
+    },
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": ["roles", "roles_landscape", "roles_phone_landscape", "home", "signed_in", "signin_claude", "signin_codex_done", "away_card", "acp_screen"],
+     "manual": true,
+     "cmd": "python3 lab/pba_avd.py run --name pba-ui31 --port <even port> --api 31 -- sh -c 'adb install -r -g <client-only.apk> && python3 lab/android-auth-lab/screen_walk.py roles roles_landscape roles_phone_landscape home signed_in signin_claude signin_codex_done away_card acp_screen --serial $ANDROID_SERIAL --out <new-dir> --output <new>.jsonl'   (the AVD name is the lock)",
+     "why": "On Android 12, with screenshots (owner, 22 November 2026): the role screen upright and sideways, home with the sign-in marks, the sign-in guide and a paste, the success ring, Away, and the thinking chip with its popup."
+    }
+   ],
+   "additive": true,
+   "note": "Additive: a change to a screen or to Back also runs the API 30 and API 31 old-Android emulators (docs/TESTING.md \"Older Androids\"; API 30 is the app's minSdk and the first level with the old Back path kept for Back and the drawing code, API 31 the last before the new Back API; API 29 is dropped, below minSdk 30, D73, D93). Cheap: payload-stripped APK, 6G disk, headless."
+  },
+  {
+   "name": "emulator-update-restore",
+   "paths": [
+    "lab/android-auth-lab/update_test.py",
+    "lab/android-auth-lab/restore_test.py",
+    "lab/android-auth-lab/emulator_lab.py",
+    "lab/android-auth-lab/backup_control.py",
+    "lab/android-auth-lab/backup_control/*"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_emulator_lab.py",
+    "lab/android-auth-lab/tests/test_update_test.py",
+    "lab/android-auth-lab/tests/test_restore_test.py"
+   ],
+   "device": [],
+   "note": "Emulator-only runners with their own unit tests; the on-device check runs before a release, see the `release` list; results go to docs/TOOL_TESTS.md section 5 (5.1, update and restore runs) and docs/LAUNCH_GATES.md."
+  },
+  {
+   "name": "app-browser",
+   "paths": [
+    "lab/android-auth-lab/src/BrowserHost.java",
+    "lab/android-auth-lab/src/BrowserRules.java",
+    "lab/android-auth-lab/src/BrowserHold.java",
+    "lab/android-auth-lab/tests/BrowserHoldCheck.java",
+    "lab/android-auth-lab/assets/pba-browser.py",
+    "lab/android-auth-lab/browser_test.py",
+    "lab/android-auth-lab/browser_canary.py",
+    "lab/android-auth-lab/tests/BrowserRulesCheck.java"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_pba_browser.py"
+   ],
+   "device": [],
+   "note": "pba-browser on API 30, 34 and 37 emulators: the on-device check runs before a release, see the `release` list."
+  },
+  {
+   "name": "app-live-browser",
+   "paths": [
+    "lab/android-auth-lab/src/AcpBrowserLive.java",
+    "lab/android-auth-lab/src/AcpBrowserView.java",
+    "lab/android-auth-lab/src/AcpBrowserPace.java",
+    "lab/android-auth-lab/src/AcpLink.java",
+    "lab/android-auth-lab/src/AcpWording.java",
+    "lab/android-auth-lab/src/AcpSessionActivity.java",
+    "lab/android-auth-lab/tests/AcpBrowserCheck.java",
+    "lab/android-auth-lab/tests/test_acp_browser.py",
+    "lab/android-auth-lab/tests/test_acp_browser_route.py"
+   ],
+   "ws": [
+    "lab/android-auth-lab/tests/test_acp_browser.py",
+    "lab/android-auth-lab/tests/test_acp_browser_route.py"
+   ],
+   "device": [],
+   "note": "The phone's live browser view scenarios on the emulator: the on-device check runs before a release, see the `release` list."
+  },
+  {
+   "name": "app-backup-and-update-state",
+   "paths": [
+    "lab/android-auth-lab/AndroidManifest.xml",
+    "lab/android-auth-lab/src/PhoneGateway.java",
+    "lab/android-auth-lab/src/PairingStore.java",
+    "lab/android-auth-lab/src/AndroidIdentity.java",
+    "lab/android-auth-lab/src/Role.java",
+    "lab/android-auth-lab/src/BootReceiver.java"
+   ],
+   "additive": true,
+   "ws": [
+    "lab/android-auth-lab/tests/test_restore_test.py",
+    "lab/android-auth-lab/tests/test_update_test.py"
+   ],
+   "device": [],
+   "note": "Additive: the paths keep their own rules; the two emulator runs that check what an update or a restore leaves of the state (update_test and restore_test) are listed once, under the `emulator-update-restore` rule, in the `release` list."
+  },
+  {
+   "name": "app-acp-model-resting",
+   "paths": [
+    "lab/android-auth-lab/src/AcpModelPrefs.java",
+    "lab/android-auth-lab/src/AcpSettingSaves.java",
+    "lab/android-auth-lab/src/AcpModelSheet.java",
+    "lab/android-auth-lab/src/AcpNewActivity.java",
+    "lab/android-auth-lab/src/AcpSession.java",
+    "lab/android-auth-lab/src/AcpSessionActivity.java",
+    "lab/android-auth-lab/src/AcpSuperpowersSheet.java"
+   ],
+   "additive": true,
+   "ws": [],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "oppo",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": "acp_model_resting",
+     "manual": true,
+     "cmd": "scripts/oppo install-and-test --apk <client-copy-only.apk> --package com.vokativ.phoneagent.authlab.client -- python3 lab/android-auth-lab/phone_client_test.py acp_model_resting --serial OPPOSERIAL000001 --package com.vokativ.phoneagent.authlab.client --output <new>.jsonl   (<client-copy-only.apk>: build.py --client-copy --stream <name>, then client_repack.py; the run uninstalls the copy at the end, D104)",
+     "why": "Exercises the Superpowers sheet, styled Model & Effort sheet, per-agent default memory, and parked config switching on the OPPO, the client (D102, D104)."
+    }
+   ],
+   "note": "Additive: exercises the Superpowers sheet, Model & Effort sheet, per-agent default memory, and parked config switching on an emulator."
+  },
+  {
+   "name": "app-home-tabs",
+   "paths": [
+    "lab/android-auth-lab/src/PhoneActivity.java",
+    "lab/android-auth-lab/src/AcpBoardActivity.java",
+    "lab/android-auth-lab/src/AcpBoard.java",
+    "lab/android-auth-lab/src/BoardViews.java",
+    "lab/android-auth-lab/phone_client_test.py"
+   ],
+   "additive": true,
+   "ws": [],
+   "device": [
+    {
+     "layer": "L1",
+     "backend": "emu",
+     "runner": "phone_client_test",
+     "harness": null,
+     "task": "home_tabs_filter",
+     "manual": true,
+     "cmd": "python3 lab/android-auth-lab/phone_client_test.py home_tabs_filter --serial emulator-<NNNN> --output <new>.jsonl",
+     "why": "Exercises Home tabs, search, agent filters and Back on both boards with tasks from a workstation fixture."
+    }
+   ]
+  }
+ ]
+}

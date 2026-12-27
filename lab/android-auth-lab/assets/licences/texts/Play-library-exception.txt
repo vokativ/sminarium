@@ -1,0 +1,26 @@
+Sminarium: additional permission under GNU AGPL version 3, section 7
+("the Play library exception")
+
+SPDX identifier used in this repository: AdditionRef-Play-library-exception
+
+If you modify this Program, or any covered work, by linking or combining it
+with Google's Play Feature Delivery library, meaning the Maven artifacts
+com.google.android.play:feature-delivery, com.google.android.play:core-common,
+com.google.android.gms:play-services-tasks and
+com.google.android.gms:play-services-basement, in any version, or a modified
+version of them (together, "the Play library"), containing parts covered by
+the terms of the Play Core Software Development Kit Terms of Service or the
+Android Software Development Kit License Agreement, the licensors of this
+Program grant you additional permission to convey the resulting work.
+
+Corresponding Source for a non-source form of such a combination need not
+include the source code of the parts of the Play library used, but must still
+include the source code of every other part of the covered work.
+
+This permission covers the Play library only. It does not cover any other
+library, and it does not change the terms of the Play library itself, which
+you must follow on your own.
+
+You may remove this additional permission from your copy, or from a modified
+version of this Program, as section 7 of the GNU AGPL allows. If you do, the
+combination with the Play library can no longer be conveyed under those terms.

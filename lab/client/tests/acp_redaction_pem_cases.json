@@ -1,0 +1,130 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "name": "PEM RSA block with body and END",
+   "input": "before\n-----BEGIN RSA PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\nLINE2bodyZZZZ0123456789abcdefFAKEfake\n-----END RSA PRIVATE KEY-----\nafter text\n",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake",
+    "BEGIN RSA",
+    "END RSA"
+   ],
+   "must_contain": [
+    "before\n",
+    "<redacted>",
+    "\nafter text\n"
+   ]
+  },
+  {
+   "name": "PEM PKCS8 block",
+   "input": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END PRIVATE KEY-----",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "BEGIN PRIVATE",
+    "END PRIVATE"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM OPENSSH block with CRLF",
+   "input": "x\r\n-----BEGIN OPENSSH PRIVATE KEY-----\r\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\r\nLINE2bodyZZZZ0123456789abcdefFAKEfake\r\n-----END OPENSSH PRIVATE KEY-----\r\ny",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake"
+   ],
+   "must_contain": [
+    "x\r\n",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM EC block unterminated",
+   "input": "key:\n-----BEGIN EC PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\nLINE2bodyZZZZ0123456789abcdefFAKEfake\nmore words after the cut",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake",
+    "more words after"
+   ],
+   "must_contain": [
+    "key:\n",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM ENCRYPTED block",
+   "input": "-----BEGIN ENCRYPTED PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END ENCRYPTED PRIVATE KEY-----\ndone",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "Proc-Type"
+   ],
+   "must_contain": [
+    "<redacted>",
+    "\ndone"
+   ]
+  },
+  {
+   "name": "PEM block inline in a sentence",
+   "input": "the key is -----BEGIN RSA PRIVATE KEY----- MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake -----END RSA PRIVATE KEY----- ok",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake"
+   ],
+   "must_contain": [
+    "the key is ",
+    "<redacted>",
+    " ok"
+   ]
+  },
+  {
+   "name": "PEM two blocks",
+   "input": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END PRIVATE KEY-----\nmiddle\n-----BEGIN PRIVATE KEY-----\nLINE2bodyZZZZ0123456789abcdefFAKEfake\n-----END PRIVATE KEY-----\n",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake"
+   ],
+   "must_contain": [
+    "\nmiddle\n"
+   ]
+  },
+  {
+   "name": "PEM in a JSON string with escaped newlines",
+   "input": "{\"out\": \"-----BEGIN RSA PRIVATE KEY-----\\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\\n-----END RSA PRIVATE KEY-----\\n\", \"n\": 1}",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake"
+   ],
+   "must_contain": [
+    "{\"out\": \"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "kept: a certificate is public",
+   "input": "-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBaMQswCQYDVQQGEwJJ\n-----END CERTIFICATE-----",
+   "must_not_contain": [],
+   "must_contain": [
+    "-----BEGIN CERTIFICATE-----",
+    "MIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBaMQswCQYDVQQGEwJJ",
+    "-----END CERTIFICATE-----"
+   ]
+  },
+  {
+   "name": "kept: a public key",
+   "input": "-----BEGIN PUBLIC KEY-----\nMFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAL\n-----END PUBLIC KEY-----",
+   "must_not_contain": [],
+   "must_contain": [
+    "-----BEGIN PUBLIC KEY-----",
+    "-----END PUBLIC KEY-----"
+   ]
+  },
+  {
+   "name": "kept: prose about private keys",
+   "input": "never paste a PRIVATE KEY or a BEGIN line into chat",
+   "must_not_contain": [],
+   "must_contain": [
+    "never paste a PRIVATE KEY or a BEGIN line into chat"
+   ]
+  }
+ ]
+}

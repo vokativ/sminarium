@@ -1,0 +1,231 @@
+{
+ "created_at_utc": "20261027T154254Z",
+ "harnesses": {
+  "agy": {
+   "version": "1.4.0"
+  },
+  "claude": {
+   "version": "2.1.301"
+  },
+  "codex": {
+   "version": "0.163.0"
+  },
+  "omp": {
+   "version": "18.11.2"
+  },
+  "pi": {
+   "version": "1.3.0"
+  }
+ },
+ "native_map": [
+  {
+   "apk_entry": "lib/arm64-v8a/libcodex_exec.so",
+   "extracted_filename": "libcodex_exec.so",
+   "needed_name": "libcodex_exec.so",
+   "sha256": "1f4f68da298b902536ce37e823477058080654bccfae40e8f8f0226a99fc0154",
+   "size": 246215304
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libcodex_code_mode_host_exec.so",
+   "extracted_filename": "libcodex_code_mode_host_exec.so",
+   "needed_name": "libcodex_code_mode_host_exec.so",
+   "sha256": "235d4b6f70497c83c1e8f9f87a51d81dad4379f5968e051a19bcd993e9cd1e7f",
+   "size": 72076128
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libagy_exec.so",
+   "extracted_filename": "libagy_exec.so",
+   "needed_name": "libagy_exec.so",
+   "sha256": "90ee9ac85bb7dbbcf2379d88389d2d5c2584d6f7fc50953863b5ca7848fc14b9",
+   "size": 181131656
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libnode_exec.so",
+   "extracted_filename": "libnode_exec.so",
+   "needed_name": "libnode_exec.so",
+   "sha256": "1ee21eebda8ba05919050fe0d2b84b773a5cb2d2d1a42a27bddfb5eaa1ee182e",
+   "size": 45318136
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libcares.so",
+   "extracted_filename": "libcares.so",
+   "needed_name": "libcares.so",
+   "sha256": "68733ce8d4bb1bdc87d8ec550c58c70f3dcdb0f8c48d86b83235f536cb736e83",
+   "size": 256776
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libicui18n_so_78.so",
+   "extracted_filename": "libicui18n_so_78.so",
+   "needed_name": "libicui18n.so.78",
+   "sha256": "3140b2b28d16a6486a65663f1c47a94a4bb0d9def51612f8e941414bd50c7a0e",
+   "size": 3358568
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libicuuc_so_78.so",
+   "extracted_filename": "libicuuc_so_78.so",
+   "needed_name": "libicuuc.so.78",
+   "sha256": "91bcef1faba58b755d4870aaea95814d1753961fd72365c4701cfd4461e3584c",
+   "size": 2029568
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libicudata_so_78.so",
+   "extracted_filename": "libicudata_so_78.so",
+   "needed_name": "libicudata.so.78",
+   "sha256": "71a7479056941b610589f82698cdfb220c169dce9bc7c78ef6a6e74d07b1e8fd",
+   "size": 33108832
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libptyrun_exec.so",
+   "extracted_filename": "libptyrun_exec.so",
+   "needed_name": "libptyrun_exec.so",
+   "sha256": "91fef20596aa02fe07dc585bacf6c05239832845e466745b2437ef159db1351a",
+   "size": 2162946
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libclaude_exec.so",
+   "extracted_filename": "libclaude_exec.so",
+   "needed_name": "libclaude_exec.so",
+   "sha256": "d0a6b24d157d061cd5c406eb4b8f3d4016b646c8802b47babd3625c636e4433d",
+   "size": 259405912
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libomp_exec.so",
+   "extracted_filename": "libomp_exec.so",
+   "needed_name": "libomp_exec.so",
+   "sha256": "45680ae1bfd21db51bf5eeb938fd8ad8f8247a27dafbf01b66d8cd4d1ea5b79b",
+   "size": 207818672
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libomp_natives.so",
+   "extracted_filename": "libomp_natives.so",
+   "needed_name": "libomp_natives.so",
+   "sha256": "9690dd01a7f09115e824c1b27eb2ac34234844e2a52ea1a3acd99f57f3ba92bf",
+   "size": 105041008
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libmusl_loader_exec.so",
+   "extracted_filename": "libmusl_loader_exec.so",
+   "needed_name": "libmusl_loader_exec.so",
+   "sha256": "b5afeb0dcc9e22e92f1088566b0d1c1562ef567a4abebaf4b0fd14000800b8ed",
+   "size": 723480
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libmusl_stdcxx.so",
+   "extracted_filename": "libmusl_stdcxx.so",
+   "needed_name": "libmusl_stdcxx.so",
+   "sha256": "85f2cd6db79578ab58be4d12b7df7482ebc003a37496c7544956d9157f8a2b3f",
+   "size": 2754992
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libmusl_gcc_s.so",
+   "extracted_filename": "libmusl_gcc_s.so",
+   "needed_name": "libmusl_gcc_s.so",
+   "sha256": "2d945d6ce360769b41fbffc652c2440014bbd69416f13fe206fbac19d32c9431",
+   "size": 133008
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libexe_override.so",
+   "extracted_filename": "libexe_override.so",
+   "needed_name": "libexe_override.so",
+   "sha256": "a27b82592ee5a72f287fd47e4829231625ff04af9553a1c721c4c7d262ccae78",
+   "size": 9120
+  },
+  {
+   "apk_entry": "lib/arm64-v8a/libomp_compat.so",
+   "extracted_filename": "libomp_compat.so",
+   "needed_name": "libomp_compat.so",
+   "sha256": "caf3acc32a878b6d359bf829be3801c468b1b853315af600be4c819d7dd68213",
+   "size": 29632
+  }
+ ],
+ "package": "com.vokativ.phoneagent.authlab",
+ "toolset": {
+  "native": [
+   {
+    "apk_name": "libbash_exec.so",
+    "kind": "exec",
+    "name": "bash",
+    "sha256": "0365ac23661e9b31a229d553eddbf7a9b68e6d1f0eef23aa7061b478acbce7df",
+    "size": 880416
+   },
+   {
+    "apk_name": "librg_exec.so",
+    "kind": "exec",
+    "name": "rg",
+    "sha256": "5adfd20e4c350aecd718bbef048a57a3fbabe0402c9c39a25eb40a28f1b19543",
+    "size": 4868920
+   },
+   {
+    "apk_name": "libgit_exec.so",
+    "kind": "exec",
+    "name": "git",
+    "sha256": "49d9593fb2d61edba13ca188b2194c08eb658b1f78bba64f47ec3d68efd9e2e6",
+    "size": 3613096
+   },
+   {
+    "apk_name": "libgit_shell_exec.so",
+    "kind": "exec",
+    "name": "git-shell",
+    "sha256": "02d2a38bc08fc8131ee6f1c8905deee60e801be9e323dfd8f00f1c12f67cb253",
+    "size": 2036040
+   },
+   {
+    "apk_name": "libscalar_exec.so",
+    "kind": "exec",
+    "name": "scalar",
+    "sha256": "d93d6ba36a6210ad8220fd5653f82624632db9bfbd0d035a75ce90f0cbbea836",
+    "size": 2094640
+   },
+   {
+    "apk_name": "libcurl_exec.so",
+    "kind": "exec",
+    "name": "curl",
+    "sha256": "ab4dd59e71d373b000cb9b435d1ac29053ea669be9a55edbfb963ca4b2dd0141",
+    "size": 312088
+   },
+   {
+    "apk_name": "libfd_exec.so",
+    "kind": "exec",
+    "name": "fd",
+    "sha256": "3ad82e5ad3615296ebf9bb66e5f6f532da100308a2ddae040648a568d373b733",
+    "size": 3186136
+   },
+   {
+    "apk_name": "libtree_exec.so",
+    "kind": "exec",
+    "name": "tree",
+    "sha256": "07447dc028eb28d9f09471d28123daff9a9d46723261207df59b7973a4f6a3c0",
+    "size": 81480
+   },
+   {
+    "apk_name": "libfile_exec.so",
+    "kind": "exec",
+    "name": "file",
+    "sha256": "1c76f64af690c72a4052c38e487f073f1a9c3f0d5782e2b72afd03c3d60042d4",
+    "size": 22128
+   },
+   {
+    "apk_name": "libjq_exec.so",
+    "kind": "exec",
+    "name": "jq",
+    "sha256": "ec98213e5f3e8721a0370046f83cd67355b5ee804ec156aaea70f2095f9c1bef",
+    "size": 23648
+   },
+   {
+    "apk_name": "libyq_exec.so",
+    "kind": "exec",
+    "name": "yq",
+    "sha256": "d4614fc1ffe386ec7237ca9d014027501deaaefd64f5ee1540575b7118f4baa0",
+    "size": 14311664
+   },
+   {
+    "apk_name": "libsqlite3_exec.so",
+    "kind": "exec",
+    "name": "sqlite3",
+    "sha256": "a14be51d75dbcea993e7e2228795ae041328c6a6dc561bc3697126db0d024821",
+    "size": 1583824
+   }
+  ],
+  "native_files": 514
+ }
+}

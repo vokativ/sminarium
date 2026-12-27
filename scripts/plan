@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""scripts/plan: which tests the changed files owe, and what the results ledger still lacks (scripts/testplan.py has the details)."""
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import testplan  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(testplan.main())

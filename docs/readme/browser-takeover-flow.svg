@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450" width="1200" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">Watch and Use the Agent's Browser (pba-browser)</title>
+  <desc id="desc">The agent opens a page in pba-browser. Tap Watch to see the live page, Use the page to take control while the agent's browser commands are held, and Give it back so the agent can retry. Text typed during takeover stays visible to the agent.</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer card -->
+  <rect x="1" y="1" width="1198" height="448" rx="20" fill="#F8F6F1" stroke="#DEDACF" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="600" y="46" text-anchor="middle" class="sans" font-size="25" font-weight="700" fill="#24251F">Watch and Use the Agent's Browser (pba-browser)</text>
+  <text x="600" y="73" text-anchor="middle" class="sans" font-size="14.5" fill="#626257">Watch pages an agent opens in real time, step in when needed, and hand control straight back.</text>
+
+  <!-- STAGE 1: x=36..291 -->
+  <rect x="36" y="100" width="255" height="274" rx="16" fill="#FFFEFA" stroke="#DEDACF" stroke-width="1.5"/>
+  <rect x="54" y="116" width="138" height="24" rx="12" fill="#E1EFEB"/>
+  <text x="123" y="132" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#006B63">1 · Agent Browses</text>
+  <!-- Icon 1: Sandboxed browser window on host -->
+  <ellipse cx="163.5" cy="212" rx="46" ry="7" fill="#EEEAE2"/>
+  <rect x="126" y="154" width="75" height="50" rx="8" fill="#FFFEFA" stroke="#24251F" stroke-width="2.4"/>
+  <rect x="126" y="154" width="75" height="14" rx="5" fill="#075D78" stroke="#24251F" stroke-width="2"/>
+  <circle cx="135" cy="161" r="2.2" fill="#FFFEFA"/>
+  <circle cx="143" cy="161" r="2.2" fill="#FFFEFA"/>
+  <rect x="135" y="176" width="38" height="5" rx="2.5" fill="#E1EFEB"/>
+  <rect x="135" y="186" width="54" height="5" rx="2.5" fill="#EEEAE2"/>
+  <circle cx="187" cy="193" r="6" fill="none" stroke="#006B63" stroke-width="2"/>
+  <text x="163.5" y="253" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#24251F">Per-task pba-browser</text>
+  <text x="163.5" y="276" text-anchor="middle" class="sans" font-size="13" fill="#626257">Host WebView renders public</text>
+  <text x="163.5" y="295" text-anchor="middle" class="sans" font-size="13" fill="#626257">https:// pages or local HTML</text>
+  <text x="163.5" y="314" text-anchor="middle" class="sans" font-size="13" fill="#626257">reports cleanly per task.</text>
+  <rect x="54" y="334" width="219" height="24" rx="8" fill="#EEEAE2"/>
+  <text x="163.5" y="350" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#24251F">Best-effort local-address filter</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="297" y1="236" x2="319" y2="236" stroke="#006B63" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M313 230 l7 6 l-7 6" fill="none" stroke="#006B63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- STAGE 2: x=327..582 -->
+  <rect x="327" y="100" width="255" height="274" rx="16" fill="#FFFEFA" stroke="#DEDACF" stroke-width="1.5"/>
+  <rect x="345" y="116" width="142" height="24" rx="12" fill="#E1EFEB"/>
+  <text x="416" y="132" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#006B63">2 · Quiet Live Card</text>
+  <!-- Icon 2: Phone chat with compact preview card -->
+  <ellipse cx="454.5" cy="212" rx="46" ry="7" fill="#EEEAE2"/>
+  <rect x="433" y="150" width="43" height="62" rx="8" fill="#FFFEFA" stroke="#24251F" stroke-width="2.4"/>
+  <rect x="439" y="159" width="26" height="7" rx="3.5" fill="#EEEAE2"/>
+  <rect x="438" y="170" width="33" height="26" rx="5" fill="#E1EFEB" stroke="#006B63" stroke-width="1.8"/>
+  <rect x="441" y="174" width="27" height="12" rx="2" fill="#FFFEFA"/>
+  <rect x="441" y="189" width="16" height="3.5" rx="1.7" fill="#006B63"/>
+  <rect x="439" y="200" width="31" height="5" rx="2.5" fill="#DEDACF"/>
+  <text x="454.5" y="253" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#24251F">Compact Chat Preview</text>
+  <text x="454.5" y="276" text-anchor="middle" class="sans" font-size="13" fill="#626257">The card shows the page title</text>
+  <text x="454.5" y="295" text-anchor="middle" class="sans" font-size="13" fill="#626257">or domain. Live images update</text>
+  <text x="454.5" y="314" text-anchor="middle" class="sans" font-size="13" fill="#626257">only in the open view.</text>
+  <rect x="345" y="334" width="219" height="24" rx="8" fill="#EEEAE2"/>
+  <text x="454.5" y="350" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#24251F">Tap “Watch” to open</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="588" y1="236" x2="610" y2="236" stroke="#006B63" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M604 230 l7 6 l-7 6" fill="none" stroke="#006B63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- STAGE 3: x=618..873 -->
+  <rect x="618" y="100" width="255" height="274" rx="16" fill="#FFFEFA" stroke="#006B63" stroke-width="2"/>
+  <rect x="636" y="116" width="136" height="24" rx="12" fill="#FFF2D8"/>
+  <text x="704" y="132" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#704800">3 · Use the page</text>
+  <!-- Icon 3: Full-screen takeover + tap circle + shield -->
+  <ellipse cx="745.5" cy="212" rx="46" ry="7" fill="#EEEAE2"/>
+  <rect x="724" y="150" width="43" height="62" rx="8" fill="#FFFEFA" stroke="#24251F" stroke-width="2.4"/>
+  <rect x="729" y="156" width="33" height="7" rx="2" fill="#075D78"/>
+  <rect x="729" y="167" width="33" height="24" rx="3" fill="#E1EFEB"/>
+  <circle cx="745" cy="179" r="5" fill="#006B63"/>
+  <circle cx="745" cy="179" r="9" fill="none" stroke="#24251F" stroke-width="1.6"/>
+  <rect x="729" y="196" width="33" height="10" rx="4" fill="#006B63"/>
+  <path d="M776 177 l10 4 v8 c0 6 -4.5 10 -10 12 c-5.5 -2 -10 -6 -10 -12 v-8 z" fill="#FFF2D8" stroke="#24251F" stroke-width="2" stroke-linejoin="round"/>
+  <text x="745.5" y="253" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#24251F">Your Turn at the Page</text>
+  <text x="745.5" y="276" text-anchor="middle" class="sans" font-size="13" fill="#626257">Tap “Use the page” to scroll,</text>
+  <text x="745.5" y="295" text-anchor="middle" class="sans" font-size="13" fill="#626257">tap, or type. The agent's</text>
+  <text x="745.5" y="314" text-anchor="middle" class="sans" font-size="13" fill="#626257">browser commands are held.</text>
+  <rect x="636" y="334" width="219" height="24" rx="8" fill="#FFF2D8"/>
+  <text x="745.5" y="350" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#704800">You hold the page; commands wait.</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="879" y1="236" x2="901" y2="236" stroke="#006B63" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M895 230 l7 6 l-7 6" fill="none" stroke="#006B63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- STAGE 4: x=909..1164 -->
+  <rect x="909" y="100" width="255" height="274" rx="16" fill="#FFFEFA" stroke="#DEDACF" stroke-width="1.5"/>
+  <rect x="927" y="116" width="132" height="24" rx="12" fill="#E1EFEB"/>
+  <text x="993" y="132" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#006B63">4 · Give it back</text>
+  <!-- Icon 4: Check disc + return flow arrow -->
+  <ellipse cx="1036.5" cy="212" rx="46" ry="7" fill="#EEEAE2"/>
+  <circle cx="1036.5" cy="180" r="24" fill="#E1EFEB" stroke="#24251F" stroke-width="2.4"/>
+  <path d="M1026 180 l7 7 l14 -14" fill="none" stroke="#006B63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M1066 168 h9 c6 0 10 4 10 10 v6" fill="none" stroke="#006B63" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M1081 180 l4 5 l4 -5" fill="none" stroke="#006B63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1036.5" y="253" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#24251F">Agent May Retry</text>
+  <text x="1036.5" y="276" text-anchor="middle" class="sans" font-size="13" fill="#626257">Give it back or close the view.</text>
+  <text x="1036.5" y="295" text-anchor="middle" class="sans" font-size="13" fill="#626257">A waiting command may end early;</text>
+  <text x="1036.5" y="314" text-anchor="middle" class="sans" font-size="13" fill="#626257">the agent may need to retry.</text>
+  <rect x="927" y="334" width="219" height="24" rx="8" fill="#E1EFEB"/>
+  <text x="1036.5" y="350" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#006B63">The hold also expires on its own</text>
+
+  <!-- Bottom callout bar -->
+  <rect x="36" y="392" width="1128" height="40" rx="12" fill="#EEEAE2" stroke="#DEDACF" stroke-width="1.2"/>
+  <text x="600" y="417" text-anchor="middle" class="sans" font-size="13.5" font-weight="600" fill="#24251F">Blocked: password inputs and recognized code and card fields. Other typed text stays visible to the agent: enter nothing sensitive.</text>
+</svg>

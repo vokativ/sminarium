@@ -1,0 +1,1033 @@
+#!/usr/bin/env python3
+"""review-capture: the think-aloud capture of an owner review (docs/OWNER_REVIEW.md section 2). One command, run while the owner tests.
+
+    scripts/review-capture --device phone [--serial <serial>] [--out <dir>] [--follow]
+    scripts/review-capture --device tablet
+    scripts/review-capture --device phone --serial emulator-5640 -- <command ...>      records for as long as the command runs
+    scripts/review-capture --device phone --serial emulator-5640 --host-log <file> -- <command ...>   a fake host on the workstation, no tablet
+
+It records the reviewed device's screen and microphone into ONE file with scrcpy (never injecting input, showing no window), streams
+`logcat -v threadtime -v epoch` from the reviewed device (and, for a phone review, from the tablet), opens and collapses the notification
+shade once 3 s in (a marker visible in the video, nothing more), and on Ctrl-C (SIGINT) or SIGTERM stops everything and pulls the screenshots taken in the window
+and the ACP session events created in the window. Output: private-artifacts/owner-review/<YYYY-MM-DD>-<device>-<n>/ (n is the first
+free number; an existing directory is never written into; --out names the directory instead).
+
+    session.json      serial, installed APK sha256 (phone review: the tablet's too), started_utc, scrcpy args, the anchor epoch (see below)
+    screen.mkv        scrcpy's recording (screen + microphone), deleted after triage
+    <device>-logcat.txt, tablet-logcat.txt (phone review only): REDACTED line by line (scripts/review_timeline.py), never the raw stream
+    live.log          the director's view, written as it happens: every followed line with the wall clock (UTC), the video time
+                      (an estimate) and its source (phone, tablet, login pty, host state); --follow prints the same lines here
+    debug-events.jsonl  the polled sources of live.log as {t, src, text} (login pty, host state), which review-triage merges with the
+                      two logcat files and the transcript into TIMELINE.md
+    screenshots/      Screenshot_* files taken during the window
+    host-events/      <acp-session-id>.jsonl of the sessions created during the window, read on the tablet with run-as (read only)
+    scrcpy.log        scrcpy's own messages, one per line as '<epoch> <line>': the arrival epoch (seconds, three decimals), a space, the line
+
+The device: --serial, else ANDROID_SERIAL, else the one connected device (for --device phone the tablet, serial $TABLET_SERIAL or
+TABLETSERIAL01, does not count; for --device tablet it is the tablet). More than one candidate is refused. The capture touches the
+tablet in both modes (a phone review reads the tablet's logcat, APK hash and session files; a tablet review also changes show_touches
+and drives the shade), so it takes the tablet lock (scripts/tablet-lock.sh's protocol: $TABLET_LOCK, default /tmp/phone-agent-tablet.lock,
+holder record, waiter record, lock log) for its WHOLE run, before the first adb call, and waits up to $TABLET_LOCK_WAIT seconds
+(default 3600) for it; still busy then: exit 75, nothing recorded. Inside scripts/tablet ($TABLET_LOCK_HELD set) it refuses (exit 2).
+Other sessions queue behind a review for as long as it runs. (Only --host-log, below, runs without the tablet and its lock.)
+
+show_touches (system setting) is read, switched on for the review and put back at the end, on the reviewed device only.
+Clock anchor: NO exact wall-clock anchor exists in the scrcpy pipeline, so every anchor here is an ESTIMATE. anchor_epoch starts as the
+moment scrcpy was launched (kept in anchor_epoch_launch). The capture reads scrcpy's output as it arrives and writes scrcpy.log with every
+line prefixed by its arrival epoch ('<epoch> <line>', the epoch in seconds with three decimals). scrcpy prints 'INFO: Recording started
+to matroska file: <path>' when its recorder opens the output; the arrival epoch of that line becomes anchor_epoch, the best estimate of
+the video's t=0. It is still an estimate: scrcpy opens the file before it configures the stream and defines the container's zero from the
+first media packets' device PTS, and neither gap (launch to file-open, file-open to first media PTS) is measured. session.json therefore
+carries anchor_error_bound_s (ANCHOR_ERROR_BOUND_S, a stated bound, not a measurement) beside anchor_epoch, and review-triage copies it
+onto every item. If scrcpy dies or the line never arrives, anchor_epoch stays the launch time, the same estimate with the same stated
+bound. The notification shade stays only as a marker a human can see in the video; shade_epoch is written for reference and plays no part
+in the anchor.
+Binaries: scrcpy from $SCRCPY_BIN, else PATH, else ~/.local/bin/scrcpy; adb from PATH. Timing: $REVIEW_CAPTURE_ANCHOR_DELAY seconds
+(default 3) before the anchor; $REVIEW_CAPTURE_FOLLOW_INTERVAL seconds (default 1) between two polls of the host's files. $OWNER_REVIEW_DIR replaces private-artifacts/owner-review as the parent of the default directory.
+Nothing the script reads from a device is ever printed except through the redaction (names, sizes and counts otherwise), and it never
+touches pairing or token files.
+
+The app's debug output, on both sides, live (docs/OWNER_REVIEW.md section 2). While it runs the capture
+  - sets the system property debug.pba.debuglog to 1 on the reviewed device and on the tablet (and puts the old value back at the end, on
+    every exit path): the app then logs one line per PhoneLink request on the phone (route, status, latency, error: PbaDebug tag) and per
+    request on the host (route, status, latency, a sign-in's state: lengths and kinds only, never a body, a code or a link);
+  - tails both devices' logcat through the redaction and keeps the app's lines in the live view (tags PhoneAgent, JobSessions, PbaDebug, crashes,
+    screens, the app's process starting or dying; the system's chatter about the app stays in the logcat file only);
+  - polls the host app's files every second through run-as, plain commands only: every login and job session's status.json and output.log
+    (the harness's terminal, a timestamp per new chunk), the ACP sessions' state.json and log.jsonl, accounts.json, last-error.json. It
+    never reads a session's `input` (the pasted text), the token or a pairing file. All of this holds the tablet lock the capture holds.
+Every line from every source passes through ONE redaction (the repository's ACP redaction rules plus scrub(): URL query and fragment values,
+code=, device codes, long opaque runs, the rest of a paste prompt): a pasted code, a device code, a token or a callback address with code=
+must never land in a file. If the rules cannot be loaded the capture refuses to start (exit 2).
+
+`--host-log FILE`: the host is a file, not the tablet: a fake host on the workstation (lab/android-auth-lab/tests/AcpServe.java with PBA_DEBUGLOG=1 prints
+its `PbaDebug` lines on standard error; a scripted run copies them to FILE). The capture follows FILE as the tablet's source (each line stamped
+on arrival) and touches NOTHING on the tablet: no tablet lock, no tablet adb call, no host files. A phone review only.
+
+`-- <command ...>`: the capture records until the command ends (or until Ctrl-C). The command runs with ANDROID_SERIAL set to the reviewed
+device and, when the capture holds the tablet lock, TABLET_LOCK_HELD=1 (scripts/tablet refuses there: the lock is the capture's, so the command
+talks to the devices with adb itself). Its exit code is recorded in session.json and, when not 0, becomes this script's.
+Exit code: 0 after a clean stop with a recording; 1 if scrcpy ended on its own or left no recording; 2 for a refused start; 70 for a
+lock error; 75 when the tablet stayed busy.
+"""
+import argparse
+import datetime
+import fcntl
+import json
+import os
+import pathlib
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import review_timeline as tl  # noqa: E402  (redaction, the live sink, the host follower: shared with review-triage)
+import review_shots as rs  # noqa: E402  (the screencap ring and the optional voice tap)
+
+PACKAGE = "com.vokativ.phoneagent.authlab"  # the phone client and the host app are one APK (docs/PHONE_CLIENT.md section 1)
+DEFAULT_TABLET_SERIAL = "TABLETSERIAL01"
+DEFAULT_PARENT = REPO / "private-artifacts" / "owner-review"
+SCREENSHOT_DIR = "/sdcard/Pictures/Screenshots"
+ACP_SESSIONS = "files/jobserver/acp/sessions"  # under the app's files: JobSessions' "jobserver" root, AcpBroker's "acp/sessions"
+SESSION_ID = re.compile(r"[A-Za-z0-9_-]{4,80}")
+SCREENSHOT_NAME = re.compile(r"Screenshot_[A-Za-z0-9._()\-]+")
+ANCHOR_SHADE_SECONDS = 1.5  # how long the shade stays open: at 10 fps the first frames must catch it
+SCRCPY_GRACE = 15  # seconds scrcpy gets to close the file after SIGINT
+SCRCPY_OPTIONS = ["--audio-source=mic", "--no-playback", "--no-window", "--no-control", "--video-codec=h265", "--video-bit-rate=1M",
+                  "--max-fps=10", "--max-size=1600"]
+DEFAULT_LOCK = "/tmp/phone-agent-tablet.lock"
+LOCK_POLL_SECONDS = 0.25
+LOCK_BUSY_EXIT = 75  # still busy after the wait: the same code as scripts/tablet-lock.sh
+LOCK_ERROR_EXIT = 70  # the lock itself failed: never taken for busy
+RECORDING_STARTED = re.compile(r"recording started to", re.IGNORECASE)  # scrcpy 5.0.1: 'INFO: Recording started to matroska file: <path>'
+# The stated error bound of anchor_epoch, in seconds. Two gaps are unmeasured and it covers both: scrcpy's launch to the recorder opening
+# the output file (the 'Recording started' line), and that file-open to the first media packet's PTS, which scrcpy 5.0.1 defines as the
+# container's zero (the output is opened before the stream is configured). This is a stated bound, not a measurement.
+ANCHOR_ERROR_BOUND_S = 2.0
+FOLLOW_INTERVAL_S = 1.0  # between two polls of the host app's files
+ADB_FOLLOW_TIMEOUT = 30
+
+
+def say(message):
+    print(f"review-capture: {message}", flush=True)
+
+
+def fail(message, code=2):
+    print(f"review-capture: {message}", file=sys.stderr, flush=True)
+    return code
+
+
+def brief(text, limit=120):
+    """The first line of a tool's error text, cut short: enough to say what went wrong, never a dump."""
+    lines = text.strip().splitlines()
+    return (lines[0] if lines else "no message")[:limit]
+
+
+# --- pure parts -------------------------------------------------------------------------------------------------------------
+
+def output_dir_name(day, device, number):
+    return f"{day.isoformat()}-{device}-{number}"
+
+
+def make_output_dir(parent, day, device):
+    """Creates (mode 0700: it will hold his voice) and returns parent/<day>-<device>-<n> for the first free n. mkdir fails on an
+    existing path, so nothing is ever overwritten, not even by two runs at once."""
+    parent = pathlib.Path(parent)
+    parent.mkdir(parents=True, exist_ok=True)
+    number = 1
+    while True:
+        path = parent / output_dir_name(day, device, number)
+        try:
+            path.mkdir(mode=0o700)
+            return path
+        except FileExistsError:
+            number += 1
+
+
+def make_named_dir(path):
+    """--out: a directory that does not exist yet. Returns it, or raises FileExistsError."""
+    path = pathlib.Path(path).absolute()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.mkdir(mode=0o700)
+    return path
+
+
+def parse_devices(text):
+    """The serials `adb devices` lists in state `device` (not offline or unauthorized)."""
+    serials = []
+    for line in text.replace("\r", "").splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1] == "device":
+            serials.append(parts[0])
+    return serials
+
+
+def choose_serial(device, explicit, from_env, connected, tablet_serial):
+    """(serial, None) or (None, reason). --serial, else ANDROID_SERIAL, else the one candidate among the connected devices."""
+    given = explicit or from_env
+    if given:
+        if device == "phone" and given == tablet_serial:
+            return None, f"{given} is the tablet, not the phone: pass the phone's serial with --serial"
+        return given, None
+    if device == "tablet":
+        if tablet_serial in connected:
+            return tablet_serial, None
+        return None, f"the tablet ({tablet_serial}) is not connected; connected: {', '.join(connected) or 'none'}"
+    candidates = [serial for serial in connected if serial != tablet_serial]
+    if len(candidates) == 1:
+        return candidates[0], None
+    if not candidates:
+        return None, "no phone is connected (the tablet does not count): connect it by USB, or pass --serial"
+    return None, f"more than one phone is connected ({', '.join(candidates)}): pass --serial"
+
+
+def screenshots_since(stat_output, since_epoch):
+    """[(remote path, mtime)] from `stat -c '%Y %n'` lines: Screenshot_* files in the screenshot directory whose mtime is at or after
+    since_epoch (the device's own clock). Anything else on a line (stat's complaint about no match) is skipped."""
+    found = []
+    for line in stat_output.replace("\r", "").splitlines():
+        mtime, _, path = line.strip().partition(" ")
+        if not mtime.isdigit() or not path.startswith(SCREENSHOT_DIR + "/"):
+            continue
+        if SCREENSHOT_NAME.fullmatch(path[len(SCREENSHOT_DIR) + 1:]) and int(mtime) >= since_epoch:
+            found.append((path, int(mtime)))
+    return sorted(found, key=lambda item: item[1])
+
+
+def human_size(size):
+    for unit in ("B", "KB", "MB", "GB"):
+        if size < 1024 or unit == "GB":
+            return f"{size} B" if unit == "B" else f"{size:.1f} {unit}"
+        size /= 1024
+
+
+def list_artifacts(out):
+    """One plain line per artifact in the output directory: names, sizes and counts, never contents."""
+    out = pathlib.Path(out)
+    lines = []
+    for entry in sorted(out.iterdir()):
+        if entry.is_dir():
+            names = sorted(child.name for child in entry.iterdir())
+            shown = ", ".join(names[:10]) + (f", and {len(names) - 10} more" if len(names) > 10 else "")
+            lines.append(f"{entry.name}/ {len(names)} file(s)" + (f": {shown}" if names else ""))
+        else:
+            lines.append(f"{entry.name} {human_size(entry.stat().st_size)}")
+    return lines
+
+
+# --- adb --------------------------------------------------------------------------------------------------------------------
+
+def adb(serial, *args, timeout=60):
+    """(exit code, stdout bytes, stderr text); -1 on a timeout or when adb cannot be run. stdin is closed so adb cannot eat ours."""
+    try:
+        done = subprocess.run(["adb", "-s", serial, *args], stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return -1, b"", "adb timed out"
+    except OSError as why:
+        return -1, b"", str(why)
+    return done.returncode, done.stdout, done.stderr.decode("utf-8", "replace").replace("\r", "")
+
+
+def adb_text(serial, *args, timeout=60):
+    code, out, err = adb(serial, *args, timeout=timeout)
+    return code, out.decode("utf-8", "replace").replace("\r", ""), err
+
+
+def reachable(serial):
+    code, out, _ = adb_text(serial, "get-state", timeout=15)
+    return code == 0 and out.strip() == "device"
+
+
+def installed_apk_sha256(serial, package):
+    """(sha256 of the installed base APK, None) or (None, reason): pm path, then sha256sum on the device, as install-and-test does."""
+    code, text, err = adb_text(serial, "shell", "pm", "path", package, timeout=30)
+    if code != 0:
+        return None, f"pm path failed: {brief(err or text)}"
+    base = ""
+    for line in text.splitlines():
+        line = line.strip().removeprefix("package:").strip("\"'")
+        if line.endswith("/base.apk"):
+            base = line
+            break
+    if not base or "'" in base or not base.startswith("/"):
+        return None, f"no usable base.apk path for {package} (is it installed?)"
+    code, text, err = adb_text(serial, "shell", f"sha256sum '{base}'", timeout=60)
+    sha = text.split()[0].lower() if text.split() else ""
+    if code != 0 or not re.fullmatch(r"[0-9a-f]{64}", sha):
+        return None, f"sha256sum failed: {brief(err or text)}"
+    return sha, None
+
+
+def device_epoch(serial):
+    code, text, _ = adb_text(serial, "shell", "date +%s", timeout=15)
+    return int(text.strip()) if code == 0 and text.strip().isdigit() else None
+
+
+def clock_offset(serial):
+    """{offset_s, uncertainty_s} or None: how far the device's clock is behind the workstation's (add offset_s to a device time to get the
+    workstation's). `date +%s.%N` on the device between two workstation readings; the device time is taken to be the midpoint, so the
+    uncertainty is half the round trip. Logcat stamps lines with the device's clock: without this a phone a second behind the tablet puts the
+    phone's request after the tablet's answer."""
+    best = None
+    for _ in range(3):  # the shortest round trip of three
+        before = now()
+        code, text, _ = adb_text(serial, "shell", "date +%s.%N", timeout=15)
+        after = now()
+        try:
+            device = float(text.strip())
+        except ValueError:
+            return None
+        if code != 0:
+            return None
+        if best is None or after - before < best[1]:
+            best = ((before + after) / 2 - device, after - before)
+    return {"offset_s": round(best[0], 3), "uncertainty_s": round(best[1] / 2, 3)}
+
+
+def read_show_touches(serial):
+    """The current value ("0", "1" or "null" for never set), or None if it cannot be read (then it is left alone)."""
+    code, text, _ = adb_text(serial, "shell", "settings", "get", "system", "show_touches", timeout=15)
+    value = text.strip()
+    return value if code == 0 and value in ("0", "1", "null") else None
+
+
+def set_show_touches(serial, value):
+    code, _, _ = adb(serial, "shell", "settings", "put", "system", "show_touches", value, timeout=15)
+    return code == 0
+
+
+def read_debug_flag(serial):
+    """The current value of the app's debug property ("" when never set), or None if it cannot be read."""
+    code, text, _ = adb_text(serial, "shell", "getprop", tl.DEBUG_PROPERTY, timeout=15)
+    return text.strip() if code == 0 else None
+
+
+def set_debug_flag(serial, value):
+    """Sets debug.pba.debuglog (a system property, not a Settings entry: `adb shell setprop` may set debug.* on a user build) and reads it
+    back. `value` "" clears it. True if the device now has the value asked for."""
+    code, _, _ = adb(serial, "shell", "setprop", tl.DEBUG_PROPERTY, value or '""', timeout=15)
+    return code == 0 and read_debug_flag(serial) == value
+
+
+# --- the tablet lock --------------------------------------------------------------------------------------------------------
+
+# scripts/tablet-lock.sh's lock log appender, verbatim: it refuses anything that is not a regular file and never blocks on a FIFO.
+LOCK_LOG_APPENDER = '''
+import os, stat, sys
+path, line = sys.argv[1], sys.argv[2]
+os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NONBLOCK | os.O_NOCTTY, 0o644)
+if not stat.S_ISREG(os.fstat(fd).st_mode):
+    sys.exit(1)
+os.write(fd, (line + "\\n").encode())
+'''
+
+
+def clean(text, limit=80):
+    """One line of plain text: control characters removed, at most `limit` characters (tablet-lock.sh's clean)."""
+    return "".join(ch for ch in text if ch >= " " and ch != "\x7f")[:limit]
+
+
+def utc_stamp():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def read_record(path):
+    """The key=value lines of a lock record as a dict (first occurrence wins); empty when it is missing or unreadable."""
+    fields = {}
+    try:
+        for line in pathlib.Path(path).read_text(errors="replace").splitlines():
+            key, sep, value = line.partition("=")
+            if sep:
+                fields.setdefault(key, value)
+    except OSError:
+        pass
+    return fields
+
+
+class TabletLock:
+    """The tablet lock, taken the way scripts/tablet-lock.sh takes it: flock(LOCK_EX) on $TABLET_LOCK (waiting up to $TABLET_LOCK_WAIT
+    seconds), the holder record "$LOCK.holder" (who, why, since, pid, cmd: the program's basename only) while held, a waiter record
+    "$LOCK.waiters/<pid>" while waiting, and one line per acquired / released / gave-up in the lock log. The flock is mandatory;
+    records and the log are best effort and never stop the capture. The descriptor is close-on-exec, so no child inherits the lock.
+    acquire() returns 0 or an exit code; release() is safe to call at any point, twice, and after a failed acquire()."""
+
+    def __init__(self, env, why):
+        self.path = env.get("TABLET_LOCK") or DEFAULT_LOCK
+        self.holder_path = self.path + ".holder"
+        self.waiters_dir = self.path + ".waiters"
+        home = pathlib.Path(env.get("HOME") or pathlib.Path.home())
+        self.log_path = env.get("TABLET_LOCK_LOG") or str(home / ".phone-based-agent-android-lab-auth" / "results" / "tablet-lock.log")
+        try:
+            self.wait = float(env.get("TABLET_LOCK_WAIT") or 3600)
+        except ValueError:
+            self.wait = 3600.0
+        who = env.get("TABLET_WHO") or f"{env.get('USER') or 'unknown'}@{os.path.basename(os.getcwd())}"
+        self.who = clean(who).replace("|", "/")
+        self.why = clean(why, 120)
+        name = pathlib.Path(__file__).name
+        self.cmd = name if re.fullmatch(r"[A-Za-z0-9._+-]+", name) else "unknown"
+        self.fd = None
+        self.holding = False
+        self.t0 = self.acquired = 0.0
+        self.waiter_path = None
+        self.warned = False
+
+    def acquire(self):
+        self.t0 = time.time()
+        try:
+            self.fd = os.open(self.path, os.O_WRONLY | os.O_CREAT, 0o666)
+        except OSError as why:
+            return self.flock_error(f"cannot open the lock file {self.path} ({why.strerror})")
+        try:
+            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            code = self.wait_for_it()
+            if code:
+                return code
+        except OSError as why:
+            return self.flock_error(f"flock failed on {self.path} ({why.strerror})")
+        self.holding = True
+        self.acquired = time.time()
+        self.remove_waiter()
+        self.log("acquired", int(self.acquired - self.t0), 0)
+        self.write_record(self.holder_path, f"{self.holder_path}.{os.getpid()}",
+                          f"who={self.who}\nwhy={self.why}\nsince={utc_stamp()}\npid={os.getpid()}\ncmd={self.cmd}\n")
+        return 0
+
+    def wait_for_it(self):
+        waiter = f"{self.waiters_dir}/{os.getpid()}"
+        if self.write_record(waiter, f"{self.waiters_dir}/.{os.getpid()}.tmp", f"who={self.who}\nsince={utc_stamp()}\npid={os.getpid()}\n"):
+            self.waiter_path = waiter
+        holder = read_record(self.holder_path)
+        summary = f"{holder['who']}, pid {holder.get('pid', '')}, since {holder.get('since', '')}" if holder.get("who") else "details not written yet"
+        print(f"tablet busy ({summary}); waiting up to {self.wait:g}s...", file=sys.stderr, flush=True)
+        deadline = time.monotonic() + self.wait
+        while True:
+            try:
+                fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return 0
+            except BlockingIOError:
+                pass
+            except OSError as why:
+                return self.flock_error(f"flock failed on {self.path} ({why.strerror}) while waiting")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                print(f"tablet still busy after {self.wait:g}s; giving up without recording", file=sys.stderr, flush=True)
+                self.log("gave-up", int(time.time() - self.t0), 0)
+                return LOCK_BUSY_EXIT
+            time.sleep(min(LOCK_POLL_SECONDS, remaining))
+
+    def flock_error(self, message):
+        return fail(f"{message}; not recording anything (this is a flock error, not a busy tablet)", LOCK_ERROR_EXIT)
+
+    def write_record(self, final, temp, text):
+        """Writes temp and renames it to final, so a reader sees the whole record or none. True if it worked."""
+        try:
+            os.makedirs(os.path.dirname(final), exist_ok=True)
+            with open(temp, "w") as handle:
+                handle.write(text)
+            os.replace(temp, final)
+            return True
+        except OSError:
+            try:
+                os.unlink(temp)
+            except OSError:
+                pass
+            if not self.warned:
+                self.warned = True
+                print(f"tablet lock: cannot write {final}; carrying on", file=sys.stderr, flush=True)
+            return False
+
+    def remove_waiter(self):
+        if self.waiter_path:
+            for path in (self.waiter_path, f"{self.waiters_dir}/.{os.getpid()}.tmp"):
+                try:
+                    os.unlink(path)
+                except OSError:
+                    pass
+            self.waiter_path = None
+
+    def log(self, event, waited, held):
+        """<utc> acquired|released|gave-up holder=<who> pid=<pid> waited_s=<n> held_s=<n> cmd=<basename>, appended by a child that is
+        over in 3 s at the most (and in its own session, so Ctrl-C cannot cut it short)."""
+        who = re.sub(r"\s", "_", self.who)
+        line = (f"{utc_stamp()} {event} holder={who} pid={os.getpid()} waited_s={waited} held_s={held} "
+                f"cmd={clean(self.cmd, 120)}")
+        try:
+            ok = subprocess.run([sys.executable, "-c", LOCK_LOG_APPENDER, self.log_path, line], stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3, start_new_session=True).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            ok = False
+        if not ok and not self.warned:
+            self.warned = True
+            print(f"tablet lock: cannot write the lock log {self.log_path} (not a regular file, not creatable, or too slow); carrying on",
+                  file=sys.stderr, flush=True)
+
+    def release(self):
+        self.remove_waiter()
+        if self.holding:
+            self.holding = False
+            self.log("released", int(self.acquired - self.t0), int(time.time() - self.acquired))
+            try:
+                os.unlink(self.holder_path)
+            except OSError:
+                pass
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+
+# --- the clock anchor -------------------------------------------------------------------------------------------------------
+
+def now():
+    """The wall clock, in epoch seconds. The one clock the anchor uses (tests stub it)."""
+    return time.time()
+
+
+def is_recording_start(line):
+    return bool(RECORDING_STARTED.search(line))
+
+
+class ScrcpyReader(threading.Thread):
+    """Drains scrcpy's output until it closes (scrcpy exits), writing each line to `log` as '<epoch> <line>' with the epoch the line
+    ARRIVED at (now(), seconds, three decimals). started_epoch is the arrival epoch of the first recording-start line, else None."""
+
+    def __init__(self, stream, log):
+        super().__init__(daemon=True)
+        self.stream, self.log = stream, log
+        self.started_epoch = None
+
+    def run(self):
+        with self.log:
+            for raw in iter(self.stream.readline, b""):
+                at = now()
+                line = raw.decode("utf-8", "replace").rstrip("\r\n")
+                self.log.write(f"{at:.3f} {line}\n")
+                self.log.flush()
+                if self.started_epoch is None and is_recording_start(line):
+                    self.started_epoch = at
+        self.stream.close()
+
+
+def estimate_anchor(session, started_epoch):
+    """THE RULE: every anchor is an estimate; nothing here claims exactness. started_epoch is the arrival epoch of scrcpy's 'Recording
+    started' line (the recorder opening its output, before the first media PTS). Given, it becomes anchor_epoch, the best estimate; the
+    launch time stays in anchor_epoch_launch. None (scrcpy died, or never printed the line): anchor_epoch stays the launch time. Either
+    way anchor_error_bound_s states the bound (ANCHOR_ERROR_BOUND_S). Returns a line for the owner's terminal."""
+    launch = session.get("anchor_epoch")
+    session["anchor_epoch_launch"] = launch
+    session["anchor_error_bound_s"] = ANCHOR_ERROR_BOUND_S
+    if started_epoch is None:
+        return (f"warning: scrcpy never printed its 'Recording started' line, so the clock anchor stays the scrcpy launch time: "
+                f"an estimate good to +/-{ANCHOR_ERROR_BOUND_S:g} s (the stated bound)")
+    session["anchor_epoch"] = started_epoch
+    offset = f" ({started_epoch - launch:+.1f} s from the scrcpy launch time)" if launch is not None else ""
+    return (f"clock anchor is an estimate: scrcpy's 'Recording started' line, good to +/-{ANCHOR_ERROR_BOUND_S:g} s "
+            f"(the stated bound, not a measurement){offset}")
+
+
+# --- the capture ------------------------------------------------------------------------------------------------------------
+
+def find_scrcpy(env):
+    """(path, None) or (None, reason)."""
+    named = env.get("SCRCPY_BIN")
+    if named:
+        if os.access(named, os.X_OK) and os.path.isfile(named):
+            return named, None
+        return None, f"SCRCPY_BIN={named} is not an executable file"
+    found = shutil.which("scrcpy", path=env.get("PATH"))
+    if found:
+        return found, None
+    home = pathlib.Path(env.get("HOME") or pathlib.Path.home())
+    default = home / ".local" / "bin" / "scrcpy"
+    if os.access(default, os.X_OK):
+        return str(default), None
+    return None, ("scrcpy not found: it is not on PATH and SCRCPY_BIN is not set. It is installed at ~/.local/bin/scrcpy "
+                  "(files in ~/.local/opt/scrcpy-5.0.1/); put that directory on PATH or set SCRCPY_BIN")
+
+
+def write_session(path, session):
+    temp = path.with_name(path.name + ".tmp")
+    temp.write_text(json.dumps(session, indent=2) + "\n")
+    os.replace(temp, path)
+
+
+def start_child(command, log_path):
+    """A child in its own session (so a Ctrl-C reaches only this script, which stops the children in order), its output in log_path."""
+    with open(log_path, "wb") as log:
+        return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+
+LIVE_HISTORY_S = 5  # logcat dumps its buffer first; the live view starts this long before the capture (device clocks differ a little)
+
+
+def start_logcat(serial, path, label, redactor, sink, package, since, shift):
+    """`adb logcat -v threadtime -v epoch` of one device, in its own session, read by a LogcatTee that writes `path` REDACTED (the device's own
+    times) and puts the app's lines into the live view on the workstation's clock (device time + shift, clock_offset). (process, tee)."""
+    proc = subprocess.Popen(["adb", "-s", serial, "logcat", "-v", "threadtime", "-v", "epoch"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, start_new_session=True)
+    tee = tl.LogcatTee(proc.stdout, path, label, redactor, sink, (package,), since, shift)
+    tee.start()
+    return proc, tee
+
+
+class Follower(threading.Thread):
+    """Polls the host app's files (tl.HostFollower) every `interval` seconds (FOLLOW_INTERVAL_S, or $REVIEW_CAPTURE_FOLLOW_INTERVAL) until finish() (which polls once more, so the last changes are not lost).
+    A failure of the polling is said once and ends the following; it never stops the recording."""
+
+    def __init__(self, follower, name, interval):
+        super().__init__(daemon=True)
+        self.follower, self.name_, self.interval, self.halt = follower, name, interval, threading.Event()
+
+    def poll(self):
+        try:
+            if not self.follower.poll():
+                say(f"warning: following the {self.name_}'s app files stopped: {self.follower.failure}")
+                return False
+        except Exception as why:  # a follower bug must not lose the recording
+            say(f"warning: following the {self.name_}'s app files stopped: {type(why).__name__}")
+            return False
+        return True
+
+    def run(self):
+        while not self.halt.wait(self.interval):
+            if not self.poll():
+                return
+
+    def finish(self):
+        self.halt.set()
+        self.join(ADB_FOLLOW_TIMEOUT * 4)
+        if self.follower.failure is None and self.follower.polls:
+            self.poll()
+
+
+def host_run_as(serial, package):
+    """tl.HostFollower's run_as: one plain command in the app's sandbox. (ok, stdout bytes); read only: ls, stat, cat, tail."""
+    def run(*args):
+        code, out, _ = adb(serial, "exec-out", "run-as", package, *args, timeout=ADB_FOLLOW_TIMEOUT)
+        return code == 0, out
+    return run
+
+
+def start_scrcpy(command, log_path, env=None):
+    """scrcpy in its own session like start_child, but its output is read as it arrives (ScrcpyReader) into log_path. (process, reader).
+    scrcpy 5.0.1 writes its messages with C stdio, which block-buffers on a pipe: without `stdbuf -o0 -e0` every line, 'Recording started'
+    included, arrived only when scrcpy exited, so the anchor was the STOP time (observed 11 November 2026: 159 s late on a 155 s run)."""
+    stdbuf = shutil.which("stdbuf")
+    if stdbuf:
+        command = [stdbuf, "-o0", "-e0", *command]
+    else:
+        say("warning: stdbuf not found: scrcpy's messages may arrive only when it exits, which puts the clock anchor at the stop time")
+    log = open(log_path, "w", encoding="utf-8")
+    try:
+        proc = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
+                                env=env)
+    except OSError:
+        log.close()
+        raise
+    reader = ScrcpyReader(proc.stdout, log)
+    reader.start()
+    return proc, reader
+
+
+def stop_child(proc, first_signal, grace):
+    """Ends the child's whole process group: first_signal, then SIGTERM, then SIGKILL, each after `grace` seconds. Returns the exit code."""
+    for sig in (first_signal, signal.SIGTERM, signal.SIGKILL):
+        if proc.poll() is not None:
+            break
+        try:
+            os.killpg(proc.pid, sig)
+        except ProcessLookupError:
+            break
+        try:
+            proc.wait(grace)
+        except subprocess.TimeoutExpired:
+            continue
+    try:
+        proc.wait(5)
+    except subprocess.TimeoutExpired:
+        pass
+    return proc.returncode
+
+
+def group_alive(pgid):
+    """True while a process of group `pgid` that is not a zombie remains (a zombie has no work outstanding). Read from /proc; where /proc
+    cannot be read, killpg(pgid, 0) decides (a zombie then counts as alive: the safe side)."""
+    try:
+        for entry in os.scandir("/proc"):
+            if not entry.name.isdigit():
+                continue
+            try:
+                fields = pathlib.Path(entry.path, "stat").read_text().rsplit(")", 1)[1].split()
+            except (OSError, IndexError):
+                continue
+            if int(fields[2]) == pgid and fields[0] != "Z":
+                return True
+        return False
+    except OSError:
+        pass
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def stop_group(pgid, grace=5):
+    """Ends every process left in the process group `pgid` (a command started in its own session), whether or not its leader is still
+    there: SIGTERM, up to `grace` seconds, then SIGKILL, and waits until the group is gone (at most `grace` more seconds). True if it is."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        if not group_alive(pgid):
+            return True
+        try:
+            os.killpg(pgid, sig)
+        except ProcessLookupError:
+            return True
+        deadline = time.monotonic() + grace
+        while time.monotonic() < deadline and group_alive(pgid):
+            time.sleep(0.05)
+    return not group_alive(pgid)
+
+
+def clock_anchor(serial, stop):
+    """Opens the notification shade, keeps it open for a moment and collapses it: a marker a human can see in the video, nothing the anchor
+    depends on. Returns the wall-clock epoch just after the shade was asked to open, or None if the device did not do it."""
+    code, text, err = adb_text(serial, "shell", "cmd", "statusbar", "expand-notifications", timeout=15)
+    epoch = now()
+    worked = code == 0 and "No shell command" not in text and "No shell command" not in err
+    stop.wait(ANCHOR_SHADE_SECONDS)
+    adb(serial, "shell", "cmd", "statusbar", "collapse", timeout=15)  # Android 17 has no `collapse-notifications`: it answered silently and left the shade open (found 14 November 2026)
+    return epoch if worked else None
+
+
+def pull_screenshots(serial, since_epoch, dest, times=None):
+    """Best effort. ([names pulled], [notes]); `times`, if given, is filled with {name: the device's mtime}."""
+    code, text, err = adb_text(serial, "shell", f"stat -c '%Y %n' {SCREENSHOT_DIR}/Screenshot_*", timeout=30)
+    pulled, notes = [], []
+    for remote, mtime in screenshots_since(text, since_epoch):
+        name = remote.rsplit("/", 1)[1]
+        code, _, err = adb(serial, "pull", remote, str(dest / name), timeout=120)
+        if code == 0:
+            pulled.append(name)
+            if times is not None:
+                times[name] = mtime
+        else:
+            notes.append(f"could not pull {name}: {brief(err)}")
+    return pulled, notes
+
+
+def pull_host_events(serial, package, since_epoch, dest):
+    """The event logs (log.jsonl, one event per line: what GET .../events?after=0 serves) of the ACP sessions created at or after
+    since_epoch, read from the app's files on the host with run-as (read only: ls and cat). The Linux VM's agentd is not reachable
+    from here. ([session ids pulled], [notes])."""
+    code, out, err = adb(serial, "exec-out", "run-as", package, "ls", ACP_SESSIONS, timeout=30)
+    if code != 0:
+        return [], [f"cannot list the host's ACP sessions: {brief(err)}"]
+    pulled, notes = [], []
+    for name in out.decode("utf-8", "replace").split():
+        if not SESSION_ID.fullmatch(name):
+            continue
+        code, state, _ = adb(serial, "exec-out", "run-as", package, "cat", f"{ACP_SESSIONS}/{name}/state.json", timeout=30)
+        try:
+            created = float(json.loads(state)["created"])
+        except (ValueError, KeyError, TypeError):
+            continue
+        if created < since_epoch:
+            continue
+        code, log, err = adb(serial, "exec-out", "run-as", package, "cat", f"{ACP_SESSIONS}/{name}/log.jsonl", timeout=120)
+        if code != 0:
+            notes.append(f"could not read the events of session {name}: {brief(err)}")
+            continue
+        (dest / f"{name}.jsonl").write_bytes(log)
+        pulled.append(name)
+    return sorted(pulled), notes
+
+
+def capture(args, env, scrcpy_bin, serial, tablet_serial, out, redactor):
+    package = args.package
+    phone = args.device == "phone"
+    host_serial = tablet_serial if phone else serial
+    stop = threading.Event()
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, lambda *_: stop.set())
+    (out / "screenshots").mkdir()
+    (out / "host-events").mkdir()
+
+    scrcpy_args = ["-s", serial, "--record", str(out / "screen.mkv"), *SCRCPY_OPTIONS]
+    session = {"device": args.device, "serial": serial, "package": package, "packages": [package], "scrcpy_bin": scrcpy_bin,
+               "scrcpy_args": scrcpy_args}
+    host_up = False if args.host_log else (True if not phone else reachable(tablet_serial))
+    sha, why = installed_apk_sha256(serial, package)
+    session["installed_apk_sha256"] = sha
+    if why:
+        say(f"warning: installed APK sha256 of the {args.device} not recorded ({why})")
+    if phone and not args.host_log:
+        session["host_serial"] = tablet_serial
+        sha, why = installed_apk_sha256(tablet_serial, package) if host_up else (None, "the tablet is not connected")
+        session["host_apk_sha256"] = sha
+        if why:
+            say(f"warning: host APK sha256 not recorded ({why})")
+    device_start, host_start = device_epoch(serial), device_epoch(host_serial) if host_up else None
+    session.update(started_utc=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), device_epoch_start=device_start,
+                   host_epoch_start=host_start, record_started_epoch=None, anchor_epoch=None, anchor_epoch_launch=None,
+                   anchor_error_bound_s=ANCHOR_ERROR_BOUND_S, shade_epoch=None, debug_log={"property": tl.DEBUG_PROPERTY})
+    if device_start is None:
+        say("warning: cannot read the device's clock: screenshots of the window will not be pulled")
+    session_path = out / "session.json"
+    write_session(session_path, session)
+
+    anchor = tl.Anchor(now(), ANCHOR_ERROR_BOUND_S)  # replaced by the launch time and then by scrcpy's 'Recording started' line
+    sink = tl.Sink(out, redactor, anchor, terminal=(lambda line: print(line, flush=True)) if args.follow else None)
+    status, touches_before, touches_set, scrcpy, reader, child, live = 0, None, False, None, None, None, None
+    flags = []  # (serial, the value the property had before): put back on every exit path
+    logcats, tees, follower, host_tail = [], [], None, None
+    try:
+        try:
+            for flag_serial in dict.fromkeys([serial, host_serial] if host_up else [serial]):
+                before = read_debug_flag(flag_serial)
+                if before is None:
+                    say(f"warning: cannot read {tl.DEBUG_PROPERTY} on {flag_serial}: the app's own request lines will be missing there")
+                    continue
+                flags.append((flag_serial, before))  # put back at the end, whether or not setting it worked
+                if not set_debug_flag(flag_serial, "1"):
+                    say(f"warning: could not set {tl.DEBUG_PROPERTY} on {flag_serial}: the app's own request lines will be missing there")
+            session["debug_log"]["flag_set_on"] = [flag for flag, _ in flags]
+            logs = [(serial, args.device)]
+            if phone and host_up:
+                logs.append((tablet_serial, "tablet"))
+            elif phone and not args.host_log:
+                say("warning: the tablet is not connected: no tablet logcat, no host events")
+            if args.host_log:
+                host_tail = tl.FileTail(args.host_log, "tablet", sink)
+                host_tail.start()
+                session["debug_log"]["host_log"] = os.path.basename(args.host_log)
+            offsets = session["debug_log"]["clock_offsets"] = {}
+            for log_serial, label in logs:
+                offsets[label] = clock_offset(log_serial)
+                shift = (offsets[label] or {}).get("offset_s", 0.0)
+                proc, tee = start_logcat(log_serial, out / f"{label}-logcat.txt", label, redactor, sink, package, now() - LIVE_HISTORY_S, shift)
+                logcats.append(proc)
+                tees.append(tee)
+            if host_up:
+                follower = Follower(tl.HostFollower(host_run_as(host_serial, package), sink.emit,
+                                                   shift=((offsets.get("tablet") or {}).get("offset_s") or 0.0)), "tablet" if phone else args.device,
+                                    float(env.get("REVIEW_CAPTURE_FOLLOW_INTERVAL") or FOLLOW_INTERVAL_S))
+                if follower.poll():  # the baseline: what the host already holds is not replayed, only what changes from now on
+                    follower.start()
+                else:
+                    follower = None
+            session["debug_log"]["follows_host_files"] = follower is not None
+            touches_before = read_show_touches(serial)
+            if touches_before is None:
+                say("warning: cannot read show_touches: taps will not be shown, the setting is left alone")
+            else:
+                touches_set = set_show_touches(serial, "1")
+            live_env = {}
+            if args.shots:
+                try:
+                    live = rs.LiveShots(out, serial, env, adb, sink.emit, say, interval=args.shot_interval, voice=args.voice)
+                    live_env = live.start()
+                    session["shots"] = {"ring_interval_s": live.ring.interval, "voice": live.voice_note}
+                    if live.voice:  # the phone's microphone is played into the silent sink: scrcpy's audio playback stays on
+                        scrcpy_args = [a for a in scrcpy_args if a != "--no-playback"]
+                        session["scrcpy_args"] = scrcpy_args
+                except Exception as why:  # the shots are an add-on: they never stop the recording from starting
+                    say(f"warning: the shots could not start ({type(why).__name__}); recording without them")
+                    if live is not None:  # a ring that already started must not outlive this decision (it would call adb after the lock is released)
+                        try:
+                            live.request_stop()
+                            live.stop()
+                        except Exception:
+                            pass
+                    live = None
+            launched = now()  # taken before scrcpy exists, so no line of its can arrive earlier
+            scrcpy, reader = start_scrcpy([scrcpy_bin, *scrcpy_args], out / "scrcpy.log", {**env, **live_env})
+            if live is not None:
+                live.attach(scrcpy.pid)
+            # anchor_epoch: until scrcpy prints its 'Recording started' line, the moment scrcpy was started (its own start-up takes
+            # about a second); estimate_anchor then replaces it with that line's arrival epoch.
+            session["record_started_epoch"] = session["anchor_epoch"] = session["anchor_epoch_launch"] = anchor.epoch = launched
+            write_session(session_path, session)
+            say(f"recording {args.device} {serial} into {out}: press Ctrl-C to stop; the merged live view is {out / 'live.log'}")
+            anchor_at = time.monotonic() + float(env.get("REVIEW_CAPTURE_ANCHOR_DELAY", "3"))
+            anchored = False
+            while not stop.wait(0.1):
+                if reader.started_epoch is not None and anchor.epoch != reader.started_epoch:
+                    anchor.epoch = reader.started_epoch  # the live view's video time follows the best estimate as soon as there is one
+                if scrcpy.poll() is not None:
+                    status = 1
+                    say(f"scrcpy ended on its own (exit {scrcpy.returncode}); its last lines:")
+                    reader.join(5)
+                    for line in (out / "scrcpy.log").read_text(errors="replace").splitlines()[-5:]:
+                        say("  " + line[:200])
+                    break
+                if not anchored and time.monotonic() >= anchor_at:
+                    anchored = True
+                    session["shade_epoch"] = clock_anchor(serial, stop)
+                    write_session(session_path, session)
+                    if session["shade_epoch"] is None:
+                        say("warning: the notification shade did not open (it is only a marker in the video; the clock anchor does not depend on it)")
+                    if args.command:
+                        child = subprocess.Popen(args.command, stdin=subprocess.DEVNULL, start_new_session=True,
+                                                 env={**env, "ANDROID_SERIAL": serial, "REVIEW_CAPTURE_DIR": str(out),
+                                                      **({} if args.host_log else {"TABLET_LOCK_HELD": "1"})})
+                if child is not None and child.poll() is not None:
+                    break
+        finally:
+            if child is not None:
+                if child.poll() is None:
+                    stop_child(child, signal.SIGTERM, 10)
+                # Its descendants too, even after the leader exited: nothing may touch a device once the lock is released. A group that does not
+                # go (a process stuck in uninterruptible I/O) gets a longer wait; if it is still there, the capture fails loudly and says so.
+                if not stop_group(child.pid):
+                    # Still there after SIGKILL (a process stuck in uninterruptible device I/O): the lock is kept, and the devices left alone,
+                    # until the group is really gone, so no queued tablet session can start beside an operation that is still outstanding.
+                    session["command_group_left_running"] = True
+                    status = status or 1
+                    say(f"warning: processes of the command (process group {child.pid}) are still running after SIGKILL; the tablet lock "
+                        f"stays held until they are gone (`ps -g {child.pid}`)")
+                    while not stop_group(child.pid, grace=30):
+                        pass
+                session["command_exit_code"] = child.returncode
+                if child.returncode:
+                    status = status or child.returncode
+            if live is not None:
+                live.request_stop()  # admission closes now; the recording is finalised first, the shots' workers are waited for after it
+            session["scrcpy_exit_code"] = stop_child(scrcpy, signal.SIGINT, SCRCPY_GRACE) if scrcpy else None
+            if reader is not None:
+                reader.join(5)  # drains what scrcpy printed on its way out
+            if live is not None:
+                try:
+                    session["shots"] = {**session.get("shots", {}), **live.stop()}
+                except Exception as why:  # whatever the shots did, the recording must be closed and pulled
+                    say(f"warning: stopping the shots failed ({type(why).__name__}); the ring files are in {out / 'shots'}")
+            if follower is not None:
+                follower.finish()
+            if host_tail is not None:
+                host_tail.finish()
+            for proc in logcats:
+                stop_child(proc, signal.SIGTERM, 5)
+            for tee in tees:
+                tee.join(10)
+            sink.close()
+            session["debug_log"]["live_lines"] = sink.count
+            session["stopped_utc"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            recording = out / "screen.mkv"
+            if scrcpy is not None and not (recording.is_file() and recording.stat().st_size > 0):
+                status = 1
+                say("warning: scrcpy left no screen.mkv")
+            if scrcpy is not None:
+                say(estimate_anchor(session, reader.started_epoch))
+            notes = []
+            if device_start is not None:
+                times = {}
+                pulled, more = pull_screenshots(serial, device_start, out / "screenshots", times)
+                session["screenshots"] = pulled
+                session["screenshot_times"] = times  # the device's own mtime of each, in epoch seconds (review-shots moves it onto the workstation's clock)
+                notes += more
+            if host_up and host_start is not None:
+                pulled, more = pull_host_events(host_serial, package, host_start, out / "host-events")
+                session["host_event_sessions"] = pulled
+                notes += more
+                notes.append("host events: the app backend only (the Linux VM's agentd is not read here)")
+            for note in notes:
+                say(note)
+    finally:
+        for flag_serial, before in flags:
+            if not set_debug_flag(flag_serial, before):
+                say(f"warning: could not put {tl.DEBUG_PROPERTY} back to {before!r} on {flag_serial}: `adb -s {flag_serial} shell setprop {tl.DEBUG_PROPERTY} \"\"`")
+        session["debug_log"]["flag_restored"] = [flag for flag, _ in flags]
+        if touches_set:
+            restore = "0" if touches_before == "null" else touches_before
+            if not set_show_touches(serial, restore):
+                say(f"warning: could not put show_touches back to {restore}: check Settings > Developer options > Show taps")
+            session["show_touches_restored_to"] = restore
+        session["show_touches_before"] = touches_before
+        write_session(session_path, session)
+    for line in list_artifacts(out):
+        say(line)
+    return status
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--device", required=True, choices=("phone", "tablet"), help="the device under review")
+    parser.add_argument("--serial", help="adb serial of the reviewed device (default: $ANDROID_SERIAL, else the one connected candidate)")
+    parser.add_argument("--out", help="output directory, which must not exist yet (default: private-artifacts/owner-review/<date>-<device>-<n>)")
+    parser.add_argument("--package", default=PACKAGE, help=f"the app whose APK hash is recorded (default {PACKAGE})")
+    parser.add_argument("--follow", action="store_true", help="also print the merged, redacted live view (live.log) to the terminal as it happens")
+    parser.add_argument("--host-log", metavar="FILE", help="phone review against a fake host that writes its PbaDebug lines to FILE: no tablet is touched, no tablet lock is taken")
+    parser.add_argument("--shots", action="store_true", help="also save sign-in screenshots (docs/OWNER_REVIEW.md 'Sign-in screenshots'): a full-resolution screencap about once a second "
+                                                              "into shots/ring/ (changes only); review-triage then picks the frames he asked for with 'take a screenshot'")
+    parser.add_argument("--shot-interval", type=float, default=1.0, metavar="SECONDS", help="seconds between two screencaps of the ring (default 1, at least 0.5)")
+    parser.add_argument("--voice", action="store_true", help="with --shots: also listen live and beep when he says 'take a screenshot' (scrcpy's audio playback is switched on and "
+                                                              "played into a silent PipeWire sink; opt-in, see docs/OWNER_REVIEW.md before a real review)")
+    parser.add_argument("command", nargs="*", help="after --: a command to run while recording; the capture ends when it does")
+    return parser.parse_args(argv)
+
+
+def review(args, env, scrcpy_bin, tablet_serial, redactor):
+    """Everything that touches a device: runs with the tablet lock held."""
+    connected = []
+    if not (args.serial or env.get("ANDROID_SERIAL")):
+        done = subprocess.run(["adb", "devices"], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
+        connected = parse_devices(done.stdout)
+    serial, problem = choose_serial(args.device, args.serial, env.get("ANDROID_SERIAL"), connected, tablet_serial)
+    if problem:
+        return fail(problem)
+    if not reachable(serial):
+        return fail(f"adb cannot reach {serial} (not connected, unauthorized or offline)")
+    try:
+        if args.out:
+            out = make_named_dir(args.out)
+        else:
+            out = make_output_dir(env.get("OWNER_REVIEW_DIR") or DEFAULT_PARENT, datetime.date.today(), args.device)
+    except FileExistsError:
+        return fail(f"{args.out} exists: use a new directory name (nothing is overwritten)")
+    except OSError as why:
+        return fail(f"cannot create the output directory: {why}")
+    return capture(args, env, scrcpy_bin, serial, tablet_serial, out, redactor)
+
+
+def main(argv=None, env=None):
+    env = os.environ if env is None else env
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    scrcpy_bin, problem = find_scrcpy(env)
+    if problem:
+        return fail(problem)
+    if not shutil.which("adb"):
+        return fail("adb is not on PATH")
+    if env.get("TABLET_LOCK_HELD"):
+        return fail("TABLET_LOCK_HELD is set, so this runs inside scripts/tablet (or inherited its environment). Do not wrap review-capture "
+                    "in scripts/tablet: it takes the tablet lock itself. Refusing; nothing was run.")
+    try:
+        redactor = tl.Redactor()
+    except tl.RedactionUnavailable as why:
+        return fail(f"{why}: nothing may be written unredacted, so the capture does not start")
+    tablet_serial = env.get("TABLET_SERIAL") or DEFAULT_TABLET_SERIAL
+    if args.host_log and args.device != "phone":
+        return fail("--host-log is for a phone review against a fake host (--device phone)")
+    if args.voice and not args.shots:
+        return fail("--voice needs --shots (the beep confirms a picture the ring saves)")
+    if args.shot_interval < 0.5:
+        return fail("--shot-interval must be at least 0.5 seconds")
+    lock = TabletLock(env, env.get("TABLET_WHY") or f"owner review capture ({args.device})")
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):  # a signal while waiting for the lock ends the wait (130, 143, 129)
+        signal.signal(sig, lambda signum, _frame: sys.exit(128 + signum))
+    try:
+        code = 0 if args.host_log else lock.acquire()  # a fake host touches nothing on the tablet: no lock
+        return code if code else review(args, env, scrcpy_bin, tablet_serial, redactor)
+    finally:
+        lock.release()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

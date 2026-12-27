@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""agentd-enroll: let the host app get its own agentd token (docs/ACP.md section 12). Root only.
+
+    sudo agentd-enroll                  open an enrollment: prints a 12-character code, valid 5 minutes
+    sudo agentd-enroll --list           the enrolled clients (id and name)
+    sudo agentd-enroll --revoke <id>    remove one client's token
+    sudo agentd-enroll --all            remove every enrolled client's token
+
+Type the code into the host app (Linux mode). Five wrong codes void it; running this again replaces an open offer. The
+root token in /etc/agentd/token is never shown or given out. AGENTD_CONFIG and AGENTD_RUNTIME move the directories (tests).
+"""
+import os
+import pathlib
+import sys
+
+for directory in (pathlib.Path(__file__).resolve().parent, pathlib.Path("/opt/agentd")):
+    if (directory / "enrollment.py").is_file():
+        sys.path.insert(0, str(directory))
+        break
+import enrollment  # noqa: E402
+
+
+def main(argv):
+    if os.geteuid() != 0 and os.environ.get("AGENTD_TEST_MODE") != "1":
+        print("agentd-enroll: run it with sudo", file=sys.stderr)
+        return 2
+    config = os.environ.get("AGENTD_CONFIG", "/etc/agentd")
+    runtime = os.environ.get("AGENTD_RUNTIME", "/run/agentd")
+    book = enrollment.Enrollment(config, runtime)
+    if not argv:
+        code, _ = book.create_offer()
+        minutes = enrollment.OFFER_SECONDS // 60
+        print(f"Enrollment code: {code}")
+        print(f"Type it into the host app within {minutes} minutes. "
+              f"Five wrong codes void it; running this again replaces it.")
+        return 0
+    if argv == ["--list"]:
+        clients = book.listing()
+        for client_id, name in clients:
+            print(f"{client_id}  {name}")
+        if not clients:
+            print("no enrolled clients")
+        return 0
+    if argv == ["--all"]:
+        print(f"revoked {book.revoke_all()} client(s)")
+        return 0
+    if len(argv) == 2 and argv[0] == "--revoke":
+        if book.revoke(argv[1]):
+            print(f"revoked {argv[1]}")
+            return 0
+        print(f"agentd-enroll: no client {argv[1]!r}", file=sys.stderr)
+        return 1
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

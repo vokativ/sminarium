@@ -1,0 +1,692 @@
+#!/usr/bin/env python3
+"""review-triage: turn one owner-review capture directory into feedback items (docs/OWNER_REVIEW.md section 3).
+
+  scripts/review-triage <capture-dir> [--model small] [--delete-video] [--force] [--reuse-transcript] [--package P ...]
+                        [--anchor-offset SECONDS | --anchor-epoch EPOCH]
+
+<capture-dir> is what scripts/review-capture wrote: session.json (its "anchor_epoch" is the wall clock, in epoch seconds, of
+screen.mkv's t=0), screen.mkv, phone-logcat.txt (a phone review) and tablet-logcat.txt (a phone review's host, or a tablet review's own
+log; both `logcat -v threadtime -v epoch`), optionally
+host-events/<acp-session-id>.jsonl (one JSON object per line, "t" in epoch seconds). Steps:
+
+1. Transcription. screen.mkv's voice track goes through faster-whisper (int8, --model, default small) in ONE subprocess of the
+   python named by WHISPER_PYTHON (default ~/.local/opt/whisper-venv/bin/python; sys.executable is the fallback when that one
+   cannot import faster_whisper). The model must already be in the local cache or be a directory: this script never downloads.
+   The result is transcript.jsonl, {start_s, end_s, text} per line. No audio track, or a silent one, is said plainly and gives an
+   empty transcript (and no items). --reuse-transcript keeps an existing transcript.jsonl instead of transcribing again.
+2. Segments closer than 2 s are merged. Each becomes items/NNNN/ with item.json (id <dir-name>/NNNN, t_rel_s, t_utc = anchor +
+   start, screen = the last ActivityTaskManager `Displayed` line at that time in the reviewed device's own log (session.json
+   "device": tablet -> tablet-logcat.txt, else phone-logcat.txt; when it is missing the summary says so and screen stays null), said,
+   kind null, status open, acp_session_id, the evidence paths), frame.png (the frame at the segment start), clip.mkv (start-5 s ..
+   end+5 s, stream copy, clamped to the file), logcat.txt (both device logs, +-10 s, only lines of the two app packages, of the app's
+   log tags PhoneAgent/JobSessions, and of ActivityTaskManager) and,
+   when host-events/ exists, events.jsonl (the host events whose t is in the window).
+3. Every transcript phrase (each row of transcript.jsonl, NOT the merged items) gets phrases/NNNN.png (4 digits, 1-based, in order): one
+   frame at the phrase's midpoint, kept inside the file, same width cap as frame.png. A long monologue is one merged item but many
+   phrases, and the owner's rule (11 November 2026) is that the transcript is kept with an image for every phrase he said.
+   TRANSCRIPT.md lists them: per phrase a heading `## NNNN · <start>-<end> s · <HH:MM:SS> UTC` (UTC = anchor + start, an estimate
+   like every anchor time), the text and the image link. It is private like the capture: it never leaves private-artifacts/.
+4. FEEDBACK.md: one table row per item (id | t_utc | screen | said | kind | status). One summary line on stdout.
+5. TIMELINE.md (scripts/review_timeline.py): ONE sorted table of everything that was followed, with the wall clock (UTC), the video time, the
+   source (phone, tablet, login pty, host state, transcript) and the line: both devices' logcat (the app's tags, PbaDebug request lines,
+   crashes, screens; phone-logcat.txt and tablet-logcat.txt), debug-events.jsonl (the host's sign-in terminal and session, account and ACP
+   state, written live by review-capture) and every transcript phrase, so "he said X at 01:23" sits next to "the host answered 409" and
+   "agy printed Y". Everything in it passes the redaction again. The video time of a phrase is exact; of every other line it is wall time
+   minus the anchor, good to the stated bound. A capture without those files still gets a TIMELINE.md of what it has.
+   The stills and clips carry their own timer: frame.png, phrases/NNNN.png and clip.mkv have the video time and the wall time burned in at
+   the top (ffmpeg drawtext, "v 01:23.4  w 10:20:30.4Z  +/-2s"); a clip is re-encoded (x264) for that, a still is scaled and stamped.
+6. screen.mkv is always kept: --delete-video deletes nothing, it prints the manual `rm` command and whether every item has its frame.png and
+   clip.mkv and every phrase a non-empty phrases/NNNN.png, and why deleting is safe or not.
+
+Exit codes: 0 done; 1 some item or phrase evidence could not be extracted; 2 not a capture directory, or a usage problem (including
+items/ already present without --force, which would drop edited kind/status; --force also rebuilds phrases/); 3 (unused); 4 a tool is missing.
+Tools: ffmpeg and ffprobe on PATH (FFMPEG_BIN / FFPROBE_BIN override), WHISPER_PYTHON as above. No network, no adb.
+
+The clock anchor: every anchor is an ESTIMATE; the scrcpy pipeline has no exact wall-clock anchor. session.json "anchor_epoch" is
+review-capture's best estimate of screen.mkv's t=0 (the arrival of scrcpy's 'Recording started' line) and "anchor_error_bound_s" is the
+bound it states for that estimate (a stated bound, not a measurement; ANCHOR_ERROR_BOUND_S, 2 s, when the session lacks it). An
+anchor_epoch in session.json is enough to proceed; a session without one is REFUSED (exit 2). Every item.json carries t_error_bound_s (the
+bound), FEEDBACK.md says in its header that times are wall-clock estimates within it, and the summary line says 'anchor is an estimate
+(+/-Ns)'. The owner can still correct the estimate by hand: --anchor-offset <seconds> is added to it, --anchor-epoch <epoch> replaces it
+(the two are mutually exclusive); the summary line says when the anchor was corrected by hand.
+"""
+import argparse
+import bisect
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import review_timeline as tl  # noqa: E402  (the timeline, the redaction and the burned-in timer: shared with review-capture)
+
+DEFAULT_PACKAGES = ("com.vokativ.phoneagent.authlab", "com.vokativ.phoneagent.toolslab")
+# The app's own log lines carry a TAG, not the package name: review_timeline.APP_LOG_TAGS (PhoneAgent, JobSessions, and PbaDebug, the
+# review's debug lines); add a tag there when the app gets one.
+APP_LOG_TAGS = tl.APP_LOG_TAGS
+DEFAULT_WHISPER_PYTHON = "~/.local/opt/whisper-venv/bin/python"
+MERGE_GAP_S = 2.0
+CLIP_PAD_S = 5.0
+LOG_PAD_S = 10.0
+SILENCE_DB = -70.0
+FRAME_WIDTH = 720
+LOG_TIME = re.compile(r"^\s*(\d{9,11}\.\d+)\s")
+LOG_TAG = re.compile(r"\s[VDIWEFA]\s+(%s)\s*:" % "|".join(re.escape(tag) for tag in APP_LOG_TAGS))
+DISPLAYED = re.compile(r"Activity(?:Task)?Manager\s*:\s+Displayed\s+([^\s:]+)")
+MAX_VOLUME = re.compile(r"max_volume:\s*(-?inf|-?[\d.]+)\s*dB")
+ANCHOR_KEYS = ("anchor_epoch", "clock_anchor_epoch", "anchor_epoch_s")
+ANCHOR_ERROR_BOUND_S = 2.0  # the default stated bound of the anchor estimate, the same constant review-capture writes into session.json
+
+
+class ToolError(Exception):
+    """A tool the triage needs is missing or failed; the message is for the owner's terminal."""
+
+
+class Refused(Exception):
+    pass
+
+
+# --- pure functions -------------------------------------------------------------------------------------------------------
+
+def read_jsonl(path):
+    rows = []
+    for line in pathlib.Path(path).read_text(errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
+def parse_transcript(rows):
+    """[{start_s, end_s, text}] with numbers as floats, empty texts dropped, ordered by start."""
+    out = []
+    for row in rows:
+        text = " ".join(str(row.get("text", "")).split())
+        if not text:
+            continue
+        start = float(row["start_s"])
+        out.append({"start_s": start, "end_s": max(start, float(row.get("end_s", start))), "text": text})
+    return sorted(out, key=lambda s: (s["start_s"], s["end_s"]))
+
+
+def merge_segments(segments, gap=MERGE_GAP_S):
+    """Neighbours whose silence between them is shorter than `gap` seconds become one segment (texts joined with a space)."""
+    merged = []
+    for seg in sorted(segments, key=lambda s: (s["start_s"], s["end_s"])):
+        if merged and seg["start_s"] - merged[-1]["end_s"] < gap:
+            last = merged[-1]
+            last["end_s"] = max(last["end_s"], seg["end_s"])
+            last["text"] = f"{last['text']} {seg['text']}"
+        else:
+            merged.append(dict(seg))
+    return merged
+
+
+def clip_window(start, end, duration=None, pad=CLIP_PAD_S):
+    """(lo, hi) = start-pad .. end+pad clamped to 0 and, when the file length is known, to the file."""
+    lo = max(0.0, start - pad)
+    hi = end + pad
+    if duration is not None:
+        hi = min(hi, duration)
+        lo = min(lo, hi)
+    return lo, hi
+
+
+def frame_time(start, duration=None):
+    """The moment the frame is taken: the segment start, kept inside the file."""
+    if duration is not None and start >= duration:
+        return max(0.0, duration - 0.1)
+    return max(0.0, start)
+
+
+def utc_text(epoch):
+    return datetime.fromtimestamp(epoch, timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds") + "Z"
+
+
+def session_anchor(session):
+    for key in ANCHOR_KEYS:
+        value = session.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+    raise ValueError("session.json has no clock anchor (%s)" % " / ".join(ANCHOR_KEYS))
+
+
+def session_error_bound(session):
+    """The stated bound of the anchor estimate in seconds: session.json's anchor_error_bound_s, else ANCHOR_ERROR_BOUND_S."""
+    value = session.get("anchor_error_bound_s")
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0:
+        return float(value)
+    return ANCHOR_ERROR_BOUND_S
+
+
+class LogSource:
+    """One device's `logcat -v threadtime -v epoch` text: (epoch, line) per timestamped line; the rest (headers, wrapped lines) is dropped."""
+
+    def __init__(self, label, text):
+        self.label = label
+        self.entries = []
+        for line in text.splitlines():
+            match = LOG_TIME.match(line)
+            if match:
+                self.entries.append((float(match.group(1)), line))
+        self.times = [t for t, _ in self.entries]
+
+    def window(self, t0, t1, packages):
+        """Lines with t0 <= t <= t1 that mention one of the packages or ActivityTaskManager, or are logged under one of APP_LOG_TAGS."""
+        lo = bisect.bisect_left(self.times, t0)
+        hi = bisect.bisect_right(self.times, t1)
+        needles = tuple(packages) + ("ActivityTaskManager",)
+        return [line for _, line in self.entries[lo:hi] if any(n in line for n in needles) or LOG_TAG.search(line)]
+
+    def screens(self):
+        """[(epoch, component)] of every ActivityTaskManager `Displayed` line, in log order."""
+        out = []
+        for t, line in self.entries:
+            match = DISPLAYED.search(line)
+            if match:
+                out.append((t, match.group(1)))
+        return out
+
+
+def screen_at(screens, t):
+    """The component of the last Displayed line at or before t, else None."""
+    index = bisect.bisect_right([s[0] for s in screens], t)
+    return screens[index - 1][1] if index else None
+
+
+def event_time(row):
+    t = row.get("t")
+    if isinstance(t, bool) or not isinstance(t, (int, float)):
+        return None
+    return t / 1000.0 if t > 1e11 else float(t)
+
+
+def events_window(sessions, t0, t1):
+    """sessions: {acp session id: [event objects]}. -> (lines to write as JSONL, ids of the sessions that have events in the window)."""
+    lines, ids = [], []
+    for sid in sorted(sessions):
+        hit = False
+        for row in sessions[sid]:
+            t = event_time(row)
+            if t is not None and t0 <= t <= t1:
+                lines.append(json.dumps(row, ensure_ascii=False, sort_keys=True))
+                hit = True
+        if hit:
+            ids.append(sid)
+    return lines, ids
+
+
+def table_cell(value):
+    text = " ".join(str(value if value is not None else "").split())
+    return text.replace("|", "\\|")
+
+
+def feedback_md(name, items, bound=ANCHOR_ERROR_BOUND_S):
+    out = [f"# Feedback: {name}", "",
+           "One row per item; the frames, clips and logs are in items/NNNN/. kind: confusion|bug|wording|wish|praise.", "",
+           f"Times are wall-clock estimates, good to +/-{bound:g} s (the stated bound of the clock anchor, not a measurement).", "",
+           "| id | t_utc | screen | said | kind | status |", "|---|---|---|---|---|---|"]
+    for item in items:
+        out.append("| " + " | ".join(table_cell(item[k]) for k in ("id", "t_utc", "screen", "said", "kind", "status")) + " |")
+    return "\n".join(out) + "\n"
+
+
+def phrase_name(number):
+    return f"{number:04d}"
+
+
+def phrase_frame_time(seg, duration=None):
+    """The moment a phrase's frame is taken: the midpoint of the phrase, kept inside the file."""
+    return frame_time((seg["start_s"] + seg["end_s"]) / 2, duration)
+
+
+def transcript_md(name, phrases, anchor, bound=ANCHOR_ERROR_BOUND_S, missing=()):
+    """TRANSCRIPT.md: every phrase (unmerged, in order) with its time, text and frame. `missing` = phrase numbers whose frame was not extracted."""
+    out = [f"# Transcript: {name}", "",
+           "Private: never leaves private-artifacts/.", "",
+           "One section per phrase, with the frame at its midpoint (phrases/NNNN.png).", "",
+           f"Times are wall-clock estimates, good to +/-{bound:g} s (the stated bound of the clock anchor, not a measurement).", ""]
+    for number, seg in enumerate(phrases, 1):
+        start, end = round(seg["start_s"], 2), round(seg["end_s"], 2)
+        clock = utc_text(anchor + seg["start_s"])[11:19]
+        out += [f"## {phrase_name(number)} · {start:g}-{end:g} s · {clock} UTC", "", seg["text"], ""]
+        out += ["(frame missing)" if number in missing else f"![](phrases/{phrase_name(number)}.png)", ""]
+    return "\n".join(out)
+
+
+def screen_log_name(session):
+    """The log the Displayed timeline comes from: the reviewed device's own (session.json "device": tablet -> tablet-logcat.txt, else phone)."""
+    return "tablet-logcat.txt" if session.get("device") == "tablet" else "phone-logcat.txt"
+
+
+def summary_line(name, items, words, missing_screen_log=None, anchor_note=None, anchor_bound=None):
+    screens = {item["screen"] for item in items if item["screen"]}
+    tail = ""
+    if anchor_bound is not None:
+        tail += f", anchor is an estimate (+/-{anchor_bound:g}s)"
+    if anchor_note:
+        tail += f", {anchor_note}"
+    if missing_screen_log:
+        tail += f", {missing_screen_log} is missing so no item has a screen"
+    return f"review-triage: {name}: {len(items)} items, {len(screens)} screens seen, {words} transcript words{tail}"
+
+
+def is_capture_dir(path):
+    path = pathlib.Path(path)
+    return path.is_dir() and (path / "session.json").is_file() and (path / "screen.mkv").is_file()
+
+
+def verify_items(capture, items):
+    """Raise Refused unless there is at least one item and every item has a non-empty frame.png and clip.mkv."""
+    if not items:
+        raise Refused("no item was written, so screen.mkv is the only copy of the review")
+    for item in items:
+        for name in ("frame.png", "clip.mkv"):
+            path = capture / "items" / item["id"].rsplit("/", 1)[1] / name
+            if not path.is_file() or path.stat().st_size == 0:
+                raise Refused(f"{item['id']}/{name} is missing or empty")
+
+
+def verify_phrases(capture, count):
+    """Raise Refused unless each of the `count` phrases has a non-empty phrases/NNNN.png."""
+    for number in range(1, count + 1):
+        name = f"phrases/{phrase_name(number)}.png"
+        path = capture / name
+        if not path.is_file() or path.stat().st_size == 0:
+            raise Refused(f"{name} is missing or empty")
+
+
+# --- the tools (everything that starts a process) -------------------------------------------------------------------------
+
+class Tools:
+    def __init__(self, env=None):
+        self.env = os.environ if env is None else env
+        self.stamp = None  # (anchor epoch, error bound) once known: frames and clips then carry their video time and wall time
+
+    def _bin(self, name, override):
+        path = self.env.get(override) or shutil.which(name, path=self.env.get("PATH"))
+        if not path:
+            raise ToolError(f"{name} not found on PATH (set {override} to its full path)")
+        return path
+
+    def _run(self, cmd, **kw):
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=dict(self.env), **kw)
+        except FileNotFoundError as e:
+            raise ToolError(f"cannot start {cmd[0]}: {e}")
+
+    def duration(self, video):
+        """Seconds, or None when ffprobe cannot tell (a file that was not finalised)."""
+        done = self._run([self._bin("ffprobe", "FFPROBE_BIN"), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)])
+        try:
+            return float(done.stdout.strip().splitlines()[0])
+        except (ValueError, IndexError):
+            return None
+
+    def audio_state(self, video):
+        """'ok', 'missing' (no audio stream) or 'silent' (the loudest sample is below SILENCE_DB)."""
+        done = self._run([self._bin("ffprobe", "FFPROBE_BIN"), "-v", "error", "-select_streams", "a",
+                          "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(video)])
+        if "audio" not in done.stdout:
+            return "missing"
+        done = self._run([self._bin("ffmpeg", "FFMPEG_BIN"), "-nostats", "-i", str(video), "-vn", "-af", "volumedetect", "-f", "null", "-"])
+        match = MAX_VOLUME.search(done.stderr)
+        if not match or match.group(1) == "-inf" or float(match.group(1)) < SILENCE_DB:
+            return "silent"
+        return "ok"
+
+    def whisper_python(self):
+        """The python that can import faster_whisper: WHISPER_PYTHON (default the venv), else sys.executable. ToolError if neither."""
+        wanted = os.path.expanduser(self.env.get("WHISPER_PYTHON") or DEFAULT_WHISPER_PYTHON)
+        tried = []
+        for candidate in (wanted, sys.executable):
+            if candidate in tried:
+                continue
+            tried.append(candidate)
+            if not os.access(candidate, os.X_OK):
+                print(f"review-triage: warning: {candidate} does not exist", file=sys.stderr)
+                continue
+            done = self._run([candidate, "-c", "import faster_whisper"], timeout=120)
+            if done.returncode == 0:
+                if candidate != wanted:
+                    print(f"review-triage: warning: faster_whisper is not importable in {wanted}; using {candidate}", file=sys.stderr)
+                return candidate
+            print(f"review-triage: warning: faster_whisper is not importable in {candidate}", file=sys.stderr)
+        raise ToolError("faster-whisper is importable in neither " + " nor ".join(tried) +
+                        "; install it into the venv (see docs/OWNER_REVIEW.md) or set WHISPER_PYTHON")
+
+    def transcribe(self, video, model):
+        """[{start_s, end_s, text}] from the voice track. One subprocess of this very script in worker mode, offline."""
+        python = self.whisper_python()
+        out = pathlib.Path(str(video) + ".transcript.tmp")
+        env = dict(self.env, HF_HUB_OFFLINE="1", REVIEW_TRIAGE_FFMPEG=self._bin("ffmpeg", "FFMPEG_BIN"))
+        try:
+            done = subprocess.run([python, os.path.abspath(__file__), "--transcribe-worker", str(video), str(out), model],
+                                  capture_output=True, text=True, errors="replace", env=env)
+            if done.returncode != 0:
+                raise ToolError("transcription failed: " + (done.stderr.strip().splitlines() or ["no message"])[-1])
+            return read_jsonl(out)
+        finally:
+            out.unlink(missing_ok=True)
+
+    def frame(self, video, t, out):
+        scaled = f"scale='min({FRAME_WIDTH},iw)':-2" if self.stamp is None else tl.still_filter(FRAME_WIDTH, t, *self.stamp)
+        done = self._run([self._bin("ffmpeg", "FFMPEG_BIN"), "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", str(video),
+                          "-frames:v", "1", "-vf", scaled, str(out)])
+        if done.returncode != 0 or not pathlib.Path(out).is_file():
+            raise ToolError("ffmpeg could not take the frame: " + (done.stderr.strip().splitlines() or ["no message"])[-1])
+
+    def clip(self, video, lo, hi, out):
+        # A clip with the timer burned in is re-encoded (a stream copy cannot carry text); the voice track too (ffmpeg 8 with -ss, a re-encoded video
+        # and a copied audio track left the video starting at the cut time: a 5 s clip came out 9 s long). Without a stamp it stays a stream copy.
+        codec = ["-c", "copy"] if self.stamp is None else ["-vf", tl.clip_filter(lo, *self.stamp), "-c:v", "libx264", "-preset", "veryfast",
+                                                          "-crf", "28", "-pix_fmt", "yuv420p", "-c:a", "libopus", "-b:a", "32k"]
+        done = self._run([self._bin("ffmpeg", "FFMPEG_BIN"), "-y", "-v", "error", "-ss", f"{lo:.3f}", "-i", str(video),
+                          "-t", f"{hi - lo:.3f}", *codec, str(out)])
+        if done.returncode != 0 or not pathlib.Path(out).is_file():
+            raise ToolError("ffmpeg could not cut the clip: " + (done.stderr.strip().splitlines() or ["no message"])[-1])
+
+
+def transcribe_worker(argv):
+    """Runs under WHISPER_PYTHON: video, output path, model. Local files only; a model that is not cached is a plain message.
+    The voice track is decoded here with ffmpeg (16 kHz mono float32) and handed to faster-whisper as an array: faster-whisper's own
+    decoder calls PyAV with `metadata_errors`, which PyAV 19 removed (11 November 2026: 'open() got an unexpected keyword argument')."""
+    video, out, model = argv
+    import numpy
+    from faster_whisper import WhisperModel
+    try:
+        engine = WhisperModel(model, device="cpu", compute_type="int8", local_files_only=True)
+    except Exception as e:  # faster-whisper raises library-specific errors for a missing local model
+        print(f"model {model!r} is not in the local cache and this script never downloads ({type(e).__name__}); "
+              f"fetch it once yourself or pass --model <directory>", file=sys.stderr)
+        return 4
+    decoded = subprocess.run([os.environ.get("REVIEW_TRIAGE_FFMPEG") or "ffmpeg", "-v", "error", "-i", video, "-map", "0:a:0", "-ac", "1",
+                              "-ar", "16000", "-f", "f32le", "-"], capture_output=True)
+    if decoded.returncode != 0:
+        print("ffmpeg could not decode the voice track: " + (decoded.stderr.decode("utf-8", "replace").strip().splitlines() or ["no message"])[-1],
+              file=sys.stderr)
+        return 5
+    segments, _ = engine.transcribe(numpy.frombuffer(decoded.stdout, dtype=numpy.float32), vad_filter=True)
+    with open(out, "w") as f:
+        for seg in segments:
+            f.write(json.dumps({"start_s": round(seg.start, 2), "end_s": round(seg.end, 2), "text": seg.text.strip()}, ensure_ascii=False) + "\n")
+    return 0
+
+
+# --- the triage ------------------------------------------------------------------------------------------------------------
+
+def load_events(capture):
+    sessions = {}
+    folder = capture / "host-events"
+    if folder.is_dir():
+        for path in sorted(folder.glob("*.jsonl")):
+            sessions[path.stem] = read_jsonl(path)
+    return folder.is_dir(), sessions
+
+
+def build_item(capture, number, seg, ctx, tools):
+    """Write items/NNNN/ for one merged segment. Returns (item, [evidence error texts])."""
+    name = f"{number:04d}"
+    folder = capture / "items" / name
+    folder.mkdir(parents=True)
+    video = capture / "screen.mkv"
+    start, end, duration = seg["start_s"], seg["end_s"], ctx["duration"]
+    t_utc = ctx["anchor"] + start
+    errors = []
+
+    for label, action in (
+        ("frame", lambda: tools.frame(video, frame_time(start, duration), folder / "frame.png")),
+        ("clip", lambda: tools.clip(video, *clip_window(start, end, duration), folder / "clip.mkv")),
+    ):
+        try:
+            action()
+        except ToolError as e:
+            errors.append(f"{label}: {e}")
+
+    w0, w1 = t_utc - LOG_PAD_S, ctx["anchor"] + end + LOG_PAD_S
+    log_lines = [f"[{log.label}] {ctx['redact'](line)}" for log in ctx["logs"] for line in log.window(w0, w1, ctx["packages"])]
+    if ctx["logs"]:
+        (folder / "logcat.txt").write_text("\n".join(log_lines) + ("\n" if log_lines else ""))
+    acp = None
+    if ctx["has_events"]:
+        e0, e1 = t_utc - CLIP_PAD_S, ctx["anchor"] + end + CLIP_PAD_S
+        event_lines, acp_ids = events_window(ctx["events"], e0, e1)
+        (folder / "events.jsonl").write_text("\n".join(event_lines) + ("\n" if event_lines else ""))
+        acp = acp_ids[0] if acp_ids else None
+
+    evidence = {key: f"items/{name}/{file}" for key, file in
+                (("frame", "frame.png"), ("clip", "clip.mkv"), ("logcat", "logcat.txt"), ("events", "events.jsonl"))
+                if (folder / file).is_file()}
+    item = {
+        "id": f"{capture.name}/{name}",
+        "t_rel_s": round(start, 2),
+        "end_rel_s": round(end, 2),
+        "t_utc": utc_text(t_utc),
+        "t_error_bound_s": ctx["bound"],
+        "screen": screen_at(ctx["screens"], t_utc),
+        "acp_session_id": acp,
+        "said": seg["text"],
+        "kind": None,
+        "status": "open",
+        "evidence": evidence,
+    }
+    if errors:
+        item["evidence_errors"] = errors
+    (folder / "item.json").write_text(json.dumps(item, indent=2, ensure_ascii=False) + "\n")
+    return item, errors
+
+
+def build_phrases(capture, phrases, ctx, tools):
+    """Write phrases/NNNN.png, one frame per transcript phrase. Returns [(phrase number, error text)] for the frames that failed."""
+    errors = []
+    if not phrases:
+        return errors
+    folder = capture / "phrases"
+    folder.mkdir(parents=True)
+    for number, seg in enumerate(phrases, 1):
+        try:
+            tools.frame(capture / "screen.mkv", phrase_frame_time(seg, ctx["duration"]), folder / f"{phrase_name(number)}.png")
+        except ToolError as e:
+            errors.append((number, f"frame: {e}"))
+    return errors
+
+
+LOG_HISTORY_S = 5  # logcat starts with a dump of its buffer: lines older than the capture (minus this margin for the clocks) are history
+
+
+def timeline_events(capture, anchor, packages, redactor, phrases, since=None, offsets=None):
+    """([events], [notes]) for TIMELINE.md: the app's lines of both logcat files, the polled sources of debug-events.jsonl, and the
+    transcript phrases; every text through `redactor` once more (a capture from before the redaction existed holds raw logcat)."""
+    events, notes = [], []
+    for label in ("phone", "tablet"):
+        path = capture / f"{label}-logcat.txt"
+        if not path.is_file():
+            continue
+        shift = ((offsets or {}).get(label) or {}).get("offset_s") or 0.0  # the device's clock onto the workstation's (review-capture measured it)
+        for line in path.read_text(errors="replace").splitlines():
+            event = tl.logcat_event(label, line, packages, redactor.line, shift)
+            if event is not None and (since is None or event["t"] >= since - LOG_HISTORY_S):
+                events.append(event)
+    polled = capture / "debug-events.jsonl"
+    if polled.is_file():
+        rows = tl.read_events(polled)
+        events += [dict(row, text=tl.cut(redactor.line(row["text"]))) for row in rows]
+    else:
+        notes.append("No debug-events.jsonl: the host's session files were not followed in this capture (an older capture, or the host could not be read).")
+    redacted = [dict(phrase, text=redactor.line(phrase["text"])) for phrase in phrases]
+    events += tl.transcript_events(redacted, anchor)
+    return events, notes
+
+
+def triage(capture, tools, model="small", packages=None, force=False, reuse_transcript=False, delete_video=False,
+           anchor_offset=None, anchor_epoch=None, redactor=None, shots=None):
+    """Run the triage of one capture directory. Returns (exit code, summary line or None). Messages go to stderr."""
+    capture = pathlib.Path(capture).resolve()
+
+    def say(text):
+        print(f"review-triage: {text}", file=sys.stderr)
+
+    if not is_capture_dir(capture):
+        say(f"{capture} is not a capture directory (it needs session.json and screen.mkv)")
+        return 2, None
+    if anchor_offset is not None and anchor_epoch is not None:
+        say("--anchor-offset and --anchor-epoch cannot be combined")
+        return 2, None
+    try:
+        session = json.loads((capture / "session.json").read_text())
+        if anchor_epoch is not None:
+            anchor = float(anchor_epoch)
+        else:
+            anchor = session_anchor(session)
+    except (ValueError, OSError) as e:
+        say(f"session.json is unusable: {e}")
+        return 2, None
+    bound = session_error_bound(session)
+    try:
+        redactor = redactor or tl.Redactor()
+    except tl.RedactionUnavailable as e:
+        say(f"{e}: TIMELINE.md must not be written unredacted, so nothing was done")
+        return 4, None
+    anchor_note = None
+    if anchor_epoch is not None:
+        anchor_note = "anchor set by hand (--anchor-epoch)"
+    elif anchor_offset is not None:
+        anchor += float(anchor_offset)
+        anchor_note = f"anchor corrected by hand ({float(anchor_offset):+g} s)"
+    tools.stamp = (anchor, bound)  # frames and clips carry their own timer (video time and wall time), with the anchor as corrected by hand
+    items_dir = capture / "items"
+    if items_dir.exists() and any(items_dir.iterdir()):
+        if not force:
+            say("items/ already exists; --force rebuilds it and drops the kind/status edits in it")
+            return 2, None
+        shutil.rmtree(items_dir)
+    shutil.rmtree(capture / "phrases", ignore_errors=True)
+
+    video = capture / "screen.mkv"
+    transcript_path = capture / "transcript.jsonl"
+    try:
+        if reuse_transcript and transcript_path.is_file():
+            rows = read_jsonl(transcript_path)
+        else:
+            state = tools.audio_state(video)
+            if state == "ok":
+                rows = tools.transcribe(video, model)
+            else:
+                say("screen.mkv has " + ("no audio track" if state == "missing" else "a silent audio track") +
+                    "; the transcript stays empty and there will be no items (the screenshots in screenshots/ remain)")
+                rows = []
+        segments = parse_transcript(rows)
+        transcript_path.write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in segments))
+        duration = tools.duration(video)
+    except ToolError as e:
+        say(str(e))
+        return 4, None
+    if duration is None:
+        say("screen.mkv has no readable length; clips are not clamped to its end")
+
+    packages = tuple(packages or session.get("packages") or DEFAULT_PACKAGES)
+    logs = []
+    # A phone review captures both logs; a tablet review only its own, so a missing phone log is expected there, not a warning; a phone review
+    # against a fake host (--host-log) has no tablet log either.
+    expected = ("tablet",) if session.get("device") == "tablet" else ("phone",) if (session.get("debug_log") or {}).get("host_log") else ("phone", "tablet")
+    for label in expected:
+        path = capture / f"{label}-logcat.txt"
+        if path.is_file():
+            logs.append(LogSource(label, path.read_text(errors="replace")))
+        else:
+            say(f"{path.name} is missing; the items have no {label} log lines")
+    screen_log = screen_log_name(session)
+    screen_source = next((log for log in logs if f"{log.label}-logcat.txt" == screen_log), None)
+    missing_screen_log = None if screen_source else screen_log
+    has_events, events = load_events(capture)
+    ctx = {"anchor": anchor, "bound": bound, "duration": duration, "packages": packages, "logs": logs, "has_events": has_events,
+           "events": events, "screens": screen_source.screens() if screen_source else [], "redact": redactor.line}
+
+    items, failures = [], []
+    for number, seg in enumerate(merge_segments(segments), 1):
+        item, errors = build_item(capture, number, seg, ctx, tools)
+        items.append(item)
+        failures.extend(f"{item['id']}: {e}" for e in errors)
+    (capture / "FEEDBACK.md").write_text(feedback_md(capture.name, items, bound))
+    phrase_errors = build_phrases(capture, segments, ctx, tools)
+    (capture / "TRANSCRIPT.md").write_text(transcript_md(capture.name, segments, anchor, bound, {n for n, _ in phrase_errors}))
+    failures.extend(f"phrases/{phrase_name(n)}.png: {e}" for n, e in phrase_errors)
+    started = session.get("record_started_epoch")
+    offsets = (session.get("debug_log") or {}).get("clock_offsets") if isinstance(session.get("debug_log"), dict) else None
+    events, notes = timeline_events(capture, anchor, packages, redactor, segments,
+                                    float(started) if isinstance(started, (int, float)) and not isinstance(started, bool) else None,
+                                    offsets if isinstance(offsets, dict) else None)
+    (capture / "TIMELINE.md").write_text(tl.render_timeline(capture.name, events, anchor, bound, duration, notes))
+    for failure in failures:
+        say("evidence missing: " + failure)
+
+    shots_line, shots_code, has_shots = None, 0, bool(shots) or (shots is None and (capture / "shots").is_dir())
+    if has_shots:
+        try:
+            import review_shots_post as shots_post
+            shots_code, shots_line = shots_post.process(capture, env=getattr(tools, "env", None), anchor=anchor,
+                                                        say=lambda text: print(f"review-triage: shots: {text}", file=sys.stderr))
+        except Exception as e:  # the screenshots are an add-on: the items and the timeline are already written
+            say(f"the sign-in screenshots could not be made ({type(e).__name__}); run scripts/review-shots process {capture} by hand")
+            shots_code = 1
+        if shots_line:
+            print(shots_line)
+
+    if delete_video:  # never deleted by this tool: the owner decides, with the command and the reasons below
+        say(f"--delete-video no longer deletes anything; screen.mkv is kept. To delete it yourself: rm {video}")
+        say("safe only when: every item has frame.png and clip.mkv, every phrase has phrases/NNNN.png, the sign-in screenshots are all accepted "
+            "(review-shots approve) and the transcript will not change again")
+        say("not safe when: you may still retake a shot or correct the transcript (request numbers S01, S02 … are reassigned from it, so an old "
+            "decision can name another request), or when something failed: the video is the only recovery evidence")
+        try:
+            if failures:
+                raise Refused("some evidence could not be extracted")
+            verify_items(capture, items)
+            verify_phrases(capture, len(segments))
+            say("checked now: every item and phrase has its picture")
+        except Refused as e:
+            say(f"not safe now: {e}")
+    return (1 if failures or shots_code else 0), summary_line(capture.name, items, sum(len(s["text"].split()) for s in segments),
+                                                              missing_screen_log, anchor_note, bound)
+
+
+def main(argv=None, tools=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["--transcribe-worker"]:
+        return transcribe_worker(argv[1:])
+    parser = argparse.ArgumentParser(prog="review-triage", description="Turn an owner-review capture directory into feedback items.")
+    parser.add_argument("dir", help="capture directory (session.json, screen.mkv, ...)")
+    parser.add_argument("--model", default=os.environ.get("WHISPER_MODEL", "small"),
+                        help="faster-whisper model name (must be cached locally) or a model directory (default small)")
+    parser.add_argument("--package", action="append", help="app package to keep in logcat.txt, repeatable (default: the two frozen packages)")
+    parser.add_argument("--delete-video", action="store_true", help="print the command to delete screen.mkv by hand and the reasons it is safe or not (never deletes it)")
+    parser.add_argument("--force", action="store_true", help="rebuild items/ and phrases/ when they already exist")
+    parser.add_argument("--reuse-transcript", action="store_true", help="keep an existing transcript.jsonl instead of transcribing again")
+    parser.add_argument("--shots", action="store_true", help="also run review-shots process (the default when the capture has a shots/ directory, i.e. it ran with --shots)")
+    parser.add_argument("--no-shots", action="store_true", help="do not run review-shots process")
+    fix = parser.add_mutually_exclusive_group()
+    fix.add_argument("--anchor-offset", type=float, metavar="SECONDS",
+                     help="hand correction: add this many seconds to session.json's anchor estimate")
+    fix.add_argument("--anchor-epoch", type=float, metavar="EPOCH",
+                     help="hand correction: use this wall clock (epoch seconds) as screen.mkv's t=0 instead of session.json's anchor estimate")
+    args = parser.parse_args(argv)
+    code, line = triage(args.dir, tools or Tools(), model=args.model, packages=args.package, force=args.force,
+                        reuse_transcript=args.reuse_transcript, delete_video=args.delete_video,
+                        anchor_offset=args.anchor_offset, anchor_epoch=args.anchor_epoch, shots=False if args.no_shots else (True if args.shots else None))
+    if line:
+        print(line)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

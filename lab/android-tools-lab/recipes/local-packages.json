@@ -1,0 +1,525 @@
+{
+  "packages": {
+    "libandroid-complex-math": {
+      "architecture": "aarch64",
+      "build_log": "recipes/logs/libandroid-complex-math.build.log.gz",
+      "build_log_sha256": "f57db881c77dfb8f8fbdbca4654dc2898873ca80127a806a1e2ca329cedbef74",
+      "builder_image": "ghcr.io/termux/package-builder@sha256:44999857244619e25bc8e3427904a16d36cc0c0e087704af039e5bdf94814ac9",
+      "built_against": {},
+      "depends": "",
+      "elfs": [
+        {
+          "align_16k": true,
+          "needed": [
+            "libm.so",
+            "libc.so"
+          ],
+          "path": "lib/libandroid-complex-math.so"
+        }
+      ],
+      "filename": "libandroid-complex-math_0.2_aarch64.deb",
+      "recipe": "termux-packages/packages/libandroid-complex-math/build.sh",
+      "recipe_sha256": "4568b053fe3e34ca4a90693f9caefeddf9b148376d9257117f59402f51b7b775",
+      "sha256": "38c72c18544ab2ab085a3f47459bdd521181788d924504bc75a30ea974ac1788",
+      "size": 9772,
+      "termux_packages_commit": "e71e4cd408f82f53ff0063be22745f6495357f60",
+      "version": "0.2"
+    },
+    "libandroid-utimes": {
+      "architecture": "aarch64",
+      "build_log": "recipes/logs/libandroid-utimes.build.log.gz",
+      "build_log_sha256": "c7eae61cb2d3eb0f7aadc87a676a8608d4168cc746b7420ddccf495ec135f47a",
+      "builder_image": "ghcr.io/termux/package-builder@sha256:44999857244619e25bc8e3427904a16d36cc0c0e087704af039e5bdf94814ac9",
+      "built_against": {},
+      "depends": "",
+      "elfs": [
+        {
+          "align_16k": true,
+          "needed": [
+            "libc.so"
+          ],
+          "path": "lib/libandroid-utimes.so"
+        }
+      ],
+      "filename": "libandroid-utimes_0.4_aarch64.deb",
+      "recipe": "termux-packages/packages/libandroid-utimes/build.sh",
+      "recipe_sha256": "13b98aae89ccce386c278da9df83960449f809f99de31459cc6e80ec86f0bdbf",
+      "sha256": "081be0c80584dea601e3ca8fb25f19a9f9bc620b560785b252c420aa092039da",
+      "size": 3184,
+      "termux_packages_commit": "e71e4cd408f82f53ff0063be22745f6495357f60",
+      "version": "0.4"
+    },
+    "libwebp": {
+      "architecture": "aarch64",
+      "build_log": "recipes/logs/libwebp.build.log.gz",
+      "build_log_sha256": "aedc734b32ec0c6ed3478d4beac6f2c20c21bf3cb92c0fa3e25764033312506a",
+      "builder_image": "ghcr.io/termux/package-builder@sha256:44999857244619e25bc8e3427904a16d36cc0c0e087704af039e5bdf94814ac9",
+      "built_against": {
+        "giflib": "6.1.3",
+        "giflib-utils": "6.1.3",
+        "libc++": "30",
+        "libjpeg-turbo": "3.2.0",
+        "libjpeg-turbo-progs": "3.2.0",
+        "liblzma": "5.8.4",
+        "libpng": "1.6.59",
+        "libtiff": "4.7.2",
+        "libtiff-utils": "4.7.2",
+        "pzstd": "1.5.7-1",
+        "xz-utils": "5.8.4",
+        "zlib": "1.3.2",
+        "zstd": "1.5.7-1"
+      },
+      "depends": "giflib, libjpeg-turbo, libpng, libtiff, zlib",
+      "elfs": [
+        {
+          "align_16k": true,
+          "needed": [
+            "libwebpdemux.so",
+            "libwebp.so",
+            "libsharpyuv.so",
+            "libc.so",
+            "libpng16.so",
+            "libjpeg.so.8",
+            "libtiff.so"
+          ],
+          "path": "bin/cwebp"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libwebpdemux.so",
+            "libpng16.so",
+            "libwebp.so",
+            "libc.so"
+          ],
+          "path": "bin/dwebp"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libwebpmux.so",
+            "libgif.so.7",
+            "libwebp.so",
+            "libsharpyuv.so",
+            "libc.so"
+          ],
+          "path": "bin/gif2webp"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libwebpmux.so",
+            "libwebpdemux.so",
+            "libpng16.so",
+            "libjpeg.so.8",
+            "libtiff.so",
+            "libwebp.so",
+            "libsharpyuv.so",
+            "libc.so"
+          ],
+          "path": "bin/img2webp"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libwebp.so",
+            "libc.so"
+          ],
+          "path": "bin/webpinfo"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libwebpmux.so",
+            "libwebp.so",
+            "libc.so"
+          ],
+          "path": "bin/webpmux"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libm.so",
+            "libc.so"
+          ],
+          "path": "lib/libsharpyuv.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libsharpyuv.so",
+            "libm.so",
+            "libc.so"
+          ],
+          "path": "lib/libwebp.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libc.so"
+          ],
+          "path": "lib/libwebpdecoder.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libwebp.so",
+            "libc.so"
+          ],
+          "path": "lib/libwebpdemux.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libwebp.so",
+            "libc.so"
+          ],
+          "path": "lib/libwebpmux.so"
+        }
+      ],
+      "filename": "libwebp_1.6.0-rc1+really1.6.0-0_aarch64.deb",
+      "recipe": "termux-packages/packages/libwebp/build.sh",
+      "recipe_sha256": "30a8e4e53d64a8c2c995a34715296ddd174ffa656fdb15ede6e4dfe213154abf",
+      "sha256": "7734f299f6b932bc2688fc64fa89c3ee4b39339d3d35b1c90329bee9f9ba1abe",
+      "size": 330144,
+      "termux_packages_commit": "e71e4cd408f82f53ff0063be22745f6495357f60",
+      "version": "1.6.0-rc1+really1.6.0-0"
+    },
+    "python-cffi": {
+      "architecture": "aarch64",
+      "build_log": "recipes/logs/python-cffi.build.log.gz",
+      "build_log_sha256": "283a08ca39a5d7e2a4e8cb85f41a43486e58cefe5e2aae15217020dcfaed98f4",
+      "builder_image": "ghcr.io/termux/package-builder@sha256:44999857244619e25bc8e3427904a16d36cc0c0e087704af039e5bdf94814ac9",
+      "built_against": {
+        "brotli": "1.2.0",
+        "bzip2": "1.0.8-8",
+        "ca-certificates": "1:2026.09.25",
+        "ca-certificates-java": "1:2026.09.25",
+        "fontconfig": "2.18.3",
+        "fontconfig-utils": "2.18.3",
+        "freetype": "2.15.0",
+        "gdbm": "1.26-1",
+        "libandroid-posix-semaphore": "0.1-4",
+        "libandroid-support": "29-1",
+        "libbz2": "1.0.8-8",
+        "libc++": "30",
+        "libcrypt": "0.2-6",
+        "libexpat": "2.9.0",
+        "libffi": "3.8.0",
+        "liblzma": "5.8.4",
+        "libpng": "1.6.59",
+        "libsqlite": "3.54.0",
+        "libsqlite-tcl": "3.54.0",
+        "libx11": "1.8.13-1",
+        "libxau": "1.0.12-2",
+        "libxcb": "1.17.0-1",
+        "libxdmcp": "1.1.5-2",
+        "libxext": "1.3.7",
+        "libxft": "2.3.9-1",
+        "libxrender": "0.9.12-1",
+        "libxss": "1.2.5",
+        "ncurses": "6.6.20260307+really6.5.20250830",
+        "ncurses-ui-libs": "6.6.20260307+really6.5.20250830",
+        "ncurses-ui-libs-static": "6.6.20260307+really6.5.20250830",
+        "ncurses-utils": "6.6.20260307+really6.5.20250830",
+        "openssl": "1:3.6.5",
+        "openssl-tool": "1:3.6.5",
+        "python": "3.14.6-1",
+        "python-ensurepip-wheels": "3.14.6-1",
+        "python-pip": "26.2.1",
+        "python-tkinter": "3.14.6-1",
+        "python-xcbgen": "1.17.0-3",
+        "pzstd": "1.5.7-1",
+        "readline": "8.3.6",
+        "sqlite": "3.54.0",
+        "tcl": "8.6.16",
+        "tk": "8.6.14-1",
+        "ttf-dejavu": "2.37-8",
+        "xcb-proto": "1.17.0-3",
+        "xorg-util-macros": "1.20.2",
+        "xorgproto": "2026.1",
+        "xtrans": "1.6.0",
+        "xz-utils": "5.8.4",
+        "zlib": "1.3.2",
+        "zstd": "1.5.7-1"
+      },
+      "depends": "libffi, python, python-pip",
+      "elfs": [
+        {
+          "align_16k": true,
+          "needed": [
+            "libandroid-support.so",
+            "libpython3.14.so",
+            "libffi.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/_cffi_backend.cpython-314-aarch64-linux-android.so"
+        }
+      ],
+      "filename": "python-cffi_2.1.1_aarch64.deb",
+      "recipe": "recipes/python-cffi/build.sh",
+      "recipe_sha256": "611e399c28386704ed17d30a8edb51d0dd69c0e2f49d75214bbbaacc10acdbd7",
+      "sha256": "48100f878d3f7da7d2dde76d80d0a55da7d3fc88c3762099c3dee61b26c56567",
+      "size": 135552,
+      "termux_packages_commit": "e71e4cd408f82f53ff0063be22745f6495357f60",
+      "version": "2.1.1"
+    },
+    "python-matplotlib": {
+      "architecture": "aarch64",
+      "build_log": "recipes/logs/python-matplotlib.build.log.gz",
+      "build_log_sha256": "579ba65fcbcc4f0c331acd7fa4a0571894ddcad0a3cb2ce3a3fa706fe6173619",
+      "builder_image": "ghcr.io/termux/package-builder@sha256:44999857244619e25bc8e3427904a16d36cc0c0e087704af039e5bdf94814ac9",
+      "built_against": {
+        "aom-tools": "3.15.2",
+        "attr": "2.6.0",
+        "bash": "5.3.20",
+        "binutils": "2.47",
+        "binutils-cross": "2.47",
+        "blas-openblas": "0.3.34",
+        "blk-utils": "2.42.4",
+        "boost": "1:1.91.0",
+        "boost-headers": "1:1.91.0",
+        "brotli": "1.2.0",
+        "bzip2": "1.0.8-8",
+        "ca-certificates": "1:2026.09.25",
+        "ca-certificates-java": "1:2026.09.25",
+        "coreutils": "9.12",
+        "curl": "8.23.0",
+        "dash": "0.5.13.5",
+        "dialog": "1.3-20260721-0",
+        "diffutils": "3.12-2",
+        "eigen": "5.0.1",
+        "fdisk": "2.42.4",
+        "findutils": "4.11.0",
+        "fontconfig": "2.18.3",
+        "fontconfig-utils": "2.18.3",
+        "freetype": "2.15.0",
+        "fribidi": "1.0.17",
+        "g-ir-scanner": "1.86.0-2",
+        "gawk": "5.4.1",
+        "gdbm": "1.26-1",
+        "giflib": "6.1.3",
+        "giflib-utils": "6.1.3",
+        "glib": "2.90.1",
+        "glib-cross": "2.90.1",
+        "gobject-introspection": "1.86.0-2",
+        "grep": "3.12-3",
+        "gzip": "1.15",
+        "harfbuzz": "14.6.0",
+        "harfbuzz-icu": "14.6.0",
+        "harfbuzz-utils": "14.6.0",
+        "iconv": "1.19",
+        "icu-devtools": "78.3",
+        "ldd": "0.3-2",
+        "less": "710",
+        "libacl": "2.4.0",
+        "libandroid-execinfo": "0.1-3",
+        "libandroid-glob": "0.6-3",
+        "libandroid-posix-semaphore": "0.1-4",
+        "libandroid-selinux": "14.0.0.11-1",
+        "libandroid-shmem": "0.7",
+        "libandroid-support": "29-1",
+        "libandroid-wordexp": "0.1-1",
+        "libaom": "3.15.2",
+        "libavif": "1.4.2",
+        "libblkid": "2.42.4",
+        "libbz2": "1.0.8-8",
+        "libc++": "30",
+        "libcairo": "1.18.6",
+        "libcap-ng": "2:0.9.6",
+        "libcrypt": "0.2-6",
+        "libcurl": "8.23.0",
+        "libdav1d": "1.5.4",
+        "libexpat": "2.9.0",
+        "libfdisk": "2.42.4",
+        "libffi": "3.8.0",
+        "libgmp": "6.3.0-2",
+        "libgraphite": "1.3.15",
+        "libiconv": "1.19",
+        "libicu": "78.3",
+        "libimagequant": "4.4.1",
+        "libjpeg-turbo": "3.2.0",
+        "libjpeg-turbo-progs": "3.2.0",
+        "liblzma": "5.8.4",
+        "liblzo": "2.10-5",
+        "libmount": "2.42.4",
+        "libmpfr": "4.2.2",
+        "libnghttp2": "1.70.0",
+        "libnghttp3": "1.18.0",
+        "libngtcp2": "1.25.0",
+        "libopenblas": "0.3.34",
+        "libpixman": "0.46.4-1",
+        "libpng": "1.6.59",
+        "libraqm": "0.11.0",
+        "librav1e": "0.8.1",
+        "libsmartcols": "2.42.4",
+        "libsqlite": "3.54.0",
+        "libsqlite-tcl": "3.54.0",
+        "libssh2": "1.11.1-2",
+        "libtiff": "4.7.2",
+        "libtiff-utils": "4.7.2",
+        "libuuid": "2.42.4",
+        "libwebp": "1.6.0-rc1+really1.6.0-0",
+        "libx11": "1.8.13-1",
+        "libxau": "1.0.12-2",
+        "libxcb": "1.17.0-1",
+        "libxdmcp": "1.1.5-2",
+        "libxext": "1.3.7",
+        "libxft": "2.3.9-1",
+        "libxrender": "0.9.12-1",
+        "libxss": "1.2.5",
+        "littlecms": "2.19.1",
+        "littlecms-utils": "2.19.1",
+        "mount-utils": "2.42.4",
+        "ncurses": "6.6.20260307+really6.5.20250830",
+        "ncurses-ui-libs": "6.6.20260307+really6.5.20250830",
+        "ncurses-ui-libs-static": "6.6.20260307+really6.5.20250830",
+        "ncurses-utils": "6.6.20260307+really6.5.20250830",
+        "openjpeg": "2.5.4",
+        "openjpeg-tools": "2.5.4",
+        "openssl": "1:3.6.5",
+        "openssl-tool": "1:3.6.5",
+        "pcre2": "10.49",
+        "pcre2grep": "10.49",
+        "procps": "4.0.7-2",
+        "psmisc": "23.7-1",
+        "pybind11": "3.1.0",
+        "python": "3.14.6-1",
+        "python-contourpy": "1.4.0-1",
+        "python-ensurepip-wheels": "3.14.6-1",
+        "python-kiwisolver": "1.5.1",
+        "python-numpy": "2.5.4",
+        "python-pillow": "12.3.0",
+        "python-pip": "26.2.1",
+        "python-tkinter": "3.14.6-1",
+        "python-xcbgen": "1.17.0-3",
+        "pzstd": "1.5.7-1",
+        "qhull": "8.1-alpha3-2",
+        "rav1e": "0.8.1",
+        "readline": "8.3.6",
+        "resolv-conf": "1.3",
+        "sed": "4.10",
+        "sqlite": "3.54.0",
+        "svt-av1": "4.2.0",
+        "tar": "1.35-3",
+        "tcl": "8.6.16",
+        "termux-am": "0.8.1",
+        "termux-am-socket": "1.5.0-1",
+        "termux-core": "0.4.0-1",
+        "termux-core-static": "0.4.0-1",
+        "termux-exec": "1:2.5.0-1",
+        "termux-tools": "1.46.0+really1.45.0-1",
+        "tk": "8.6.14-1",
+        "ttf-dejavu": "2.37-8",
+        "util-linux": "2.42.4",
+        "uuid-utils": "2.42.4",
+        "xcb-proto": "1.17.0-3",
+        "xorg-util-macros": "1.20.2",
+        "xorgproto": "2026.1",
+        "xtrans": "1.6.0",
+        "xz-utils": "5.8.4",
+        "zlib": "1.3.2",
+        "zstd": "1.5.7-1"
+      },
+      "depends": "freetype, libc++, libraqm, python, python-contourpy, python-kiwisolver, python-numpy, python-pillow, python-pip, qhull",
+      "elfs": [
+        {
+          "align_16k": true,
+          "needed": [
+            "libpython3.14.so",
+            "libc++_shared.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/matplotlib/_c_internal_utils.cpython-314-aarch64-linux-android.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libpython3.14.so",
+            "libc++_shared.so",
+            "libm.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/matplotlib/_image.cpython-314-aarch64-linux-android.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libpython3.14.so",
+            "libc++_shared.so",
+            "libm.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/matplotlib/_path.cpython-314-aarch64-linux-android.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libpython3.14.so",
+            "libqhull_r.so",
+            "libc++_shared.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/matplotlib/_qhull.cpython-314-aarch64-linux-android.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libpython3.14.so",
+            "libc++_shared.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/matplotlib/_tri.cpython-314-aarch64-linux-android.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libpython3.14.so",
+            "libc++_shared.so",
+            "libm.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/matplotlib/backends/_backend_agg.cpython-314-aarch64-linux-android.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libpython3.14.so",
+            "libc++_shared.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/matplotlib/backends/_tkagg.cpython-314-aarch64-linux-android.so"
+        },
+        {
+          "align_16k": true,
+          "needed": [
+            "libpython3.14.so",
+            "libfreetype.so",
+            "libraqm.so",
+            "libc++_shared.so",
+            "libm.so",
+            "libdl.so",
+            "libc.so"
+          ],
+          "path": "lib/python3.14/site-packages/matplotlib/ft2font.cpython-314-aarch64-linux-android.so"
+        }
+      ],
+      "filename": "python-matplotlib_3.11.2_aarch64.deb",
+      "recipe": "recipes/python-matplotlib/build.sh",
+      "recipe_sha256": "0028c00168c6837ebf4c5b418d10aa9ea9b0eb6a35960baae73db75d8b415551",
+      "sha256": "498d05d70c24ae90b699f689df49765acc8e88b830c6ef0aa0090a5bee84f742",
+      "size": 4919736,
+      "termux_packages_commit": "e71e4cd408f82f53ff0063be22745f6495357f60",
+      "version": "3.11.2"
+    }
+  },
+  "schema": 1
+}

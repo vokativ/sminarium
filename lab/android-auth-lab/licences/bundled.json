@@ -1,0 +1,220 @@
+{
+ "_comment": "Components the app bundles that no input lock covers, and the app itself (licences.py reads this file; tests/test_acp_outputs.py pins the icon data to it, tests/test_licences.py the Play library to lab/android-play-probe/build.py). Each file's sha256 is of the SVG at the pinned commit; path_data_sha256 is of the path data as vendored in src/AcpIcons.java.",
+ "components": [
+  {
+   "id": "app:sminarium",
+   "name": "Sminarium (this app)",
+   "version": "",
+   "kind": "app",
+   "licence": "AGPL-3.0-only WITH AdditionRef-Play-library-exception",
+   "licence_evidence": "Owner decision D98, 10 December 2026 (docs/DECISIONS.md): AGPL-3.0 for the project, MIT for the shims, a written exception for Google's Play delivery library. LICENSE, PLAY-LIBRARY-EXCEPTION.txt and LICENSES/MIT.txt at the repository root.",
+   "source": {
+    "homepage": "https://sminarium.com"
+   },
+   "notice_file": "sminarium.txt",
+   "notes": [
+    "No source address yet: https://sminarium.com/source is planned (D98) and named only in the notice, as planned. Until it serves each released build's source, the written offer is the way to get it.",
+    "The four shims loaded into the agents' processes (exec-compat, exe-override, omp-compat, glibc-compat) are MIT; the notice says so."
+   ]
+  },
+  {
+   "id": "app:sminarium-shims",
+   "name": "Sminarium compatibility shims (exec-compat, exe-override, omp-compat, glibc-compat)",
+   "version": "",
+   "kind": "native-library",
+   "licence": "MIT",
+   "licence_evidence": "Owner decision D98, 10 December 2026: the shims loaded into the agents' processes are MIT. LICENSES/MIT.txt at the repository root; the notice below is the same text.",
+   "source": {
+    "homepage": "https://sminarium.com"
+   },
+   "notice_file": "sminarium-shims.txt",
+   "notes": [
+    "No source address yet: https://sminarium.com/source is planned (D98) and named only in the notice, as planned. Until it serves each released build's source, the written offer is the way to get it.",
+    "Loaded into the agents' own processes (LD_PRELOAD and the musl and glibc --preload options); the MIT notice travels with the APK here."
+   ]
+  },
+  {
+   "id": "icons:tabler",
+   "name": "Tabler Icons (file-type icons)",
+   "version": "3.52.0",
+   "kind": "icon-set",
+   "commit": "4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35",
+   "licence": "MIT",
+   "licence_evidence": "LICENSE of tabler/tabler-icons at commit 4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35 (release v3.52.0): the MIT License, Copyright (c) 2020-2026 Pawel Kuna. Read 24 November 2026; sha256 b740a1d46122672da62833e97f7e7c8a13fa85cbc7445b584b297cc00dde93db.",
+   "licence_file": {
+    "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/LICENSE",
+    "sha256": "b740a1d46122672da62833e97f7e7c8a13fa85cbc7445b584b297cc00dde93db"
+   },
+   "source": {
+    "url": "https://github.com/tabler/tabler-icons/tree/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35",
+    "homepage": "https://tabler.io/icons"
+   },
+   "notice_file": "tabler-icons_3.52.0.txt",
+   "notes": [
+    "Only the path data of the 13 outline icons below is used, drawn on a Canvas by src/AcpIcons.java (src/AcpSvgPath.java reads it); no SVG file is shipped or read at run time.",
+    "Used for the file types without a preview (Office and OpenDocument, SVG, archives, audio, video, unknown) and the file lists (docs/ACP_CLIENT.md)."
+   ],
+   "files": [
+    {
+     "name": "photo",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/photo.svg",
+     "sha256": "67d9b3ec02867e98ad17739380919a2d82287d15d3463161f450e17047ed319b",
+     "java_id": "photo",
+     "path_data_sha256": "d802c9363da8bf28dc821c55762bb5f30e657586b88143855dc007e2baa9e4e9"
+    },
+    {
+     "name": "file-type-pdf",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-type-pdf.svg",
+     "sha256": "36ef668b02762697eb2d3e360ec13580651908ded26c08facfe3b99fc96ccebf",
+     "java_id": "pdf",
+     "path_data_sha256": "63c8e53be77d6b98659370c3864752e5158aadf417f1e6b3ee4535f3bd334f53"
+    },
+    {
+     "name": "file-type-txt",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-type-txt.svg",
+     "sha256": "d8b74a73a94873c15140f2436dd4b7ff57127a4fad562a5329636c2bbe683338",
+     "java_id": "txt",
+     "path_data_sha256": "1c7b0fcccd0011fc74ba1071564f3aef3cc96a300c59ef032144ab8092f97db7"
+    },
+    {
+     "name": "file-type-docx",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-type-docx.svg",
+     "sha256": "52865098386ed8ebee6443d36663e27f724cfa48e4e04cbbe1276c5782edbb63",
+     "java_id": "docx",
+     "path_data_sha256": "1f0f02a9bf9bf602b10bcc71b3676649a8861b92bcb769fae47fa012cea19288"
+    },
+    {
+     "name": "file-type-xls",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-type-xls.svg",
+     "sha256": "45e583beb8710d55d07a8e0de847b46664aa607d898738dd122c1441505a3c54",
+     "java_id": "xls",
+     "path_data_sha256": "1453fdcdfa40217403a364b1d2a97268b97b77ddc6270bfceff139a7567e6e4d"
+    },
+    {
+     "name": "file-type-ppt",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-type-ppt.svg",
+     "sha256": "be5877bb584eceda30d539e121ea80cf12f4feeb360f81c539395ed39b44be07",
+     "java_id": "ppt",
+     "path_data_sha256": "10c8d1c2055ae9ccdd60bd0391e62890c31422952fb2ad60d9d2bed540a23cf6"
+    },
+    {
+     "name": "file-type-svg",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-type-svg.svg",
+     "sha256": "a396a39e7576d0bd3909e681816462c00cbd1e180d62e7406ec909b03b160411",
+     "java_id": "svg",
+     "path_data_sha256": "e1d49c951df0534d86962b313776fb95243f0fb872c1c79e8e5d9de5a3087306"
+    },
+    {
+     "name": "file-type-zip",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-type-zip.svg",
+     "sha256": "83c8b9c2c5fd29378d9b7539e6de233365fb2d907ada17dc84037c754398d2cb",
+     "java_id": "zip",
+     "path_data_sha256": "721809781b20405169ee355b2f29d7ec14f57c81252374d0a512b7fc6329e926"
+    },
+    {
+     "name": "file-music",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-music.svg",
+     "sha256": "aa0221d9651fedd31262a2ad31ea0fcd4360f90b6f78ed33dd7fd2fc9305359f",
+     "java_id": "music",
+     "path_data_sha256": "513d1e04832fe7aa946ff649ebb11492da103e002e199c04afe2ad10ec51fdf5"
+    },
+    {
+     "name": "video",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/video.svg",
+     "sha256": "dd2b56843d8eb7cca074e63a74f6394a787f55bc2f19d0500d2c496d877bd567",
+     "java_id": "video",
+     "path_data_sha256": "4fa71b1c1fc38789fa23f0e532702c720422d397395f856d2823fc98256f9176"
+    },
+    {
+     "name": "file-type-html",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-type-html.svg",
+     "sha256": "23716b0a2e7038f45ee3759a53ec4ee4699b5f4a87f58d701ceb9b3b529d3955",
+     "java_id": "html",
+     "path_data_sha256": "10ff6d18a5534ba39317897180a8ab08c64140815decdec24d2d7a0bfc4d8c1c"
+    },
+    {
+     "name": "file-code",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-code.svg",
+     "sha256": "d5ff36cdf06d2e4a701e1f717bae2ab5057abe9f0febc84420d655f0299ac350",
+     "java_id": "code",
+     "path_data_sha256": "e371ce4a08c55e92d39a3244a4326aba352e9e4d6cd8b2dbb6c34fe0dad97ede"
+    },
+    {
+     "name": "file-unknown",
+     "url": "https://raw.githubusercontent.com/tabler/tabler-icons/4581ad20d8d13e24f6c3be75caaea1c4ad6c4b35/icons/outline/file-unknown.svg",
+     "sha256": "9e46d53aebe09cd97559b2fb066a0dbfa6e6136a15901a5999ccd8252080c153",
+     "java_id": "unknown",
+     "path_data_sha256": "1faf6a79205b99acd0f32acb643e5eb54dc55a592ba17f4ead402b37ba8e5451"
+    }
+   ]
+  },
+  {
+   "id": "aar:feature-delivery",
+   "name": "Google Play Feature Delivery (Play build only)",
+   "version": "2.1.0",
+   "kind": "android-library",
+   "licence": "Play Core Software Development Kit Terms of Service",
+   "licence_evidence": "<licenses> of the library's POM on Google Maven (https://dl.google.com/dl/android/maven2/com/google/android/play/feature-delivery/2.1.0/feature-delivery-2.1.0.pom), read 11 December 2026: Play Core Software Development Kit Terms of Service, https://developer.android.com/guide/playcore/license. Not open source; linked under PLAY-LIBRARY-EXCEPTION.txt.",
+   "source": {
+    "binary_url": "https://dl.google.com/dl/android/maven2/com/google/android/play/feature-delivery/2.1.0/feature-delivery-2.1.0.aar",
+    "sha256": "085bd4632ccf96ceafcbfb10219ae57d604c5f680a2ea3bf860fe2b289afe5ad"
+   },
+   "notice_file": "play-library.txt",
+   "notes": [
+    "Compiled into the Google Play build only (lab/android-auth-lab/play_build.py, pins of lab/android-play-probe/build.py: Google Maven; equals the .sha256 file Google Maven serves next to it); the lab builds do not contain it.",
+    "Google publishes no source for it; its terms are at the address in the notice."
+   ]
+  },
+  {
+   "id": "aar:core-common",
+   "name": "Google Play Core common (Play build only)",
+   "version": "2.0.3",
+   "kind": "android-library",
+   "licence": "Play Core Software Development Kit Terms of Service",
+   "licence_evidence": "<licenses> of the library's POM on Google Maven (https://dl.google.com/dl/android/maven2/com/google/android/play/core-common/2.0.3/core-common-2.0.3.pom), read 11 December 2026: Play Core Software Development Kit Terms of Service, https://developer.android.com/guide/playcore/license. Not open source; linked under PLAY-LIBRARY-EXCEPTION.txt.",
+   "source": {
+    "binary_url": "https://dl.google.com/dl/android/maven2/com/google/android/play/core-common/2.0.3/core-common-2.0.3.aar",
+    "sha256": "4303255f152c59b954919bb471d14ee5fed2df783565dea8528b08083ba7342b"
+   },
+   "notice_file": "play-library.txt",
+   "notes": [
+    "Compiled into the Google Play build only (lab/android-auth-lab/play_build.py, pins of lab/android-play-probe/build.py: Google Maven (feature-delivery 2.1.0's POM dependency)); the lab builds do not contain it.",
+    "Google publishes no source for it; its terms are at the address in the notice."
+   ]
+  },
+  {
+   "id": "aar:play-services-tasks",
+   "name": "Google Play services Tasks (Play build only)",
+   "version": "18.0.2",
+   "kind": "android-library",
+   "licence": "Android Software Development Kit License Agreement",
+   "licence_evidence": "<licenses> of the library's POM on Google Maven (https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.0.2/play-services-tasks-18.0.2.pom), read 11 December 2026: Android Software Development Kit License Agreement, https://developer.android.com/studio/terms. Not open source; linked under PLAY-LIBRARY-EXCEPTION.txt.",
+   "source": {
+    "binary_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.0.2/play-services-tasks-18.0.2.aar",
+    "sha256": "03465cf53680da23d3d4a3995c0329b7f73b211d38791ecb36e591febb896664"
+   },
+   "notice_file": "play-library.txt",
+   "notes": [
+    "Compiled into the Google Play build only (lab/android-auth-lab/play_build.py, pins of lab/android-play-probe/build.py: Google Maven (POM dependency)); the lab builds do not contain it.",
+    "Google publishes no source for it; its terms are at the address in the notice."
+   ]
+  },
+  {
+   "id": "aar:play-services-basement",
+   "name": "Google Play services Basement (Play build only)",
+   "version": "18.1.0",
+   "kind": "android-library",
+   "licence": "Android Software Development Kit License Agreement",
+   "licence_evidence": "<licenses> of the library's POM on Google Maven (https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.1.0/play-services-basement-18.1.0.pom), read 11 December 2026: Android Software Development Kit License Agreement, https://developer.android.com/studio/terms. Not open source; linked under PLAY-LIBRARY-EXCEPTION.txt.",
+   "source": {
+    "binary_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.1.0/play-services-basement-18.1.0.aar",
+    "sha256": "03ba15f386cf260bde72fc4010fb89a820c47d51ce63bc09297eabe6cce09bdd"
+   },
+   "notice_file": "play-library.txt",
+   "notes": [
+    "Compiled into the Google Play build only (lab/android-auth-lab/play_build.py, pins of lab/android-play-probe/build.py: Google Maven (POM dependency)); the lab builds do not contain it.",
+    "Google publishes no source for it; its terms are at the address in the notice."
+   ]
+  }
+ ]
+}

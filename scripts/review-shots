@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""review-shots: sign-in screenshots by voice (docs/OWNER_REVIEW.md "Sign-in screenshots").
+
+    scripts/review-shots process <capture-dir> [--terms FILE]
+    scripts/review-shots approve <capture-dir> "V1 ok; V2 retake; K1 drop" [--to DIR]
+    scripts/review-shots apply <capture-dir> "S1 ok#<hash>; S2 reblur#<hash> boxes=x1,y1,x2,y2/..." [--to DIR]
+    scripts/review-shots publish --to docs/signin-guides [--from DIR]
+    scripts/review-shots listen [--model small] [--heard FILE]        (internal: the live spotter review-capture starts)
+
+`process` is what review-triage runs after the transcript exists; run it by hand to redo the mapping or the blur (it never touches an
+original, and never overwrites a decision file). It writes, in <capture-dir>:
+
+    shots/<id>/original.png   the full-resolution screenshot. NEVER leaves the capture directory.
+    shots/<id>/blurred.png    the same with the personal details pixelated, box by box: the only candidate for publishing
+    shots/<id>/shot.json      time, source, agent, step, confidence, what was blurred (kinds and boxes, never the text), flags
+    SHOTS.md, shots-sheet.html  the list and the page for the owner's check: each shot's ORIGINAL with the proposed boxes over it (click to remove,
+                              drag to add) beside the proposed blur, and his decision per shot. It shows originals: it stays in the capture directory.
+
+ids: V<NN> taken live by voice, K<NN> taken with the phone's keys, F<NN> a low-resolution frame cut from screen.mkv where the live trigger missed.
+
+`approve` takes his one line (the sheet's Copy button writes it) and copies the BLURRED images he approved to
+private-artifacts/voice-shots/approved/<agent>/<NN>-<step>.png with a manifest.json; it refuses a line with a reblur. `apply` takes the same line: it
+draws the blurred image of each `reblur` shot again from exactly his boxes, records ok, retake and drop like `approve` (same checks), and makes
+the sheet again so he can look once more. `publish` copies approved/ into the repository for a pull request: the only way an image enters git,
+and only on his word. Exit: 0 done; 1 something could not be done (named); 2 usage; 4 a tool is missing.
+"""
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["listen"]:
+        import review_shots
+        return review_shots.listen(argv[1:])
+    import review_shots_post
+    return review_shots_post.main(argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

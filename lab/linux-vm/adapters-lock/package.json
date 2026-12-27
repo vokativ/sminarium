@@ -1,0 +1,1 @@
+{"name": "acp-runtime", "private": true, "dependencies": {"@agentclientprotocol/claude-agent-acp": "0.115.1", "@agentclientprotocol/codex-acp": "2.13.0", "pi-acp": "0.0.35"}}

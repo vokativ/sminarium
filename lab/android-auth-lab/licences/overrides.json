@@ -1,0 +1,178 @@
+{
+  "_about": "Decisions the generator cannot read from a file, each with its evidence. An entry changes one component's licence, evidence, source URL or notes; the generator fails if the component does not exist. Items marked [INFERENCE] are the owner's to confirm. notice_file names a file in extra_notices/ (with its .source); patches lists the build recipe and patch files a copyleft offer must carry; source_sha256 and source_recipe set the source record when the Termux recipe is a subpackage of another. inferred: true marks a licence that is an inference (the screen shows '(inferred)').",
+  "_known_text_gaps": [],
+  "deb:ffmpeg": {
+    "notes": [
+      "Binary check (grep -a on the shipped ffmpeg, 5 November 2026): its configuration string contains --enable-gpl and --enable-version3, so this build is GPL-3.0-or-later and not LGPL."
+    ]
+  },
+  "deb:curl": {
+    "licence": "curl (MIT-style)",
+    "licence_evidence": "[INFERENCE] the curl tool is the curl project, whose library libcurl is MIT in its Termux recipe; the curl package has no licence file and there is no curl recipe at the pinned commit",
+    "inferred": true
+  },
+  "deb:file": {
+    "licence": "BSD-2-Clause",
+    "licence_evidence": "[INFERENCE] the file command is the file project, whose library libmagic is BSD 2-Clause in its Termux recipe; there is no file recipe at the pinned commit",
+    "inferred": true
+  },
+  "deb:ncurses-ui-libs": {
+    "licence": "MIT",
+    "licence_evidence": "[INFERENCE] the same project as ncurses, MIT in its Termux recipe; there is no recipe for this package at the pinned commit",
+    "inferred": true
+  },
+  "deb:sqlite": {
+    "licence": "Public Domain",
+    "licence_evidence": "[INFERENCE] the sqlite command line of the libsqlite project, Public Domain in its Termux recipe; there is no sqlite recipe at the pinned commit",
+    "inferred": true
+  },
+  "deb:xz-utils": {
+    "licence": "0BSD; GPL-2.0-or-later; GPL-3.0-or-later; LGPL-2.1-or-later (per file)",
+    "licence_evidence": "The xz COPYING shipped in the liblzma package says 'Different licenses for different parts'; the parts' licences are the ones the liblzma recipe declares (LGPL-2.1, GPL-2.0, GPL-3.0) and 0BSD. [INFERENCE] which file carries which licence",
+    "inferred": true
+  },
+  "harness:claude": {
+    "licence": "Proprietary (Anthropic commercial terms)",
+    "licence_evidence": "Vendor binary from the release bucket named in harnesses.json; no licence file in the cache; not open source",
+    "source_url": "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.346/linux-arm64-musl",
+    "notes": [
+      "Redistribution rights are not cleared (RELEASE_PLAN.md section 11, point 3; not this item)."
+    ]
+  },
+  "harness:agy": {
+    "licence": "Proprietary (Google, Antigravity CLI terms)",
+    "licence_evidence": "Vendor binary from the release bucket named in harnesses.json; no licence file in the cache; not open source",
+    "source_url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.30-6546581994995712/android-arm/cli_android_arm64.tar.gz",
+    "notes": [
+      "Redistribution rights are not cleared (RELEASE_PLAN.md section 11, point 3; not this item)."
+    ]
+  },
+  "harness:codex": {
+    "version": "0.177.3",
+    "licence": "Apache-2.0",
+    "licence_evidence": "LICENSE of openai/codex at tags rust-v0.177.3, rust-v0.174.0 and rust-v0.163.0, identical (SHA-256 d17f227e...d8dc): the Apache License 2.0; NOTICE of the same tags: 'This project includes code derived from Ratatui, licensed under the MIT license'; Termux recipe packages/codex/build.sh at e71e4cd: TERMUX_PKG_LICENSE='Apache-2.0, MIT'. Read 5 November 2026 (0.167.2 and 0.163.0), 8 December 2026 (0.174.0), 14 December 2026 (0.177.3).",
+    "source_url": "https://packages.termux.dev/apt/termux-main/pool/main/c/codex/codex_0.177.3_aarch64.deb",
+    "notice_file": "codex_0.177.3.txt",
+    "notes": [
+      "Source code: https://github.com/openai/codex at tag rust-v0.177.3. The binary also holds Rust crates under their own licences; this record covers Codex itself."
+    ]
+  },
+  "harness:omp": {
+    "version": "18.19.0",
+    "licence": "MIT",
+    "licence_evidence": "LICENSE of can1357/oh-my-pi at tags v18.19.0 and v18.11.2, identical (SHA-256 16c45f9d...fbf63): the MIT licence, Copyright (c) 2025 Mario Zechner, 2025-2026 Can Bölük, 2026 Stencil Labs, Inc.; GitHub licence API says MIT. Read 5 November 2026.",
+    "source_url": "https://github.com/can1357/oh-my-pi/releases/download/v18.19.0/",
+    "notice_file": "omp_18.19.0.txt",
+    "notes": [
+      "Source code: https://github.com/can1357/oh-my-pi at tag v18.19.0. The Bun-compiled binary bundles other packages under their own licences; this record covers oh-my-pi itself."
+    ]
+  },
+  "jar:zxing-core": {
+    "licence": "Apache-2.0",
+    "licence_evidence": "[INFERENCE] ZXing is Apache-2.0 upstream (https://github.com/zxing/zxing); the jar has no licence file. Checked by the owner before release",
+    "source_url": "https://github.com/zxing/zxing",
+    "inferred": true
+  },
+  "deb:ghostscript": {
+    "source_url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/ghostpdl-10.08.0.tar.gz",
+    "patches": [
+      {
+        "file": "build.sh",
+        "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ghostscript/build.sh",
+        "sha256": "0753e8b3f12d420472747aace3c8a462bb7f654ea5d8ecc09aa1f6fde405f322",
+        "kind": "recipe"
+      },
+      {
+        "file": "base-gserrors.h.patch",
+        "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ghostscript/base-gserrors.h.patch",
+        "sha256": "8447268b7527ee687cd85f2d0e4c240f8fb2ee1cf14c18f512de81fd07f082d5",
+        "kind": "patch"
+      },
+      {
+        "file": "configure.patch",
+        "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ghostscript/configure.patch",
+        "sha256": "22aad40173c5ca9bc37261cd9d7ee39279af20b8d5e3edf67eaa4e6f4f333fee",
+        "kind": "patch"
+      },
+      {
+        "file": "genarch-termux-proot-run.diff",
+        "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ghostscript/genarch-termux-proot-run.diff",
+        "sha256": "04854bca91b9e53e2d931838ab22056444968e45faa7d961b3395259a9fc14e3",
+        "kind": "cross-build"
+      },
+      {
+        "file": "no-brotli-huffman-code-fast-load.patch",
+        "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ghostscript/no-brotli-huffman-code-fast-load.patch",
+        "sha256": "a88a41298d55fd9f0d7cd45c476fcb67fe11609af9bffcec786a5b764601c599",
+        "kind": "patch"
+      },
+      {
+        "file": "psi-idict.c.patch",
+        "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ghostscript/psi-idict.c.patch",
+        "sha256": "c4347f6030276512e1e99a85782e867b742ff6055f35c9dfd85e5b1e1f8a9020",
+        "kind": "patch"
+      }
+    ],
+    "notes": [
+      "MODIFIED by the Termux build, not by us. The upstream 10.08.0 tarball (SHA-256 605821a1...bdd6, checked against the recipe and re-downloaded 5 November 2026) is patched by the five files in the offer (a compile-compatibility macro fix in base/gserrors.h, a loop rewrite in psi/idict.c for an -Oz miscompilation, and build-tool changes) and build.sh removes the bundled copies of expat, freetype, jbig2dec, jpeg, lcms2mt, leptonica, libpng, openjpeg, tiff and zlib in favour of Termux's packages. Evidence: docs/TOOL_TESTS.md section 4.",
+      "AGPL-3.0 section 13 (network use) was not examined: whether any feature of the app lets anyone interact with this program remotely over a network is not established here. The source offer above applies in any case."
+    ]
+  },
+  "deb:jbig2dec": {
+    "patches": [
+      {
+        "file": "build.sh",
+        "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/jbig2dec/build.sh",
+        "sha256": "ae6f8a43280ef5fddbc97a7a6143f26ab736149daa4f2ba0ff743dd7a659d713",
+        "kind": "recipe"
+      },
+      {
+        "file": "no-auto-configure.patch",
+        "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/jbig2dec/no-auto-configure.patch",
+        "sha256": "0e0d56cc121a059b6b2336956bd3a0e69a7d11a053cb5bccd36d732a632ff3ce",
+        "kind": "patch"
+      }
+    ],
+    "notes": [
+      "MODIFIED by the Termux build, build script only: no-auto-configure.patch removes the automatic ./configure call from autogen.sh of the upstream 0.20 tarball (SHA-256 a9705369...ff21, checked against the recipe and re-downloaded 5 November 2026); the library sources are unchanged.",
+      "AGPL-3.0 section 13 (network use) was not examined: whether any feature of the app lets anyone interact with this program remotely over a network is not established here. The source offer above applies in any case."
+    ]
+  },
+  "deb:libltdl": {
+    "licence": "LGPL-2.0-or-later",
+    "licence_evidence": "libltdl/ltdl.h of libtool 2.6.2 (tarball SHA-256 24adb3aa...b0bf, equal to the Termux libtool recipe): 'GNU Libltdl is free software; you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License ... either version 2 of the License, or (at your option) any later version', with a special exception for ltdl.h. The Termux libtool recipe says GPL-2.0 for the whole libtool package; that is not the licence of libltdl.",
+    "source_url": "https://mirrors.kernel.org/gnu/libtool/libtool-2.6.2.tar.gz",
+    "source_sha256": "24adb3aa9ae035c70faba344af57d73215eb89281045af6c7ccd307751f8b0bf",
+    "source_recipe": "https://github.com/termux/termux-packages/tree/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libtool",
+    "notes": [
+      "Stock: the Termux libtool recipe has no patch files; the package is a subpackage of libtool that holds only lib/libltdl.so and the headers."
+    ]
+  },
+  "deb:libuuid": {
+    "licence": "BSD-3-Clause",
+    "licence_evidence": "libuuid/COPYING of util-linux 2.42.4 (tarball SHA-256 fbd62a10...330ec, equal to the Termux util-linux recipe): 'under the terms of the Modified BSD License'; the text is Documentation/licenses/COPYING.BSD-3-Clause. The recipe's licence list covers all of util-linux, not this library.",
+    "source_url": "https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz",
+    "source_sha256": "fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec",
+    "source_recipe": "https://github.com/termux/termux-packages/tree/e71e4cd408f82f53ff0063be22745f6495357f60/packages/util-linux"
+  },
+  "deb:mesa-vulkan-icd-swrast": {
+    "licence": "MIT (core and lavapipe); some parts BSD-2-Clause, BSD-3-Clause, BSL-1.0, Apache-2.0, CC0-1.0",
+    "licence_evidence": "Termux recipe packages/mesa/build.sh at e71e4cd: TERMUX_PKG_LICENSE=MIT (the package is a subpackage of mesa); Mesa docs/license.rst at tag mesa-26.2.5: 'The core Mesa library is licensed according to the terms of the MIT license. Most of the Mesa code is licensed under MIT license, but individual files may have their own licenses'; the lavapipe sources carry the MIT text. Tarball mesa-26.2.5.tar.xz downloaded from archive.mesa3d.org on 5 November 2026: SHA-256 794b3d17...a0a5, equal to the recipe. Per-file scan of the lavapipe, llvmpipe, gallium auxiliary, NIR/compiler, util and Vulkan runtime sources (2217 files): every file with a licence line or text is MIT-style except the parts named in the notes.",
+    "source_url": "https://archive.mesa3d.org/mesa-26.2.5.tar.xz",
+    "source_sha256": "794b3d1729075dae7ebd47c7283b7ca0cdb5dec668f7f11cc0a5d82f6138a0a5",
+    "source_recipe": "https://github.com/termux/termux-packages/tree/e71e4cd408f82f53ff0063be22745f6495357f60/packages/mesa",
+    "notes": [
+      "Per-file scan, 5 November 2026 (directories pulled in by lavapipe's meson dependencies; per-file linkage not determined, no meson here): 304 files carry SPDX MIT and 1532 more the MIT permission text; 274 files have no licence header in their first 6000 bytes (mostly tests, headers and generated tables). Not MIT: src/util/softfloat.[ch] (Berkeley SoftFloat, BSD-3-Clause), src/util/xxhash.h (BSD-2-Clause), src/vulkan/runtime/radix_sort (Fuchsia, BSD-3-Clause, LICENSE file), src/util/blake3 (BLAKE3 1.8.2; the upstream README says public domain CC0 1.0 or Apache 2.0; the tarball has no licence file for it), src/c11/impl/threads_*.c (BSL-1.0), src/util/perf/gpuvis_trace_utils.h (public domain or the file's licence), Khronos headers in include/ (Apache-2.0 or MIT, Apache-2.0). Headers under include/drm-uapi are GPL-2.0 WITH Linux-syscall-note (or MIT) kernel interface headers, not linked code. No LGPL or GPL code in the scanned sources."
+    ]
+  },
+  "pypi:agent-client-protocol-0.11.0": {
+    "licence": "Apache-2.0",
+    "licence_evidence": "dist-info/licenses/LICENSE inside the wheel (SHA-256 cfc7749b...3d30): the Apache License 2.0, equal to LICENSE at tag 0.11.0 of github.com/agentclientprotocol/python-sdk; the wheel's METADATA has no licence field.",
+    "notice_file": "agent-client-protocol_0.11.0.txt"
+  },
+  "pypi:mistralai-3.5.0": {
+    "licence": "Apache-2.0",
+    "licence_evidence": "dist-info/licenses/LICENSE inside the wheel (SHA-256 ad4b50ff...bed): the Apache License 2.0, Copyright 2024 Mistral AI, equal to LICENSE on main of github.com/mistralai/client-python; the wheel's METADATA has only 'License-File: LICENSE'.",
+    "notice_file": "mistralai_3.5.0.txt"
+  }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The positive control of restore_test.py: an app that DOES allow backup, so the platform backup the test makes can be shown to
+     carry app data at all. Not part of any shipped build; debuggable so that `run-as` can plant and read its one file. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.vokativ.phoneagent.backupcontrol" android:versionCode="1" android:versionName="1.0">
+    <application android:label="Backup control" android:debuggable="true" android:allowBackup="true">
+        <activity android:name=".Open" android:exported="true" />
+    </application>
+</manifest>

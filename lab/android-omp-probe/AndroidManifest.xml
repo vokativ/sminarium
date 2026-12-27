@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.vokativ.phoneagent.omplab" android:versionCode="1" android:versionName="0.1">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Normal permission: derive Linux resolver configuration from this network, not hardcoded DNS/provider IPs. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <application android:label="OMP diagnostic lab"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:debuggable="true" android:allowBackup="false" android:fullBackupContent="false"
+        android:extractNativeLibs="true">
+        <activity android:name=".OmpProbeActivity" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

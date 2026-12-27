@@ -1,0 +1,13 @@
+Sminarium icon artwork: all rights reserved
+
+Copyright (c) 2026 Vulcanus Holdings, Inc.
+
+The app icon "Two wisps" on night indigo and the images made from it (the
+files REUSE.toml marks with this identifier) are not licensed under the GNU
+AGPL or any other licence in this repository. No permission is granted to
+copy, change or publish them, except as TRADEMARKS.md allows (for example,
+an unchanged copy built and run for yourself, not published).
+
+See TRADEMARKS.md. The script that converts the artwork into app resources,
+lab/android-auth-lab/icon/svg_to_resources.py, is under the AGPL like the
+rest of the code.

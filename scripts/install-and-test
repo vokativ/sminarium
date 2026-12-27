@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+# install-and-test: install an APK on the tablet, prove the installed APK is the one built, then run a test command.
+#
+#   scripts/install-and-test --apk <file> [--package <pkg>] [--keep-awake] -- <test command...>
+#   e.g. scripts/install-and-test --apk ~/out/auth-lab.apk -- python3 lab/android-auth-lab/run_suite.py --output r.jsonl
+#
+# The whole thing is one unit under the tablet lock: it takes the lock ITSELF (scripts/tablet-lock.sh, the code
+# scripts/tablet uses: same lock file, holder and waiter records, exit 75 after TABLET_LOCK_WAIT, exit 70 on a flock
+# error). Do NOT wrap it in scripts/tablet: it refuses (exit 2) when TABLET_LOCK_HELD is set, because that means it runs
+# inside a tablet call (or inherited a leftover value); it never skips the lock on the strength of that variable.
+#   0. the package name inside the local APK (aapt2 dump badging: $AAPT2, else the newest build-tools/*/aapt2 under
+#      $ANDROID_HOME or ~/Android/Sdk) must equal the expected package, BEFORE any adb call: `adb install` uses the APK's
+#      own package, so checking the expected one only afterwards would already have installed the wrong app. No aapt2: refuse.
+#   1. sha256 of the local APK;
+#   2. unless the same APK is already installed (the device's base.apk has the local sha256: "install skipped", no install, no
+#      settle wait; --force-install or INSTALL_FORCE=1 installs anyway; a failed or empty device read means install), `adb install -r`
+#      (never uninstall, never `pm clear`: both would drop the owner's sign-ins). If Android refuses
+#      with INSTALL_FAILED_UPDATE_INCOMPATIBLE the APK was signed with a different debug keystore: stop;
+#   3. wait INSTALL_SETTLE_SECONDS (default 10): Android 17 can drop a start intent right after an install;
+#   4. sha256 of the installed base APK on the device (pm path, then sha256sum) must equal the local one;
+#   5. export INSTALLED_APK_SHA256 (run_suite.py and vm_suite.py write it into their first result row) and run the
+#      test command; its exit code is this script's.
+# At the end, whatever the outcome (test failure, hash mismatch, failed install), the screen is turned off as the LAST adb
+# call, while the lock is still held (`input keyevent KEYCODE_SLEEP`, bounded by a timeout, never changing the exit code;
+# the shared step in scripts/tablet-lock.sh). --keep-awake or TABLET_KEEP_AWAKE=1 skips it: use that for tests that manage
+# the screen themselves (the screen-off tests, the always-on soak). Android has no network with the screen off, which is
+# why this runs only after the test command has ended.
+#
+# The lock log (scripts/tablet-lock.sh) line ends in `cmd=install-and-test <apk basename> <id of the test command>`; the id
+# is the test command's executable basename and, for python, python3, bash and sh, also `-c` or the repo-relative script
+# path (.py or .sh). No other argument, flag value, URL or environment assignment is logged.
+# Any failure before step 5 exits non-zero without running the test command. The package comes from --package or,
+# for the lab APKs, from the file name (auth-lab.apk, auth-lab-fixture.apk, auth-lab-client.apk, tools-lab.apk); otherwise --package is required.
+set -euo pipefail
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/tablet-lock.sh"
+SETTLE="${INSTALL_SETTLE_SECONDS:-10}"
+
+die() { echo "install-and-test: $*" >&2; exit "${2:-1}"; }
+usage() { die "usage: scripts/install-and-test --apk <file> [--package <pkg>] [--keep-awake] [--force-install] -- <test command...>" 2; }
+
+refuse_if_inside_tablet install-and-test
+
+# Validate the arguments before waiting for the lock.
+APK="" PACKAGE="" SLEEP_AFTER=1 FORCE_INSTALL="${INSTALL_FORCE:-0}"
+[[ "${TABLET_KEEP_AWAKE:-}" == 1 ]] && SLEEP_AFTER=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --apk) [[ $# -ge 2 ]] || usage; APK="$2"; shift 2 ;;
+    --package) [[ $# -ge 2 ]] || usage; PACKAGE="$2"; shift 2 ;;
+    --keep-awake) SLEEP_AFTER=0; shift ;;
+    --force-install) FORCE_INSTALL=1; shift ;;
+    --) shift; break ;;
+    *) usage ;;
+  esac
+done
+[[ -n "$APK" && $# -gt 0 ]] || usage
+[[ -f "$APK" ]] || die "no such APK: $APK" 2
+if [[ -z "$PACKAGE" ]]; then
+  case "$(basename "$APK")" in
+    auth-lab.apk) PACKAGE=com.vokativ.phoneagent.authlab ;;
+    auth-lab-fixture.apk) PACKAGE=com.vokativ.phoneagent.authlab.fixture ;;   # the test-only sign-out copy (D74; build.py --fixture)
+    auth-lab-client.apk) PACKAGE=com.vokativ.phoneagent.authlab.client ;;     # the phone role's test copy for the OPPO (D104; build.py --client-copy)
+    tools-lab.apk) PACKAGE=com.vokativ.phoneagent.toolslab ;;
+    *) die "cannot tell the package from the file name $(basename "$APK"); pass --package" 2 ;;
+  esac
+fi
+[[ "$PACKAGE" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$ ]] || die "not a package name: $PACKAGE" 2
+
+# The package the APK itself declares, read before anything touches the tablet.
+AAPT=""
+if [[ -n "${AAPT2:-}" ]]; then
+  AAPT="$AAPT2"
+else
+  for root in "${ANDROID_SDK_ROOT:-}" "${ANDROID_HOME:-}" "$HOME/Android/Sdk"; do
+    [[ -n "$root" ]] || continue
+    candidate="$(ls -d "$root"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -n 1 || true)"
+    if [[ -n "$candidate" ]]; then AAPT="$candidate"; break; fi
+  done
+fi
+[[ -n "$AAPT" && -x "$AAPT" ]] || die "no aapt2 found (set AAPT2, or install Android build-tools under \$ANDROID_HOME or ~/Android/Sdk): cannot check the APK's package before installing, so I did not install" 1
+badging="$("$AAPT" dump badging "$APK" 2>&1)" || die "aapt2 could not read $APK: $(printf '%s' "$badging" | tail -n 3 | tr '\n' ' ')" 1
+APK_PACKAGE="$(printf '%s\n' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+[[ -n "$APK_PACKAGE" ]] || die "aapt2 printed no package name for $APK, so I did not install" 1
+[[ "$APK_PACKAGE" == "$PACKAGE" ]] || die "the APK's package is $APK_PACKAGE, not the expected $PACKAGE (file name or --package): not installing" 1
+
+# From here the tablet is ours: every child below is started with 9>&- so it does not inherit the lock.
+acquire_tablet install-and-test "$0" "install-and-test $(sanitize_cmd "$APK") $(safe_cmd_id "$@")"
+
+# adb shell reads stdin, so each adb call below gets </dev/null: the test command must find the caller's stdin intact.
+LOCAL_SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+echo "install-and-test: $APK sha256 $LOCAL_SHA, package $PACKAGE" >&2
+
+# Same APK already on the device: skip the install and the settle wait (INSTALL_FORCE=1 or --force-install installs anyway).
+# Any failure or empty answer reading the device's copy means "not known to be the same", so the install runs as before.
+installed_sha_quiet() {
+  local paths line base out sha
+  paths="$(adb shell pm path "$PACKAGE" 2>/dev/null </dev/null 9>&-)" || return 1
+  paths="${paths//$'\r'/}"
+  base=""
+  while IFS= read -r line; do
+    line="${line#package:}"
+    line="${line#\"}"; line="${line%\"}"; line="${line#\'}"; line="${line%\'}"
+    if [[ "$line" == */base.apk ]]; then base="$line"; break; fi
+  done <<< "$paths"
+  [[ -n "$base" && "$base" != *\'* && "$base" == /* ]] || return 1
+  out="$(adb shell "sha256sum '$base'" 2>/dev/null </dev/null 9>&-)" || return 1
+  out="${out//$'\r'/}"
+  sha="${out%%[[:space:]]*}"
+  [[ "$sha" =~ ^[0-9a-fA-F]{64}$ ]] || return 1
+  printf '%s' "$sha" | tr 'A-F' 'a-f'
+}
+
+SKIP_INSTALL=0
+if [[ "$FORCE_INSTALL" != 1 ]]; then
+  PRE_SHA="$(installed_sha_quiet || true)"
+  if [[ -n "$PRE_SHA" && "$PRE_SHA" == "$LOCAL_SHA" ]]; then
+    SKIP_INSTALL=1
+    echo "install-and-test: same APK already installed (${LOCAL_SHA:0:12}): install skipped" >&2
+  fi
+fi
+
+status=0
+if [[ "$SKIP_INSTALL" != 1 ]]; then
+  install_output="$(adb install -r "$APK" 2>&1 </dev/null 9>&-)" || status=$?
+  install_output="${install_output//$'\r'/}"
+  if [[ "$install_output" == *INSTALL_FAILED_UPDATE_INCOMPATIBLE* ]]; then
+    die "adb refused the install (INSTALL_FAILED_UPDATE_INCOMPATIBLE): this APK was built into an output directory with a different debug keystore than the installed app. It must not be installed over the owner's sign-ins; I did not uninstall or clear anything. Build into the output directory that holds the existing lab-debug.keystore."
+  fi
+  if [[ "$status" -ne 0 || "$install_output" != *Success* ]]; then
+    die "adb install failed (exit $status): $(printf '%s' "$install_output" | tail -n 3 | tr '\n' ' ')"
+  fi
+  sleep "$SETTLE" 9>&-
+fi
+
+status=0
+paths="$(adb shell pm path "$PACKAGE" 2>&1 </dev/null 9>&-)" || status=$?
+paths="${paths//$'\r'/}"
+[[ "$status" -eq 0 ]] || die "adb shell pm path $PACKAGE failed (exit $status): $paths"
+base=""
+while IFS= read -r line; do
+  line="${line#package:}"
+  line="${line#\"}"; line="${line%\"}"; line="${line#\'}"; line="${line%\'}"
+  if [[ "$line" == */base.apk ]]; then base="$line"; break; fi
+done <<< "$paths"
+[[ -n "$base" ]] || die "pm path $PACKAGE gave no base.apk (is the package installed?): $paths"
+[[ "$base" != *\'* && "$base" == /* ]] || die "unusable base APK path from the device: $base"
+
+status=0
+device_output="$(adb shell "sha256sum '$base'" 2>&1 </dev/null 9>&-)" || status=$?
+device_output="${device_output//$'\r'/}"
+[[ "$status" -eq 0 ]] || die "reading the installed APK's sha256 failed (exit $status): $device_output"
+DEVICE_SHA="${device_output%%[[:space:]]*}"
+[[ "$DEVICE_SHA" =~ ^[0-9a-fA-F]{64}$ ]] || die "the device's sha256sum printed no hash: $device_output"
+DEVICE_SHA="$(printf '%s' "$DEVICE_SHA" | tr 'A-F' 'a-f')"
+[[ "$DEVICE_SHA" == "$LOCAL_SHA" ]] || die "the installed APK is not the one given: device $DEVICE_SHA, local $LOCAL_SHA ($base)"
+echo "install-and-test: installed APK verified, sha256 $DEVICE_SHA" >&2
+
+export INSTALLED_APK_SHA256="$DEVICE_SHA"
+# 1 when the same APK was already on the device and nothing was installed: a test that needs a fresh install
+# (always_on_test.py update, vibe_device_test.py's reinstall case) must be run with --force-install.
+export APK_INSTALL_SKIPPED="$SKIP_INSTALL"
+status=0
+"$@" 9>&- || status=$?
+echo "install-and-test: test command exited $status" >&2
+exit "$status"

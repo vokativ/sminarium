@@ -1,0 +1,13 @@
+[Unit]
+Description=Shared Chromium for agents (CDP on 127.0.0.1:9222, own profile)
+After=network-online.target
+
+[Service]
+User=agent
+ExecStart=/usr/bin/chromium --headless=new --disable-gpu --no-first-run --no-default-browser-check \
+  --user-data-dir=/home/agent/.agent-browser --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 about:blank
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

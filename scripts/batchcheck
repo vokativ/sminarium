@@ -1,0 +1,532 @@
+#!/usr/bin/env python3
+"""batchcheck: the whole workstation block on the merge of several open PRs, before any of them is merged (D55).
+
+    scripts/batchcheck <PR|branch> [<PR|branch> ...] [--base origin/main] [--keep] [--jobs N]
+
+A PR is a number (fetched as `pull/<N>/head` from origin) or a branch name (fetched from origin as it is). The base and every head
+are fetched into refs of this invocation's own namespace, refs/batchcheck/<run-id>/ (run-id = <utc>-<rand>, the name of the scratch
+worktree is batchcheck-<run-id>), and each commit is pinned from those refs only, so a second batchcheck, a --keep run or a moved
+remote branch cannot change what this run merges. A detached scratch worktree is made from the base under ${TMPDIR:-/tmp}, the heads are
+merged into it IN THE ORDER GIVEN (`git merge --no-ff --no-edit`), and `scripts/wscheck --all` runs FROM THE SCRATCH WORKTREE (its own
+copy of the scripts, so the merged code is what is tested). Nothing is pushed, and no real branch is merged into or changed. The worktree
+and the refs of this run's namespace are removed at the end unless --keep (then the worktree path and the refs are printed); refs and
+worktrees of other runs, and every other worktree registration, are never touched (no `git worktree prune`).
+
+PR head check. GitHub moves refs/pull/<N>/head asynchronously, seconds after a push, so for a PR number batchcheck first asks GitHub for
+the PR's current head (`gh pr view <N> --json headRefOid,headRefName,isCrossRepository,state`, after the lock is taken, before any fetch)
+and refuses a PR that is not open (exit 2). After the fetch the fetched commit must be that headRefOid. When it is not, and the PR's head
+branch is in this repository, the branch is fetched by name and used only if its commit is headRefOid; otherwise pull/<N>/head is fetched
+again every 5 s for up to 60 s, and then the run ends with exit 2, naming both commits and having merged nothing. The header line of a PR
+reads `head <sha> (GitHub's PR head <sha>)`. A branch name is fetched as it is, with no GitHub query.
+
+Full-run lock. batchcheck itself takes wscheck's workstation-wide full-run lock, ${WSCHECK_LOCK:-${XDG_RUNTIME_DIR:-/tmp}/phone-agent-wscheck-all.lock}
+(same holder file, same WSCHECK_LOCK_WAIT seconds, default 3600), BEFORE it fetches anything, and holds it until the cleanup is done, so
+batches serialise even when the merged scripts/wscheck is an older one without a lock. It starts wscheck with the locked file descriptor
+inherited and WSCHECK_LOCK_FD=<fd>; a wscheck that supports the variable checks it and does not lock again. While another full run holds the
+lock one line `batchcheck: full run busy (<holder>), waiting up to N s` is printed.
+
+When wscheck fails, each failing target is attributed: scripts/testplan.py of the scratch worktree maps each PR's changed paths (against
+the base) to the workstation targets they owe, and the PRs whose plan holds the failing target (or "all") are named. A plan entry FILE::Class
+covers only that class's target, a whole-file entry covers every shard of the file (also FILE::(rest)), a directory covers what is below
+it. A target no PR maps failed because of the combination, not of one PR's own paths.
+
+Exit codes: 0 all green; 1 wscheck failed; 2 usage, or a fetch or git step failed; 3 merge conflict (the PR is named); 4 the cleanup failed
+(the worktree, its registration or its refs could not be removed, they are listed; 4 replaces a 0 only, a failed run keeps its own code and
+lists what was left); 75 the full-run lock was not free within WSCHECK_LOCK_WAIT seconds, nothing was fetched or run (also passed through
+from wscheck); any other wscheck code is passed through; 128+N when stopped by signal N.
+
+Environment (for tests): BATCHCHECK_REPO the repository (default: the one holding this script), BATCHCHECK_REMOTE the remote name or URL
+(default origin), BATCHCHECK_WSCHECK the wscheck command, split like a shell line (default <scratch worktree>/scripts/wscheck),
+BATCHCHECK_GH the gh command, split like a shell line (default gh), BATCHCHECK_ROOT the directory for the scratch worktree (default
+${TMPDIR:-/tmp}).
+"""
+
+import argparse
+import datetime
+import errno
+import fcntl
+import importlib.util
+import json
+import math
+import os
+import pathlib
+import re
+import secrets
+import shlex
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+NAME_RE = re.compile(r"[A-Za-z0-9._/-]+")
+FAILED_RE = re.compile(r"^(?:FAIL|TIMEOUT|CANCELLED) (.+?) \(exit ")
+GIT_IDENTITY = ["-c", "user.name=batchcheck", "-c", "user.email=batchcheck@localhost", "-c", "commit.gpgsign=false"]
+EX_USAGE, EX_CONFLICT, EX_CLEANUP, EX_LOCK = 2, 3, 4, 75
+LOCK_POLL = 0.25
+PR_HEAD_WAIT, PR_HEAD_POLL = 60.0, 5.0  # how long, and how often, pull/<N>/head is fetched again while it is not GitHub's PR head
+GH_FIELDS = "headRefOid,headRefName,isCrossRepository,state"
+SHA_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+REF_ROOT = "refs/batchcheck"
+
+
+class Stop(Exception):
+    """A step that ends the run with an exit code and a message."""
+
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+class Interrupted(Exception):
+    """A signal arrived before wscheck started."""
+
+    def __init__(self, signum):
+        super().__init__(f"signal {signum}")
+        self.signum = signum
+
+
+def valid_branch(name):
+    return bool(NAME_RE.fullmatch(name)) and not name.startswith(("-", "/")) and ".." not in name and not name.endswith(("/", ".lock"))
+
+
+class Head:
+    """One batched PR or branch: how the user named it, where it is fetched from, its local ref (set by fetch_all) and its commit.
+    For a PR, `number` is set, and `expected`, `branch` and `same_repo` are GitHub's headRefOid, head branch and (not isCrossRepository)
+    once query_prs has run."""
+
+    def __init__(self, spec):
+        self.number = None
+        if spec.isdigit():
+            if int(spec) < 1:
+                raise Stop(EX_USAGE, f"bad PR number {spec!r}")
+            self.number = int(spec)
+            self.label, self.source = f"PR #{self.number}", f"pull/{self.number}/head"
+        elif valid_branch(spec):
+            self.label, self.source = f"branch {spec}", spec
+        else:
+            raise Stop(EX_USAGE, f"bad PR or branch {spec!r}: a PR number, or a branch name of letters, digits and . _ / -")
+        self.ref = None
+        self.sha = None
+        self.expected = None
+        self.branch = None
+        self.same_repo = False
+        self.paths = []
+        self.plan = None
+
+
+def git(repo, *args, check=True, identity=False):
+    cmd = ["git", "-C", str(repo), *(GIT_IDENTITY if identity else []), *args]
+    done = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"})
+    if check and done.returncode != 0:
+        raise Stop(EX_USAGE, f"git {' '.join(args)}: {(done.stderr.strip() or done.stdout.strip()) or 'exit ' + str(done.returncode)}")
+    return done
+
+
+def utc_stamp():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def lock_path():
+    return pathlib.Path(os.environ.get("WSCHECK_LOCK") or os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "phone-agent-wscheck-all.lock"))
+
+
+def holder_path(path):
+    return path.with_name(path.name + ".holder")
+
+
+def describe_holder(path):
+    try:
+        text = holder_path(path).read_text()
+    except OSError:
+        return "holder unknown"
+    h = dict(line.split("=", 1) for line in text.splitlines() if "=" in line)
+    if not h:
+        return "holder unknown"
+    return f"pid {h.get('pid', '?')}, {h.get('who', '?')}, cwd {h.get('cwd', '?')}, started {h.get('started_utc', '?')}"
+
+
+def take_full_lock():
+    """Take wscheck's full-run lock, waiting up to WSCHECK_LOCK_WAIT seconds (one message while waiting). Returns the locked fd."""
+    path = lock_path()
+    try:
+        wait = float(os.environ.get("WSCHECK_LOCK_WAIT", "3600"))
+    except ValueError:
+        wait = math.nan
+    if not math.isfinite(wait) or wait < 0:
+        raise Stop(EX_USAGE, "WSCHECK_LOCK_WAIT must be a finite number of seconds, zero or more")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
+    except OSError as error:
+        raise Stop(EX_USAGE, f"cannot open the full-run lock {path}: {error}")
+    try:
+        deadline = time.monotonic() + wait
+        announced = False
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as error:
+                if error.errno not in (errno.EWOULDBLOCK, errno.EAGAIN, errno.EACCES):
+                    raise Stop(EX_USAGE, f"cannot take the full-run lock {path}: {error}")
+            if not announced:
+                print(f"batchcheck: full run busy ({describe_holder(path)}), waiting up to {wait:g} s", flush=True)
+                announced = True
+            if time.monotonic() >= deadline:
+                raise Stop(EX_LOCK, f"full run still busy after {wait:g} s; nothing was fetched or run")
+            time.sleep(min(LOCK_POLL, max(0.0, deadline - time.monotonic())))
+    except BaseException:
+        os.close(fd)
+        raise
+    try:
+        who = f"{os.environ.get('USER') or os.environ.get('LOGNAME') or 'unknown'}@{socket.gethostname()}"
+        started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        holder = holder_path(path)
+        tmp = holder.with_name(f"{holder.name}.{os.getpid()}.tmp")
+        tmp.write_text(f"pid={os.getpid()}\nwho={who}\ncwd={os.getcwd()}\nstarted_utc={started}\n")
+        os.replace(tmp, holder)
+    except OSError as error:
+        print(f"batchcheck: warning: could not write the lock holder file: {error}", file=sys.stderr)
+    return fd
+
+
+def release_full_lock(fd):
+    """Remove the holder file (while the lock is still held), then let go of the lock."""
+    try:
+        holder_path(lock_path()).unlink()
+    except OSError:
+        pass
+    try:
+        os.close(fd)
+    except OSError:
+        pass
+
+
+def fetch_all(repo, remote, base_branch, heads, ns):
+    """Fetch the base branch (when the base is one of the remote) and every head in one `git fetch` into the refs of the namespace `ns`.
+    Returns the ref the base was fetched to, or None."""
+    refspecs, base_ref = [], None
+    if base_branch:
+        base_ref = f"{ns}/base"
+        refspecs.append(f"+refs/heads/{base_branch}:{base_ref}")
+    for index, head in enumerate(heads):
+        head.ref = f"{ns}/head/{index}"
+        source = head.source if head.source.startswith("pull/") else f"refs/heads/{head.source}"
+        refspecs.append(f"+{source}:{head.ref}")
+    if refspecs:
+        git(repo, "fetch", "--quiet", "--no-tags", remote, *refspecs)
+    return base_ref
+
+
+def query_prs(repo, heads):
+    """Ask GitHub for the current head of every PR among `heads` (gh pr view), refuse one that is not open, and set expected, branch and
+    same_repo on it."""
+    gh = shlex.split(os.environ.get("BATCHCHECK_GH") or "") or ["gh"]
+    for head in heads:
+        if head.number is None:
+            continue
+        cmd = [*gh, "pr", "view", str(head.number), "--json", GH_FIELDS]
+        try:
+            done = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.SubprocessError) as error:
+            raise Stop(EX_USAGE, f"cannot ask GitHub for the head of {head.label} ({' '.join(cmd)}): {error}")
+        if done.returncode != 0:
+            raise Stop(EX_USAGE, f"cannot ask GitHub for the head of {head.label} ({' '.join(cmd)}): "
+                                 f"{(done.stderr.strip() or done.stdout.strip()) or 'exit ' + str(done.returncode)}")
+        try:
+            info = json.loads(done.stdout)
+            state, oid, branch, cross = info["state"], info["headRefOid"], info["headRefName"], info["isCrossRepository"]
+            if not (isinstance(state, str) and isinstance(oid, str) and isinstance(branch, str) and isinstance(cross, bool)):
+                raise TypeError("wrong field types")
+        except (ValueError, KeyError, TypeError) as error:
+            raise Stop(EX_USAGE, f"unreadable answer of {' '.join(cmd)}: {type(error).__name__}: {error}")
+        if state != "OPEN":
+            raise Stop(EX_USAGE, f"{head.label} is {state.lower()}, not open; batchcheck merges open PRs only")
+        if not SHA_RE.fullmatch(oid):
+            raise Stop(EX_USAGE, f"unreadable answer of {' '.join(cmd)}: headRefOid {oid!r} is not a commit id")
+        head.expected, head.branch, head.same_repo = oid, branch, not cross
+
+
+def fetched_sha(repo, head):
+    return git(repo, "rev-parse", "--verify", "--quiet", f"{head.ref}^{{commit}}").stdout.strip()
+
+
+def settle_prs(repo, remote, heads):
+    """Make the ref of every PR among `heads` hold GitHub's PR head (query_prs ran, fetch_all fetched pull/<N>/head). A pull ref that is
+    behind is replaced by the head branch fetched by name when the PR is from this repository and the branch is at that commit; else
+    pull/<N>/head is fetched again every PR_HEAD_POLL seconds up to PR_HEAD_WAIT, and then the run ends (Stop, exit 2)."""
+    for head in heads:
+        if head.expected is None:
+            continue
+        pulled = fetched_sha(repo, head)
+        if pulled == head.expected:
+            continue
+        print(f"batchcheck: {head.label}: {head.source} is at {pulled[:12]}, GitHub's PR head is {head.expected[:12]}", flush=True)
+        if head.same_repo and valid_branch(head.branch):
+            if git(repo, "fetch", "--quiet", "--no-tags", remote, f"+refs/heads/{head.branch}:{head.ref}", check=False).returncode == 0:
+                if fetched_sha(repo, head) == head.expected:
+                    print(f"batchcheck: {head.label}: using the head branch {head.branch}, which is at GitHub's PR head", flush=True)
+                    continue
+        print(f"batchcheck: {head.label}: fetching {head.source} again every {PR_HEAD_POLL:g} s for up to {PR_HEAD_WAIT:g} s", flush=True)
+        deadline = time.monotonic() + PR_HEAD_WAIT
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise Stop(EX_USAGE, f"{head.label}: {head.source} is at {pulled} but GitHub's PR head is {head.expected}, "
+                                     f"still so after {PR_HEAD_WAIT:g} s; nothing was merged")
+            time.sleep(min(PR_HEAD_POLL, remaining))
+            git(repo, "fetch", "--quiet", "--no-tags", remote, f"+{head.source}:{head.ref}")
+            pulled = fetched_sha(repo, head)
+            if pulled == head.expected:
+                break
+
+
+def resolve_all(repo, base, base_ref, heads):
+    """Pin the commit of every head, and of the base, from the refs this run fetched (and nothing else). Returns the base commit."""
+    for head in heads:
+        head.sha = git(repo, "rev-parse", "--verify", "--quiet", f"{head.ref}^{{commit}}").stdout.strip()
+    done = git(repo, "rev-parse", "--verify", "--quiet", f"{base_ref or base}^{{commit}}", check=False)
+    if done.returncode != 0:
+        raise Stop(EX_USAGE, f"unknown base {base!r}")
+    return done.stdout.strip()
+
+
+def merge_all(scratch, heads):
+    for head in heads:
+        # rerere off: a resolution recorded in the shared repository would stage the file silently, the conflict list would be empty and the
+        # run would end as a git failure (exit 2) instead of naming the conflict (exit 3), as on 12 November 2026.
+        done = git(scratch, "-c", "rerere.enabled=false", "merge", "--no-ff", "--no-edit", "-m", f"batchcheck: merge {head.label}", head.sha, check=False, identity=True)
+        if done.returncode == 0:
+            continue
+        conflicted = git(scratch, "diff", "--name-only", "--diff-filter=U", check=False).stdout.split()
+        git(scratch, "merge", "--abort", check=False)
+        if not conflicted:
+            raise Stop(EX_USAGE, f"merging {head.label} failed: {(done.stderr.strip() or done.stdout.strip())}")
+        shown = ", ".join(conflicted[:10]) + (f" and {len(conflicted) - 10} more" if len(conflicted) > 10 else "")
+        raise Stop(EX_CONFLICT, f"merge conflict: {head.label} does not merge into the base plus the PRs before it; conflicts in {shown}")
+
+
+def load_testplan(scratch):
+    path = scratch / "scripts" / "testplan.py"
+    spec = importlib.util.spec_from_file_location("batchcheck_testplan", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def maps_to(entry, target):
+    """True when the plan entry covers the failing target's name. The entry is a test file, FILE::Class, a directory or step:NAME; the
+    target is what wscheck names: a test file, FILE::Class, FILE::(rest) or step:NAME.
+      - the same name covers itself;
+      - FILE::Class covers that class's target only (not another class, not the (rest) shard);
+      - a whole-file entry covers every shard of the file, (rest) included;
+      - a directory covers every target below it; a step covers only itself."""
+    if entry == target:
+        return True
+    if "::" in entry or entry.startswith("step:") or target.startswith("step:"):
+        return False
+    target_file = target.split("::", 1)[0]
+    return entry == target_file or target_file.startswith(entry.rstrip("/") + "/")
+
+
+def attribute(scratch, base_sha, heads, failed):
+    """Print, per failing target, the batched PRs whose changed paths map to it."""
+    try:
+        testplan = load_testplan(scratch)
+        for head in heads:
+            paths = git(scratch, "diff", "--name-only", "--no-renames", "-z", f"{base_sha}...{head.sha}").stdout.split("\0")
+            head.paths = [path for path in paths if path]
+            head.plan = testplan.plan(head.paths, root=scratch)
+    except Exception as error:  # a scratch without testplan.py, a broken mapping: the failure itself is already printed
+        print(f"batchcheck: cannot attribute the failures: {type(error).__name__}: {error}")
+        return
+    print("batchcheck: failing targets and the batched changes that map to them:")
+    for target in dict.fromkeys(failed):
+        owners = []
+        for head in heads:
+            ws = head.plan["ws"]
+            if ws == "all":
+                owners.append(f"{head.label} (paths no rule maps, so everything: {', '.join(head.plan['unmatched'][:3])})")
+            elif any(maps_to(entry, target) for entry in ws):
+                owners.append(head.label)
+        print(f"  {target}: " + (", ".join(owners) if owners else "no batched change maps to it; it fails only in the merge of them, or already on the base"))
+
+
+def run_wscheck(scratch, jobs, lock_fd):
+    """Run wscheck --all in the scratch worktree with the locked fd inherited, echo its output, return (exit code, failing target names, signal or None)."""
+    cmd = shlex.split(os.environ.get("BATCHCHECK_WSCHECK") or "") or [str(scratch / "scripts" / "wscheck")]
+    cmd += ["--all"] + (["--jobs", str(jobs)] if jobs else [])
+    failed, got = [], []
+    env = {**os.environ, "WSCHECK_LOCK_FD": str(lock_fd)}
+    try:
+        proc = subprocess.Popen(cmd, cwd=scratch, stdout=subprocess.PIPE, text=True, errors="replace", bufsize=1, env=env, pass_fds=(lock_fd,))
+    except OSError as error:
+        raise Stop(EX_USAGE, f"cannot run {cmd[0]} in the scratch worktree: {error}")
+
+    def forward(signum, _frame):
+        got.append(signum)
+        try:
+            proc.send_signal(signum)
+        except OSError:
+            pass
+
+    previous = {s: signal.signal(s, forward) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    try:
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            found = FAILED_RE.match(line)
+            if found:
+                failed.append(found.group(1))
+        code = proc.wait()
+    finally:
+        for s, handler in previous.items():
+            signal.signal(s, handler)
+    return code, failed, got[0] if got else None
+
+
+def registered_worktrees(repo):
+    """The paths git has a worktree registration for, or None when git cannot say."""
+    done = git(repo, "worktree", "list", "--porcelain", check=False)
+    if done.returncode != 0:
+        return None
+    return [pathlib.Path(line[len("worktree "):]).resolve() for line in done.stdout.splitlines() if line.startswith("worktree ")]
+
+
+def remove_worktree(repo, scratch):
+    """Remove this run's scratch worktree and its registration, nothing else. Returns what is left, as strings."""
+    left = []
+    if git(repo, "worktree", "remove", "--force", str(scratch), check=False).returncode != 0:
+        if scratch.exists():
+            try:
+                shutil.rmtree(scratch)
+            except OSError as error:
+                left.append(f"scratch directory {scratch} (not removed: {error})")
+        git(repo, "worktree", "remove", "--force", str(scratch), check=False)  # the directory may be gone now; still only this path's registration
+    if scratch.exists() and not left:
+        left.append(f"scratch directory {scratch}")
+    listed = registered_worktrees(repo)
+    if listed is None:
+        left.append(f"git worktree registration of {scratch} (git worktree list failed; unknown)")
+    elif scratch.resolve() in listed:
+        left.append(f"git worktree registration of {scratch} (remove it with: git worktree remove --force {scratch})")
+    return left
+
+
+def delete_refs(repo, ns):
+    """Delete the refs under this run's namespace `ns` (what the fetch made, nothing else). Returns what is left, as strings."""
+    done = git(repo, "for-each-ref", "--format=%(refname)", f"{ns}/", check=False)
+    if done.returncode != 0:
+        return [f"refs under {ns}/ (git for-each-ref failed: {done.stderr.strip()})"]
+    left = []
+    for ref in done.stdout.split():
+        if not ref.startswith(f"{ns}/"):
+            continue
+        result = git(repo, "update-ref", "-d", ref, check=False)
+        if result.returncode != 0:
+            left.append(f"ref {ref} ({result.stderr.strip() or 'update-ref -d failed'})")
+    return left
+
+
+def cleanup(repo, scratch, ns, keep):
+    """Remove this run's worktree and refs unless --keep (and a worktree exists). Returns what could not be removed, as strings."""
+    if keep and scratch:
+        print(f"batchcheck: kept the scratch worktree: {scratch}")
+        kept = git(repo, "for-each-ref", "--format=%(refname)", f"{ns}/", check=False).stdout.split() if ns else []
+        print(f"batchcheck: kept the refs: {', '.join(kept) or 'none'}")
+        return []
+    left = []
+    try:
+        if scratch:
+            left += remove_worktree(repo, scratch)
+        if ns:
+            left += delete_refs(repo, ns)
+    except Exception as error:  # never lose the test result to a cleanup crash
+        left.append(f"cleanup crashed: {type(error).__name__}: {error}")
+    return left
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(prog="batchcheck", description="Run scripts/wscheck --all on the merge of several PRs or branches, before they are merged.",
+                                     epilog="Exit codes: 0 all green, 1 wscheck failed, 2 usage or git failure, 3 merge conflict, 4 cleanup failed (worktree, "
+                                            "registration or refs left behind; replaces a 0 only), 75 full-run lock timeout (nothing fetched or run).")
+    parser.add_argument("heads", nargs="+", metavar="PR|branch", help="a PR number or a branch name of origin, merged in the order given")
+    parser.add_argument("--base", default="origin/main", help="what the PRs are merged onto (default origin/main)")
+    parser.add_argument("--keep", action="store_true", help="keep the scratch worktree and this run's refs/batchcheck/<run-id>/ refs")
+    parser.add_argument("--jobs", type=int, default=None, help="passed to wscheck --jobs")
+    args = parser.parse_args(argv)
+    if args.jobs is not None and args.jobs < 1:
+        parser.error("--jobs must be at least 1")
+    if not NAME_RE.fullmatch(args.base) or args.base.startswith("-") or ".." in args.base:
+        parser.error(f"bad --base {args.base!r}")
+    return args
+
+
+def main(argv=None):
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    repo = pathlib.Path(os.environ.get("BATCHCHECK_REPO") or HERE.parent).resolve()
+    remote = os.environ.get("BATCHCHECK_REMOTE") or "origin"
+    root = pathlib.Path(os.environ.get("BATCHCHECK_ROOT") or os.environ.get("TMPDIR") or "/tmp")
+    try:
+        heads = []
+        for spec in dict.fromkeys(args.heads):
+            heads.append(Head(spec))
+    except Stop as stop:
+        print(f"batchcheck: {stop}", file=sys.stderr)
+        return stop.code
+    prefix = next((p for p in ("origin/", f"{remote}/") if args.base.startswith(p)), None)
+    base_branch = args.base[len(prefix):] if prefix else None
+    run_id = f"{utc_stamp()}-{secrets.token_hex(3)}"
+    ns = f"{REF_ROOT}/{run_id}"
+    scratch, fetching, lock_fd, code, failed, signum = None, False, None, 0, [], None
+
+    def interrupt(signum, _frame):
+        raise Interrupted(signum)
+
+    previous = {s: signal.signal(s, interrupt) for s in (signal.SIGTERM, signal.SIGHUP)}
+    try:
+        lock_fd = take_full_lock()
+        fetching = True  # from here a ref of the namespace may exist; before, none can
+        query_prs(repo, heads)
+        base_ref = fetch_all(repo, remote, base_branch, heads, ns)
+        settle_prs(repo, remote, heads)
+        base_sha = resolve_all(repo, args.base, base_ref, heads)
+        print(f"batchcheck: base {args.base} {base_sha[:12]}")
+        for head in heads:
+            subject = git(repo, "log", "-1", "--format=%s", head.sha).stdout.strip()
+            pr = f"head {head.sha[:12]} (GitHub's PR head {head.expected[:12]}) " if head.expected else f"{head.sha[:12]} "
+            print(f"batchcheck: merging {head.label} {pr}{subject[:80]}")
+        root.mkdir(parents=True, exist_ok=True)
+        scratch = root / f"batchcheck-{run_id}"
+        git(repo, "worktree", "add", "--quiet", "--detach", str(scratch), base_sha)
+        merge_all(scratch, heads)
+        print(f"batchcheck: {len(heads)} merged onto the base in {scratch}; running wscheck --all there", flush=True)
+        code, failed, signum = run_wscheck(scratch, args.jobs, lock_fd)
+        if code == 1 and failed:
+            attribute(scratch, base_sha, heads, failed)
+        if signum is not None:
+            code = 128 + signum
+    except Stop as stop:
+        print(f"batchcheck: {stop}", file=sys.stderr)
+        code = stop.code
+    except (KeyboardInterrupt, Interrupted) as stop:
+        code = 128 + (stop.signum if isinstance(stop, Interrupted) else signal.SIGINT)
+        print(f"batchcheck: interrupted; cleaning up", file=sys.stderr)
+    finally:
+        for s, handler in previous.items():
+            signal.signal(s, handler)
+        left = cleanup(repo, scratch, ns if fetching else None, args.keep)
+        if lock_fd is not None:
+            release_full_lock(lock_fd)
+    if left:
+        print(f"batchcheck: CLEANUP FAILED, left behind: {'; '.join(left)}", file=sys.stderr)
+        if code == 0:
+            code = EX_CLEANUP
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,1 @@
+libtool-2.6.2.tar.gz from https://mirrors.kernel.org/gnu/libtool/ (sha256 24adb3aa9ae035c70faba344af57d73215eb89281045af6c7ccd307751f8b0bf, checked against the Termux recipe), file libltdl/ltdl.h lines 1-30; the licence text, COPYING.LIB, is LGPL-2.1 (sha256 20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95)

@@ -1,0 +1,17 @@
+Google Play Feature Delivery library (Google Play version of the app only)
+
+The Google Play version of this app includes these libraries from Google's
+Maven repository, unchanged:
+
+  com.google.android.play:feature-delivery 2.1.0
+  com.google.android.play:core-common 2.0.3
+    terms: Play Core Software Development Kit Terms of Service,
+    https://developer.android.com/guide/playcore/license
+
+  com.google.android.gms:play-services-tasks 18.0.2
+  com.google.android.gms:play-services-basement 18.1.0
+    terms: Android Software Development Kit License Agreement,
+    https://developer.android.com/studio/terms
+
+Google publishes no source code for them. The app's own licence allows this
+combination through its Play library exception.

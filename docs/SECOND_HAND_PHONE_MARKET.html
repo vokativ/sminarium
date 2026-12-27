@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Available Android phones for the regular agent app — five-market buying and reuse guide</title>
+<style>
+:root{--bg:#fff;--fg:#1b1f24;--mut:#667;--bd:#d8dce2;--surf:#f4f6f8;--good:#e3f4e6;--ok:#fff;--bad:#fbe5e3;--acc:#0b5fff}
+@media(prefers-color-scheme:dark){:root{--bg:#14171b;--fg:#e6e8eb;--mut:#9aa3ad;--bd:#2e343b;--surf:#1c2026;--good:#16301c;--ok:#14171b;--bad:#3a1d1b;--acc:#7aa7ff}}
+body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:1180px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:26px;margin:0 0 4px} h2{margin:42px 0 8px;border-bottom:1px solid var(--bd);padding-bottom:4px} h3{margin:24px 0 6px}
+.mut,.na{color:var(--mut)} .box{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:12px 16px;margin:14px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px} th,td{border:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}
+thead th{background:var(--surf);position:sticky;top:0} tbody th{font-weight:600;white-space:nowrap}
+.prices td{text-align:right;white-space:nowrap} tr.good th,tr.good td{background:var(--good)} tr.bad th,tr.bad td{background:var(--bad)}
+a{color:var(--acc)} code{background:var(--surf);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere} .tablewrap{overflow-x:auto}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px} .pick div{border:1px solid var(--bd);border-radius:8px;padding:10px 14px;background:var(--surf)}
+.pick h3{margin:0 0 4px;font-size:16px} ul{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+@media(max-width:600px){.tablewrap table{min-width:680px} .pick{grid-template-columns:1fr}}
+
+nav{display:flex;gap:8px 16px;flex-wrap:wrap;margin:18px 0} nav a{font-weight:600} .tag{display:inline-block;font-size:12px;border:1px solid var(--bd);border-radius:4px;padding:1px 5px;margin:3px 0;color:var(--mut)} .amount{white-space:nowrap;font-variant-numeric:tabular-nums} .offers td:nth-child(2){min-width:140px} .offers td:last-child{min-width:260px} details{margin:10px 0} td details{margin:5px 0} summary{cursor:pointer;font-weight:600} section[id],h2[id]{scroll-margin-top:16px} .callout{border-left:4px solid var(--acc)} @media print{thead th{position:static} .tablewrap{overflow:visible} body{max-width:none} a{color:inherit}}
+
+/* The explorer reads the dated evidence tables below; there is no second dataset. */
+#phone-explorer [hidden]{display:none!important}
+#phone-explorer .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;margin:14px 0}
+#phone-explorer label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+#phone-explorer input:not([type=checkbox]),#phone-explorer select{box-sizing:border-box;width:100%;min-width:0;padding:7px;border:1px solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit}
+#phone-explorer .price-inputs{display:flex;gap:8px}
+#phone-explorer .price-inputs label{flex:1;min-width:0}
+#phone-explorer button{font:inherit;color:var(--fg);background:var(--surf);border:1px solid var(--bd);border-radius:4px;padding:7px 10px;cursor:pointer}
+#phone-explorer button:disabled{cursor:not-allowed;opacity:.55}
+#phone-explorer :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#phone-explorer .explorer-wrap{max-height:68vh;overflow:auto;border:1px solid var(--bd)}
+#phone-explorer table{margin:0;min-width:800px}
+#phone-explorer thead th{z-index:1}
+#phone-explorer thead button{width:100%;border:0;border-radius:0;padding:4px 0;background:transparent;text-align:left;font-weight:600}
+#phone-explorer tbody th{white-space:normal;min-width:135px}
+#phone-explorer .country-list,#phone-explorer .price-list{list-style:none;margin:0;padding:0}
+#phone-explorer .country-list li,#phone-explorer .price-list li{margin:0 0 5px}
+#phone-explorer .price-list{min-width:210px}
+#phone-explorer .price-list small{display:block;color:var(--mut)}
+#phone-explorer .note-preview{max-width:280px;min-width:180px}
+#phone-explorer output{display:block;margin:8px 0;font-weight:600}
+#phone-explorer td details{max-width:350px}
+@media(max-width:600px){#phone-explorer .filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{#phone-explorer .filters{display:none}#phone-explorer .explorer-wrap{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+<h1>Find an available Android phone for the regular agent app</h1>
+<p class="mut">Regular-app buying and reuse guide · Singapore, United States, Germany, United Kingdom, UAE<br>Reframed 22 October 2026 from the 21 October research, plus a separately dated 22 October walkthrough of the owner-supplied filtered Back Market US catalogue.</p>
+</header>
+<section id="phone-explorer" aria-labelledby="explorer-title">
+<h2 id="explorer-title">Find a phone in the collected availability data</h2>
+<p>One row per named model or explicitly grouped source. Countries mean <b>observed listing evidence, not guaranteed stock or tested compatibility</b>; a missing country does not prove absence. Click a price for its source. The detailed research remains below.</p>
+<form id="explorer-controls" hidden>
+<div class="filters">
+<label for="explorer-model">Model contains<input id="explorer-model" type="search" placeholder="e.g. Galaxy S23" autocomplete="off"></label>
+<label for="explorer-manufacturer">Manufacturer<select id="explorer-manufacturer"><option value="">All manufacturers</option></select></label>
+<label for="explorer-country">Observed in country<select id="explorer-country"><option value="">All countries</option><option value="SG">Singapore</option><option value="US">United States</option><option value="DE">Germany</option><option value="UK">United Kingdom</option><option value="AE">United Arab Emirates</option></select></label>
+<div><span id="explorer-currency" class="mut">Choose a country for price filters</span><div class="price-inputs"><label for="explorer-min">Min price<input id="explorer-min" type="number" min="0" step="any" disabled></label><label for="explorer-max">Max price<input id="explorer-max" type="number" min="0" step="any" disabled></label></div></div>
+<label for="explorer-notes">Notes / evidence contains<input id="explorer-notes" type="search" placeholder="e.g. battery, unverified" autocomplete="off"></label>
+<button id="explorer-reset" type="button">Reset filters and sorting</button>
+</div>
+</form>
+<p id="explorer-help" class="mut">Click column headings to sort; click again to reverse. Country sorting uses the number of observed countries. <b>Select one country before sorting or filtering price</b>, so dollars, euros and pounds are never compared as if they were the same currency. Changing country clears the price bounds.</p>
+<output id="explorer-count" role="status" aria-live="polite" aria-atomic="true" hidden></output>
+<noscript><p>Enable JavaScript for the interactive index. All dated source tables and specifications remain readable below without JavaScript.</p></noscript>
+<div id="explorer-results" class="tablewrap explorer-wrap" tabindex="0" aria-label="Sortable phone availability" hidden>
+<table id="explorer-table" aria-describedby="explorer-help">
+<thead><tr><th scope="col" aria-sort="ascending"><button type="button" data-sort="model">Model <span aria-hidden="true" class="sort-indicator">↑</span></button></th><th scope="col" aria-sort="none"><button type="button" data-sort="manufacturer">Manufacturer <span aria-hidden="true" class="sort-indicator"></span></button></th><th scope="col" aria-sort="none"><button type="button" data-sort="countries" title="Sort by number of observed countries">Countries <span aria-hidden="true" class="sort-indicator"></span></button></th><th scope="col" aria-sort="none"><button type="button" data-sort="price" disabled title="Choose a country to sort prices in one currency">Observed price <span aria-hidden="true" class="sort-indicator"></span></button></th><th scope="col" aria-sort="none"><button type="button" data-sort="notes">Notes <span aria-hidden="true" class="sort-indicator"></span></button></th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<details><summary>How this index chooses a representative price</summary><p>For each model/country, the newest observation comes first, then more specific offer evidence, then the lower recorded value at the same level. This is <b>not a market-wide minimum</b>. Source groups, grades, storage and sample summaries are not interchangeable; dates and caveats stay attached. Hardware suffixes are preserved except a few explicit aliases for the same named family. Models with unclear suffixes remain separate groups. Android information, when recorded, stays in the notes and specification section—not a required table column.</p></details>
+</section>
+<div class="box callout"><b>Short answer.</b> [INFERENCE] Start with a qualifying Samsung, Xiaomi/Redmi/Poco, OPPO, OnePlus or Motorola already in the house, or an affordable local used example. <b>A Pixel is preferred if buying one is practical, not required.</b> The main product is the regular Android app. Snapdragon, Exynos, Tensor and MediaTek devices are not excluded merely because they cannot run Google's Linux Terminal. Only our Pixel Tablet has been tested; the phones below are theory-based candidates, not certified devices.</div>
+<nav aria-label="Report sections"><a href="#phone-explorer">Interactive model table</a><a href="#reuse">Already own a phone?</a><a href="#availability">Brand availability</a><a href="#markets">Local prices</a><a href="#specs">Specifications</a><a href="#pixel">Pixel preference</a><a href="#limits">Evidence and gaps</a></nav>
+
+<section id="reuse">
+<h2>1. Check the phone already in the house first</h2>
+<div class="tablewrap" tabindex="0"><table>
+<thead><tr><th>Check</th><th>What counts</th><th>What it does not prove</th></tr></thead><tbody>
+<tr><th>Installed Android</th><td><b>Android 11 or newer</b> is the app's install floor. Prefer Android 13+ where the device supports it; update an existing phone first.</td><td>The launch Android version in a spec sheet is not the currently installed version. The full Android 11–17 range has not been validated on physical phones. Android 12 and newer also have a “phantom process” limit that can kill the helper programs an agent job starts. The repository notes treat Android 12, 12L and 13 as install-only until long jobs are measured, and no test has yet shown that a foreground service removes the risk. Turning the limit off in developer options is not something to ask of an ordinary user.</td></tr>
+<tr><th>Actual Android ABI</th><td><b>64-bit Android with arm64-v8a.</b> This is the hard native-binary requirement.</td><td>A 64-bit CPU advertisement alone is insufficient: some budget/Go devices ship 32-bit Android. A family name is not per-unit ABI proof.</td></tr>
+<tr><th>RAM and free storage</th><td>Working targets, not measured guarantees: proposed 4 GB physical RAM minimum, 6 GB+ preferable; proposed 3 GB free storage. For a purchase, prefer 6–8 GB RAM and 128 GB total storage if affordable.</td><td>Do not reject an existing qualifying phone just because it has less than 128 GB total storage. Virtual “RAM Boost” is not physical RAM, and 4 GB long-job behaviour is untested.</td></tr>
+<tr><th>Firmware and updates</th><td>Prefer the normal regional stock firmware with working Google Play and provider sign-in paths. Check the actual security patch and remaining vendor support.</td><td>Ended security support is a credential/security concern, not proof that the app cannot install. A phone running China-market software without Google Play needs individual checks.</td></tr>
+<tr><th>Always-on use</th><td>A healthy battery and charging port, reliable Wi-Fi and the app's foreground-service/battery settings matter on every brand.</td><td>Vendor background limits are a setup and validation risk, <b>not a reason to discard the whole brand</b>. No battery setting makes unattended operation proven without a device test.</td></tr>
+</tbody></table></div>
+<p>Requirements source: <a href="MIN_ANDROID_VERSION.md">the repository's minimum-Android analysis</a>. Meeting them is the basis for <b>expected regular-app suitability [INFERENCE]</b>. It is not a claim that these phones have passed the harness suite.</p>
+<details>
+<summary>Older generations you may already own: reuse is different from buying</summary>
+<p>These are examples from the collected specifications, not a measured household-ownership census. Models absent here are not automatically incompatible; use the checks above. With an unsupported phone, resolve the security and battery risk before putting subscription credentials on it; do not buy it solely because an old listing is cheap.</p>
+<div class="tablewrap" tabindex="0"><table><thead><tr><th>Brand</th><th>Existing-phone examples</th><th>How to interpret them</th></tr></thead><tbody>
+<tr><th>Samsung</th><td>Galaxy S21 / S21 FE / S22; A34 / A54; later A35 / A55 and S23 / S24</td><td>These generations are theoretical app candidates if the installed Android is 11+ and the system is arm64. The older S21 trio is out of routine support; S21 FE is a different, later release. S22/FE have short patch runways. That changes purchase/security advice, not the binary compatibility rule.</td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Xiaomi 12 / 12T / 13T; Poco F5 / F6 / X6 Pro; Redmi Note 12/13/14 Pro</td><td>An older phone is not rejected because it lacks Linux Terminal. Collected support dates for Xiaomi 12, Poco F5 and Pad 6 have ended, and 12T ends in October 2026. Note 4G/5G and Pro/Pro+ suffixes must match the device.</td></tr>
+<tr><th>OPPO</th><td>Find X5; Reno10 / Reno11 / Reno12 / Reno13</td><td>Expected app theory is independent of Snapdragon versus Dimensity. Global/China firmware and Reno F/FS/Pro variants differ. Find X5/Reno10 support estimates are already ended; keep that separate from whether the app could install.</td></tr>
+<tr><th>OnePlus</th><td>9 / 10 Pro / 11 / 12 / 12R; Nord 3 / 4</td><td>Existing devices can be assessed by the same OS/ABI criteria. The older 9/10 Pro have ended or short support in the collected notes. Do not replace a qualifying phone just because it is not a Pixel.</td></tr>
+<tr><th>Motorola</th><td>Moto G / G Power / G Stylus (2024–2025); Edge 40 / 50 / 60</td><td>The suffix matters: base Moto G may have 4 GB physical RAM while Power has 8 GB. RAM Boost is storage-backed, not equivalent physical memory. US Edge model years do not map one-for-one to global Edge model numbers.</td></tr>
+<tr><th>Google Pixel</th><td>Pixel 5 / 6 / 6a / 7 / 7a / 8 / 8a</td><td>Pixel is preferred if choosing a new test purchase, not required for reuse. Pixel 5 is out of support; 6/6 Pro reach the end in October 2026. Pixel 7a battery repair history matters. Only the Pixel Tablet has been tested by us.</td></tr>
+</tbody></table></div>
+</details>
+</section>
+
+<section id="availability">
+<h2>2. Which brands appeared in the five-market research?</h2>
+<p>This is <b>observed listing coverage</b>, not a brand popularity ranking. Samsung and the other mainstream brands lead this guide because the purpose is to reuse or obtain ordinary Android hardware, not to buy a Linux-specific device. The cells describe captured sources, not guaranteed stock today.</p>
+<div class="tablewrap" tabindex="0"><table><thead><tr><th>Brand / group</th><th>Singapore</th><th>United States</th><th>Germany</th><th>United Kingdom</th><th>UAE</th></tr></thead><tbody>
+<tr><th>Samsung</th><td>Certified + Reebelo</td><td>Back Market + eBay</td><td>Back Market + rebuy</td><td>Back Market + CeX</td><td>Refurbishers + Renewed</td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Certified + market samples</td><td>No local listing captured</td><td>Back Market</td><td>Back Market + CeX</td><td>Renewed + market samples</td></tr>
+<tr><th>OPPO</th><td>Certified</td><td>No local listing captured</td><td>Back Market</td><td>Back Market + CeX</td><td>Limited market sample</td></tr>
+<tr><th>OnePlus</th><td>Certified + market samples</td><td>Back Market + eBay</td><td>Back Market</td><td>Reebelo + Back Market + CeX</td><td>Market samples</td></tr>
+<tr><th>Motorola</th><td>No target used example captured</td><td>Back Market + eBay</td><td>Back Market</td><td>Reebelo + Back Market + CeX</td><td>Market samples</td></tr>
+<tr><th>Google Pixel</th><td>Reebelo + Certified</td><td>Renewed + Back Market</td><td>Back Market + rebuy</td><td>Back Market + CeX</td><td>Thin</td></tr>
+</tbody></table></div>
+<p class="mut"><b>Historical market-share boundary:</b> no country-by-country brand-share series for the past five to six years was collected in this research, so no percentage is asserted here. Scraped row counts, search-result counts and shipment shares cannot establish household ownership or the used installed base. A model that was “not captured” is not proof that a model is unavailable. This revision fixes the report from the evidence already held, without starting that separate market-share study.</p>
+</section>
+
+<section id="markets">
+<h2>3. Local second-hand options: models, prices and sources</h2>
+<div class="box"><b>Keep the labels separate.</b> <span class="tag">Catalogue/card</span> is a captured starting price with grade/configuration limits. <span class="tag">Collected SKU</span> has a more specific recorded configuration but was not rechecked in this revision. <span class="tag">Market sample</span> or <span class="tag">Used sample</span> is a source-level summary, <b>not a quote for the linked unit</b>. None means “tested with our app”.</div>
+<p>The five-country baseline below is dated <b>21 October 2026</b>; the <b>owner-filtered Back Market US walkthrough is dated 22 October</b> and supersedes older prices only where the same offer/model is re-observed. New-only offers, sold-out Phonebay entries and unqualified cheap outliers are not used as available second-hand recommendations. Prices stay in local currency; tax and delivery can add cost. Source links identify the dated observations, not guaranteed current inventory.</p>
+<nav aria-label="Country tables"><a href="#market-sg">Singapore</a><a href="#market-us">United States</a><a href="#market-de">Germany</a><a href="#market-uk">United Kingdom</a><a href="#market-ae">UAE</a></nav>
+<section id="market-sg">
+<h3>Singapore</h3>
+<p>Start with the Samsung A-series already captured at the owner&#x27;s preferred Reebelo, then the Certified Samsung, Xiaomi and OPPO options. OnePlus also has evidence. No target used Motorola example was captured; this is a sample gap, not proof of local absence.</p>
+<div class="tablewrap" tabindex="0" aria-label="Singapore observed second-hand offers"><table class="offers">
+<thead><tr><th>Brand</th><th>Model / group actually recorded</th><th>Price basis, local currency</th><th>Source / evidence</th><th>Recorded variant / condition</th><th>Limits and protection</th></tr></thead><tbody>
+<tr><th>Samsung</th><td>Galaxy A35 5G</td><td class="amount">From S$157</td><td><a href="https://www.carousell.sg/certified-used-phone-l/samsung-f/galaxy-a35-5g-128gb-navy-P189423-PV189429-r">Carousell SG Certified (inspected, partner shops)</a><br><span class="tag">Catalogue/card</span></td><td>cheapest in-stock variant/grade (card representative SKU 128GB); RAM not stated<br><span class="mut">used-good</span></td><td>Starting price spans grades/storage; representative card storage is not proof of the cheapest variant. RAM unverified.<details><summary>Recorded protection</summary><p>Carousell Certified: Inspected + Moneyback + &gt;=1-month warranty per filter; shop e.g. GW Mobile states 3-month shop warranty</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy a54</td><td class="amount">From S$260</td><td><a href="https://reebelo.sg/collections/samsung-galaxy-a54?skuId=sku-mpxnz8tvPMReE9EIHstjA3H">Reebelo SG</a><br><span class="tag">Collected SKU</span></td><td>256GB / 8GB (cheapest listing)<br><span class="mut">refurbished-grade</span></td><td>Galaxy A54 - 5G - 256GB - 8GB - 2 Physical SIM - Awesome Lime - Very Good - Standard Battery. Collected offer/card only; not rechecked live in this revision.<details><summary>Recorded protection</summary><p>3-month warranty incl. battery; 14-day return/risk-free trial (Reebelo PDP + banner)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy a36</td><td class="amount">From S$360</td><td><a href="https://reebelo.sg/collections/samsung-galaxy-a36?skuId=sku-mte9hx6rzW4esdF4nm1PSv9">Reebelo SG</a><br><span class="tag">Collected SKU</span></td><td>256GB / 8GB (cheapest listing)<br><span class="mut">refurbished-grade</span></td><td>Samsung Galaxy A36 - 256GB - 8GB - Lime - Like New - New Battery. Collected offer/card only; not rechecked live in this revision.<details><summary>Recorded protection</summary><p>3-month warranty incl. battery; 14-day return/risk-free trial (Reebelo PDP + banner)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy s23 ultra</td><td class="amount">From S$528</td><td><a href="https://reebelo.sg/collections/samsung-galaxy-s23-ultra?skuId=sku-mqllonyrxDrR8QIZnuJk7XW">Reebelo SG</a><br><span class="tag">Collected SKU</span></td><td>256GB / 8GB (cheapest listing)<br><span class="mut">refurbished-grade</span></td><td>Galaxy S23 Ultra - 256GB - 8GB - 2 Physical Sim + eSim - Green - Very Good - Standard Battery. Collected offer/card only; not rechecked live in this revision.<details><summary>Recorded protection</summary><p>3-month warranty incl. battery; 14-day return/risk-free trial (Reebelo PDP + banner)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Xiaomi 14T</td><td class="amount">From S$568</td><td><a href="https://www.carousell.sg/certified-used-phone-l/xiaomi-f/xiaomi-14t-512gb-titan-black-P202134-PV202170-r">Carousell SG Certified (inspected, partner shops)</a><br><span class="tag">Catalogue/card</span></td><td>cheapest in-stock variant/grade (card representative SKU 512GB); RAM not stated<br><span class="mut">used-good</span></td><td>Starting price spans grades/storage; representative card storage is not proof of the cheapest variant. RAM unverified.<details><summary>Recorded protection</summary><p>Carousell Certified: Inspected + Moneyback + &gt;=1-month warranty per filter; shop e.g. GW Mobile states 3-month shop warranty</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Xiaomi 13t</td><td class="amount">Sample S$250</td><td><a href="https://www.carousell.sg/p/mint-condition-xiaomi-13t-12gb-and-256gb-price-reduced-1459575278/">Carousell SG (marketplace tab)</a><br><span class="tag">Market sample</span></td><td>256GB most common; RAM not stated in titles<br><span class="mut">used-good</span></td><td>Per-source sample summary; mixed grades and sometimes new-tagged listings. Link is an example, not a unit offered at this summary price.<details><summary>Recorded protection</summary><p>none/seller-dependent (Carousell Buyer Protection only on &#x27;Buy&#x27; button delivery)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Poco X6 Pro</td><td class="amount">Sample S$250</td><td><a href="https://www.carousell.sg/p/xiaomi-poco-x6-pro-5g-black-512gb-1468779184/">Carousell SG (marketplace tab)</a><br><span class="tag">Market sample</span></td><td>512GB most common; RAM not stated in titles<br><span class="mut">used-good</span></td><td>Per-source sample summary; mixed grades and sometimes new-tagged listings. Link is an example, not a unit offered at this summary price.<details><summary>Recorded protection</summary><p>none/seller-dependent (Carousell Buyer Protection only on &#x27;Buy&#x27; button delivery)</p></details></td></tr>
+<tr><th>OPPO</th><td>Oppo Reno 13 5G</td><td class="amount">From S$305</td><td><a href="https://www.carousell.sg/certified-used-phone-l/oppo-f/oppo-reno-13-5g-256gb-plume-white-P202428-PV202446-r">Carousell SG Certified (inspected, partner shops)</a><br><span class="tag">Catalogue/card</span></td><td>cheapest in-stock variant/grade (card representative SKU 256GB); RAM not stated<br><span class="mut">used-good</span></td><td>Starting price spans grades/storage; representative card storage is not proof of the cheapest variant. RAM unverified.<details><summary>Recorded protection</summary><p>Carousell Certified: Inspected + Moneyback + &gt;=1-month warranty per filter; shop e.g. GW Mobile states 3-month shop warranty</p></details></td></tr>
+<tr><th>OPPO</th><td>Oppo Reno 12 Pro 5G</td><td class="amount">From S$286</td><td><a href="https://www.carousell.sg/certified-used-phone-l/oppo-f/oppo-reno-12-pro-5g-512gb-nebula-silver-P190743-PV190745-r">Carousell SG Certified (inspected, partner shops)</a><br><span class="tag">Catalogue/card</span></td><td>cheapest in-stock variant/grade (card representative SKU 512GB); RAM not stated<br><span class="mut">used-good</span></td><td>Starting price spans grades/storage; representative card storage is not proof of the cheapest variant. RAM unverified. Suffix model differs from the base Reno/Find model; do not inherit its specifications.<details><summary>Recorded protection</summary><p>Carousell Certified: Inspected + Moneyback + &gt;=1-month warranty per filter; shop e.g. GW Mobile states 3-month shop warranty</p></details></td></tr>
+<tr><th>OPPO</th><td>Oppo Find X8</td><td class="amount">From S$500</td><td><a href="https://www.carousell.sg/certified-used-phone-l/oppo-f/oppo-find-x8-512gb-space-black-P202338-PV202359-r">Carousell SG Certified (inspected, partner shops)</a><br><span class="tag">Catalogue/card</span></td><td>cheapest in-stock variant/grade (card representative SKU 512GB); RAM not stated<br><span class="mut">used-good</span></td><td>Starting price spans grades/storage; representative card storage is not proof of the cheapest variant. RAM unverified.<details><summary>Recorded protection</summary><p>Carousell Certified: Inspected + Moneyback + &gt;=1-month warranty per filter; shop e.g. GW Mobile states 3-month shop warranty</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 12 5G</td><td class="amount">From S$570</td><td><a href="https://www.carousell.sg/certified-used-phone-l/oneplus-f/oneplus-12-5g-1tb-silver-glacial-white-P189027-PV189042-r">Carousell SG Certified (inspected, partner shops)</a><br><span class="tag">Catalogue/card</span></td><td>cheapest in-stock variant/grade (card representative SKU 1TB); RAM not stated<br><span class="mut">used-good</span></td><td>Starting price spans grades/storage; representative card storage is not proof of the cheapest variant. RAM unverified. 1 TB is the representative card configuration; verify regional firmware and exact unit.<details><summary>Recorded protection</summary><p>Carousell Certified: Inspected + Moneyback + &gt;=1-month warranty per filter; shop e.g. GW Mobile states 3-month shop warranty</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 11</td><td class="amount">Sample S$399</td><td><a href="https://www.carousell.sg/p/oneplus-11-5g-emerald-green-256gb-1469230976/">Carousell SG (marketplace tab)</a><br><span class="tag">Market sample</span></td><td>256GB most common; RAM not stated in titles<br><span class="mut">used-good</span></td><td>Per-source sample summary; mixed grades and sometimes new-tagged listings. Link is an example, not a unit offered at this summary price.<details><summary>Recorded protection</summary><p>none/seller-dependent (Carousell Buyer Protection only on &#x27;Buy&#x27; button delivery)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus Nord 4</td><td class="amount">Sample S$450</td><td><a href="https://www.carousell.sg/p/oneplus-nord-4-5g-512gb-mercurial-silver-1469235156/">Carousell SG (marketplace tab)</a><br><span class="tag">Market sample</span></td><td>512GB most common; RAM not stated in titles<br><span class="mut">used-good</span></td><td>Per-source sample summary; mixed grades and sometimes new-tagged listings. Link is an example, not a unit offered at this summary price.<details><summary>Recorded protection</summary><p>none/seller-dependent (Carousell Buyer Protection only on &#x27;Buy&#x27; button delivery)</p></details></td></tr>
+</tbody></table></div>
+</section><section id="market-us">
+<h3>United States</h3>
+<p>Samsung, Motorola and OnePlus have domestic pre-owned/refurbished evidence. The owner-filtered catalogue walkthrough below adds a fresh, budget-limited view without replacing the broader 21 October retailer baseline, kept collapsed below. No Xiaomi or OPPO listing from a US seller was captured.</p>
+<h4 id="backmarket-owner-filter">Owner-filtered Back Market US catalogue — checked 22 October 2026</h4>
+<p>The owner supplied <a href="https://www.backmarket.com/en-us/l/android-smartphones/52395319-44d0-4b36-951e-fe9234a54847#compatible_carriers=Unlocked&amp;price=0&amp;price=400&amp;storage=64%20GB&amp;storage=1%20TB&amp;storage=512%20GB&amp;storage=128%20GB&amp;storage=256%20GB&amp;year_date_release=73%202026&amp;year_date_release=74%202025&amp;year_date_release=75%202024&amp;year_date_release=76%202023&amp;year_date_release=77%202022&amp;year_date_release=78%202021&amp;year_date_release=79%202020">this Android catalogue filtered for unlocked phones, US$0–400, selected 64 GB–1 TB storage options and release years 2020–2026</a>. Using the existing relay tab, we followed the visible pagination through all three pages with deliberate pauses. All <b>72 visible product cards</b> were labelled Unlocked and priced at US$400 or less. This is a count of that filtered retailer result, <b>not a brand-market-share estimate or 72 distinct device types</b>. Hidden search suggestions and the separate promotional carousel were excluded; those can ignore the active filters.</p>
+<p>The visible results contained <b>Samsung, Motorola, OnePlus and Google</b>. No OPPO or Xiaomi card appeared in this particular filtered catalogue; that does not establish country-wide absence. The filters prove neither arm64 Android nor enough physical RAM. Older unsupported phones and newly observed models remain availability evidence, not automatic buying recommendations.</p>
+<div class="tablewrap" tabindex="0"><table id="us-filter-highlights"><thead><tr><th>Brand</th><th>Observed model / source</th><th>Displayed USD price</th><th>Evidence</th><th>Expected-app interpretation [INFERENCE] and limits</th></tr></thead><tbody>
+<tr><th>Samsung</th><td><a href="https://www.backmarket.com/en-us/p/samsung-sm-s911uzkaxaa-128-gb-phantom-black-unlocked/1c654c24-0fb6-4bf1-89a0-0003537e7420?l=11">Galaxy S23</a></td><td class="amount">From US$228</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Existing specification: 8 GB base model, launch Android 13; expected app candidate, exact unit ABI/OS unverified.</td></tr>
+<tr><th>Samsung</th><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s23-fe-128-gb-black-unlocked/256bc601-2d4a-4d4b-acad-82ca30c24565?l=10">Galaxy S23 FE</a></td><td class="amount">From US$216.12</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Existing specification: 8 GB, launch Android 13; expected app candidate; check exact regional variant.</td></tr>
+<tr><th>Samsung</th><td><a href="https://www.backmarket.com/en-us/p/samsung-samsung-galaxy-s24-128-gb-onyx-black-unlocked/f90ad0a9-c22d-40f4-bd56-d23c8780927e?l=12">Galaxy S24</a></td><td class="amount">From US$294.79</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Existing specification: launch Android 14 and long support promise; RAM/variant and unit state need checking.</td></tr>
+<tr><th>Samsung</th><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a15-5g-128-gb-yellow-unlocked/7dbb4890-e422-4b31-8769-35f5f023491f?l=12">Galaxy A15 5G</a></td><td class="amount">From US$197</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Availability evidence only. Exact model ABI, RAM and support policy were not assessed in the original shortlist.</td></tr>
+<tr><th>Samsung</th><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a16-5g-128-gb-black-unlocked/8973a87a-07b6-4419-9c16-795d8313ec9e?l=10">Galaxy A16 5G</a></td><td class="amount">From US$180</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Availability evidence only. Verify physical RAM, ABI and regional variant rather than treating an A-series name as proof.</td></tr>
+<tr><th>Motorola</th><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-power-2024-128-gb-dark-blue-unlocked/c152c0bc-ffa9-4a0d-a763-596e6898c743?l=10">Motorola Moto G Power (2024)</a></td><td class="amount">From US$143</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 2</td><td>Existing specification: 8 GB physical RAM, launch Android 14; short remaining patch runway. Not the base 4 GB Moto G.</td></tr>
+<tr><th>Motorola</th><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-power-2025-128-gb-gray-unlocked/9ec08397-e5fa-4b86-ad6f-67c24fcfaa5c?l=10">Motorola Moto G Power (2025)</a></td><td class="amount">From US$182</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 2</td><td>Existing specification: 8 GB physical RAM, launch Android 15; expected app candidate subject to unit checks.</td></tr>
+<tr><th>Motorola</th><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-5g-2024-128-gb-green-unlocked/9744a2eb-4499-42db-ac44-7341ccdbae41?l=10">Motorola Moto G (2024)</a></td><td class="amount">From US$129.99</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Lower-memory experimental candidate; the collected base Moto G specification has 4 GB RAM. Do not confuse with Power.</td></tr>
+<tr><th>Motorola</th><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-stylus-5g-2024-128-gb-caramel-latte-unlocked/252be603-f5d3-4015-8179-5b9cdb9fa822?l=10">Motorola Moto G Stylus 5G (2024)</a></td><td class="amount">From US$155</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Existing specification has 4/8 GB variants. Price alone does not identify the physical RAM option.</td></tr>
+<tr><th>Motorola</th><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-stylus-5g-2025-128-gb-blue-unlocked/784a61a4-0d9a-4c7c-823a-be1767e6deea?l=10">Motorola Moto G Stylus 5G (2025)</a></td><td class="amount">From US$179.99</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 2</td><td>Existing specification: 8 GB physical RAM, launch Android 15. This card does not independently verify the exact unit.</td></tr>
+<tr><th>Motorola</th><td><a href="https://www.backmarket.com/en-us/p/motorola-moto-edge-2024-256-gb-blue-unlocked/cde1b959-084b-4982-8b92-7aa778509e22?l=12">Motorola Edge (2024)</a></td><td class="amount">US$232 (Fair, 256 GB)</td><td><span class="tag">Product page</span><br>22 October 2026; page 3</td><td>Product page checked: Fair, Black, 256 GB, listed 8 GB RAM, XT2405V, US$232; RePhoneMe; one-year warranty and free 30-day returns advertised. Actual installed OS/ABI and battery capacity unverified.</td></tr>
+<tr><th>OnePlus</th><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-nord-n200-5g-64-gb-blue-fully-unlocked-gsm-cdma/c74bb681-670d-4e07-bb0e-12ca6901dd7e?l=12">OnePlus Nord N200 5G</a></td><td class="amount">From US$85</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 2</td><td>Availability only; newly observed model not specification-checked here. Low price is not proof of app fit or adequate patch runway.</td></tr>
+<tr><th>OnePlus</th><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-9-5g-128-gb-winter-mist-fully-unlocked-gsm-cdma/fcb1aa35-ae79-41ac-bef7-05668951a6ca?l=10">OnePlus 9</a></td><td class="amount">From US$236</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 2</td><td>Available, but collected specification notes say security support has ended. Distinguish a reuse/experiment from a new credential-holding purchase.</td></tr>
+<tr><th>OnePlus</th><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-10-pro-128-gb-black-fully-unlocked-gsm-cdma/d6b0e46a-7c5b-459a-8e4a-fd8c5c47e4f6?l=12">OnePlus 10 Pro</a></td><td class="amount">From US$327</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 2</td><td>Available; older-device support and battery history need checking. Not promoted merely because it fits the price filter.</td></tr>
+<tr><th>OnePlus</th><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-10t-128-gb-black-fully-unlocked-gsm-cdma/1e3d84c1-27c4-497a-8a96-ae4646f0044d?l=10">OnePlus 10T</a></td><td class="amount">From US$345</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 3</td><td>Availability only; model specifications and update policy were not assessed in the original shortlist.</td></tr>
+<tr><th>Google Pixel</th><td><a href="https://www.backmarket.com/en-us/p/google-pixel-8a-128-gb-black-unlocked/4c4b3689-6017-4fb9-b33d-e52fac3bb236?l=12">Google Pixel 8a</a></td><td class="amount">From US$250</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Preferred optional candidate from existing specifications; not tested on this phone. Final grade and configuration remain unconfirmed.</td></tr>
+<tr><th>Google Pixel</th><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-8-128-gb-obsidian-unlocked/276be2be-250c-48af-bd8b-af8289a48828?l=12">Google Pixel 8</a></td><td class="amount">From US$264</td><td><span class="tag">Catalogue/card</span><br>22 October 2026; page 1</td><td>Preferred optional candidate from existing specifications; not required for the regular app. Final grade and configuration remain unconfirmed.</td></tr>
+</tbody></table></div>
+<p>The Motorola Edge (2024) detail page loaded without a challenge: Fair US$232, Good US$237, Excellent sold out; selected Black 256 GB, listed 8 GB RAM, seller RePhoneMe. The visible specifications listed Snapdragon 7s Gen 2, Android 14 as model information and reference XT2405V; this is retailer-supplied data, not proof of the installed OS or ABI. No numerical battery-health percentage was stated. The site advertised a one-year warranty, free standard shipping and free 30-day returns. Prices are before tax/delivery adjustments, not Singapore landed costs. No cart, checkout or account-setting action was taken.</p>
+<details><summary>All 72 captured product cards, in page order</summary>
+<p>Each row is a dated starting-price card, not a selected grade/configuration, guaranteed stock, tested compatibility or a recommendation. Similar names may represent different product records; do not silently merge them. This complete list preserves the older household generations and other models rather than dropping anything outside the chosen specification shortlist.</p>
+<div class="tablewrap" tabindex="0"><table id="us-filter-cards"><thead><tr><th>Displayed model and lock label / source</th><th>Starting USD price</th><th>Catalogue page</th></tr></thead><tbody>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-2025-128-gb-gray-unlocked/d44801cd-24c6-418a-895a-d05af0f121f7?l=10">Motorola Moto G (2025) • Unlocked</a></td><td class="amount">From US$170</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-5g-2024-128-gb-green-unlocked/9744a2eb-4499-42db-ac44-7341ccdbae41?l=10">Motorola Moto G (2024) • Unlocked</a></td><td class="amount">From US$129.99</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-stylus-5g-2024-128-gb-caramel-latte-unlocked/252be603-f5d3-4015-8179-5b9cdb9fa822?l=10">Motorola Moto G Stylus 5G (2024) • Unlocked</a></td><td class="amount">From US$155</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-razr-2024-256-gb-gray-unlocked/c3d4d606-8a79-4ac6-bc50-217f7fefd952?l=12">Motorola razr 2024 • Unlocked</a></td><td class="amount">From US$335</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-razr-2024-256-gb-blue-unlocked/8ca7791c-9f6f-41a4-9373-1421d4f5b4c8?l=12">Motorola razr+ 2024 • Unlocked</a></td><td class="amount">From US$347</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s23-ultra-256-gb-phantom-black-unlocked/fff84644-0647-4cd0-88a5-8c046de1e654?l=12">Galaxy S23 Ultra • Unlocked</a></td><td class="amount">From US$390.74</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-8-pro-128-gb-blue-unlocked/285681e8-6b96-4405-be2d-72db996fa1b3?l=12">Google Pixel 8 Pro • Unlocked</a></td><td class="amount">From US$353.19</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-sm-s911uzkaxaa-128-gb-phantom-black-unlocked/1c654c24-0fb6-4bf1-89a0-0003537e7420?l=11">Galaxy S23 • Unlocked</a></td><td class="amount">From US$228</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s22-128-gb-pink-fully-unlocked-gsm-cdma/6541f187-4df2-465a-b901-2407fda8d3ac?l=12">Galaxy S22+ 5G • Unlocked</a></td><td class="amount">From US$181.79</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s23-plus-256-gb-black-spectrum-mobile/0ab5bbfb-58e2-431f-8a63-8488bbfcd46d?l=12">Galaxy S23+ • Unlocked</a></td><td class="amount">From US$288</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-samsung-galaxy-s24-128-gb-onyx-black-unlocked/f90ad0a9-c22d-40f4-bd56-d23c8780927e?l=12">Galaxy S24 • Unlocked</a></td><td class="amount">From US$294.79</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s24-256-gb-violet-unlocked/32fc2c8f-2fbe-4cf8-83eb-2754031a4e45?l=12">Galaxy S24+ • Unlocked</a></td><td class="amount">From US$358.39</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-8-128-gb-obsidian-unlocked/276be2be-250c-48af-bd8b-af8289a48828?l=12">Google Pixel 8 • Unlocked</a></td><td class="amount">From US$264</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s22-ultra-5g-128-gb-burgandy-fully-unlocked-gsm-cdma/21454115-2e9b-42c9-ae12-88454e9d1960?l=12">Galaxy S22 Ultra 5G • Unlocked</a></td><td class="amount">From US$302.99</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-7-128-gb-green-fully-unlocked-gsm-cdma/6df3909a-0f41-4c83-8cee-f39ac3230a1d?l=12">Google Pixel 7 • Unlocked</a></td><td class="amount">From US$201</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-pixel-8a-128-gb-black-unlocked/4c4b3689-6017-4fb9-b33d-e52fac3bb236?l=12">Google Pixel 8a • Unlocked</a></td><td class="amount">From US$250</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-9a-128-gb-black-unlocked/4e80477e-99d0-4fec-8609-0f43c897e70f?l=12">Google Pixel 9a • Unlocked</a></td><td class="amount">From US$330</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-7a-128-gb-charcoal-unlocked/25b76259-276b-46f9-8bcf-31774526ffa7?l=12">Google Pixel 7a • Unlocked</a></td><td class="amount">From US$216</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s23-fe-128-gb-black-unlocked/256bc601-2d4a-4d4b-acad-82ca30c24565?l=10">Galaxy S23 FE • Unlocked</a></td><td class="amount">From US$216.12</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-7-pro-128-gb-hazel-fully-unlocked-gsm-cdma/20d74d3a-5714-4978-b389-58f45a00cca3?l=12">Google Pixel 7 Pro • Unlocked</a></td><td class="amount">From US$243</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s25-fe-128-gb-black-unlocked/4fa118ad-ffc1-46b9-9cfa-ffb91e6d494e?l=11&amp;offerType=7">Galaxy S25 FE • Unlocked</a></td><td class="amount">From US$370</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-z-flip6-256-gb-blue-unlocked/db7e82b7-0825-42d9-8ab2-2a4be757a5b8?l=12">Galaxy Z Flip6 • Unlocked</a></td><td class="amount">From US$393</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s24-fe-128-gb-gray-unlocked/aa472033-0ac8-4404-a1da-f5ad28fe0678?l=12">Galaxy S24 FE • Unlocked</a></td><td class="amount">From US$306</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-10a-128-gb-black-unlocked/acb3bfe4-73d7-40cd-8f86-1e5e78beb04c?l=9">Google Pixel 10a • Unlocked</a></td><td class="amount">From US$399</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s22-5g-128-gb-bora-purple-unlocked/f10a82d0-20af-4593-ba64-7d9f91056784?l=12">Galaxy S22 5G • Unlocked</a></td><td class="amount">From US$163.54</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-z-flip4-5g-128-gb-graphite-fully-unlocked-gsm-cdma/1ac08f6c-877d-4845-bcee-e6ee2c6dc82a?l=9">Galaxy Z Flip4 • Unlocked</a></td><td class="amount">From US$200</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-6a-128-gb-charcoal-fully-unlocked-gsm-cdma/5a2c877a-023a-4f67-a46e-d38b84501b8a?l=10">Google Pixel 6a • Unlocked</a></td><td class="amount">From US$132</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-sm-g781uzbmxaa/27b98d28-1511-4d08-b801-6c2fdafd2005?l=12">Galaxy S20 FE 5G • Unlocked</a></td><td class="amount">From US$162</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s21-5g-128-gb-gray-fully-unlocked-gsm-cdma/f933bcc3-8321-45c8-b94f-995ec92847fd?l=12">Galaxy S21 5G • Unlocked</a></td><td class="amount">From US$179.69</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a16-5g-128-gb-black-unlocked/8973a87a-07b6-4419-9c16-795d8313ec9e?l=10">Galaxy A16 5G • Unlocked</a></td><td class="amount">From US$180</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a15-5g-128-gb-yellow-unlocked/7dbb4890-e422-4b31-8769-35f5f023491f?l=12">Galaxy A15 5G • Unlocked</a></td><td class="amount">From US$197</td><td>1</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s21-plus-5g-128-gb-phantom-black-fully-unlocked-gsm-cdma/00c0e069-d844-4bbd-ae3e-251811f7c3c9?l=12">Galaxy S21+ 5G • Unlocked</a></td><td class="amount">From US$158.49</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a14-5g-64-gb-black-unlocked/e5df4624-5c7a-4d97-9ca3-fe4ee2eb7391?l=12">Galaxy A14 5G • Unlocked</a></td><td class="amount">From US$175</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s21-fe-5g-128-gb-lavender-fully-unlocked-gsm-cdma/06ccdae2-c744-4651-8e11-744dc62e3a09?l=12">Galaxy S21 FE 5G • Unlocked</a></td><td class="amount">From US$183</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s21-ultra-5g-128-gb-phantom-black-unlocked/e7c232f6-156e-4145-997e-06fbc4666eef?l=12">Galaxy S21 Ultra 5G • Unlocked</a></td><td class="amount">From US$243.29</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-z-flip5-256-gb-mint-unlocked/286b6241-4473-43c9-9d5b-4d894d34d38a?l=12">Galaxy Z Flip5 • Unlocked</a></td><td class="amount">From US$317.99</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-power-2025-128-gb-gray-unlocked/9ec08397-e5fa-4b86-ad6f-67c24fcfaa5c?l=10">Motorola Moto G Power (2025) • Unlocked</a></td><td class="amount">From US$182</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a42-5g-128-gb-black-fully-unlocked-gsm-cdma/f89264a0-3129-468d-9a51-bcf945e8d4ea?l=10">Galaxy A42 5G • Unlocked</a></td><td class="amount">From US$130.99</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a32-5g-64-gb-black-fully-unlocked-gsm-cdma/c1623370-8185-4c38-a245-c6a31eb3cccb?l=12">Galaxy A32 5G • Unlocked</a></td><td class="amount">From US$149</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-play-2026-64-gb-blue-unlocked/479957cc-822d-4e2a-938b-5a7d82baef02?l=10">Motorola Moto G Play (2026) • Unlocked</a></td><td class="amount">From US$160</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s20-128-gb-cloud-blue-unlocked/9c8b0c15-db08-413f-99b9-d758b4e536ba?l=10">Galaxy S20 • Unlocked</a></td><td class="amount">From US$177.95</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-stylus-5g-2025-128-gb-blue-unlocked/784a61a4-0d9a-4c7c-823a-be1767e6deea?l=10">Motorola Moto G Stylus 5G (2025) • Unlocked</a></td><td class="amount">From US$179.99</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a37-128-gb-black-unlocked/d3d3abb4-f0fe-4925-b8d7-41ebe9ee62b7?l=10">Galaxy A37 • Unlocked</a></td><td class="amount">From US$316.99</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-nord-n200-5g-64-gb-blue-fully-unlocked-gsm-cdma/c74bb681-670d-4e07-bb0e-12ca6901dd7e?l=12">OnePlus Nord N200 5G • Unlocked</a></td><td class="amount">From US$85</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/productslug/708f7161-a1b2-42c8-9a3d-b0b3c71d2102?l=10">Motorola Moto G Stylus (2023) • Unlocked</a></td><td class="amount">From US$112.36</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-play-2024-64-gb-blue-unlocked/62435bda-3666-4e2d-b24e-0f616d361d96?l=10">Motorola Moto G Play (2024) • Unlocked</a></td><td class="amount">From US$120</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-moto-g-stylus-5g-2022-128-gb-steel-blue-fully-unlocked-gsm-cdma/a27d17c5-631f-4b5e-b811-11900d245114?l=10">Motorola Moto G Stylus 5G (2022) • Unlocked</a></td><td class="amount">From US$171</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-xcover6-pro-128-gb-black-unlocked/800d0e61-e274-4cbb-8be9-e28fed1dd272?l=12">Galaxy Xcover6 Pro • Unlocked</a></td><td class="amount">From US$172.99</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-moto-edge-2025-256-gb-green-unlocked/8d22bb70-f2d5-43f3-b7cc-8973c457a944?l=12">Motorola Edge (2025) • Unlocked</a></td><td class="amount">From US$247</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-6-256-gb-black-fully-unlocked-gsm-cdma/854c550a-0f3b-44c1-9d5c-19bb275ad2b6?l=11">Google Pixel 6 • Unlocked</a></td><td class="amount">From US$351</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-xcover-pro-64-gb-black-unlocked/2113447c-aa13-4009-8a0f-f71a2ff142e7?l=11">Galaxy Xcover Pro • Unlocked</a></td><td class="amount">From US$107.44</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-s20-5g-128-gb-cloud-blue-unlocked/567db760-f7ea-4576-a53a-2b840e4956e4?l=12">Galaxy S20 5G • Unlocked</a></td><td class="amount">From US$152</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a71-5g-128-gb-black-unlocked/2c93b8ee-a455-4ac5-b422-758dae8a44c3?l=10">Galaxy A71 5G • Unlocked</a></td><td class="amount">From US$156</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-note-20-ultra-256-gb-mystic-bronze-unlocked/6ea62ceb-0a9d-4d88-ac34-88c986bd5f4f?l=12">Galaxy Note20 Ultra • Unlocked</a></td><td class="amount">From US$242.39</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-edge-2022-128-gb-gray-unlocked/1ca0004f-5edd-4719-8d9d-de91165720a5?l=11">Motorola Edge (2022) • Unlocked</a></td><td class="amount">From US$138.93</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-power-2024-128-gb-dark-blue-unlocked/c152c0bc-ffa9-4a0d-a763-596e6898c743?l=10">Motorola Moto G Power (2024) • Unlocked</a></td><td class="amount">From US$143</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-z-flip3-5g-128-gb-phantom-black-fully-unlocked-gsm-cdma/afe83d24-b7a1-4f11-8504-d8b32ee9675f?l=10">Galaxy Z Flip3 5G • Unlocked</a></td><td class="amount">From US$208.97</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-9-5g-128-gb-winter-mist-fully-unlocked-gsm-cdma/fcb1aa35-ae79-41ac-bef7-05668951a6ca?l=10">OnePlus 9 • Unlocked</a></td><td class="amount">From US$236</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-6-pro-128-gb-white-fully-unlocked-gsm-cdma/850417d2-7898-4fe9-b450-1853594c8d93?l=12">Google Pixel 6 Pro • Unlocked</a></td><td class="amount">From US$246</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-10-pro-128-gb-black-fully-unlocked-gsm-cdma/d6b0e46a-7c5b-459a-8e4a-fd8c5c47e4f6?l=12">OnePlus 10 Pro • Unlocked</a></td><td class="amount">From US$327</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-z-fold3-5g-256-gb-phantom-black-fully-unlocked-gsm-cdma/a833db4b-4153-485c-980a-fec1b29f905f?l=12">Galaxy Z Fold3 5G • Unlocked</a></td><td class="amount">From US$369</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-2026-128-gb-blue-unlocked/7159b1c5-9d9d-4377-bd4a-6de76ee6d8a0?l=11">Motorola Moto G (2026) • Unlocked</a></td><td class="amount">From US$173</td><td>2</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-8-128-gb-black-unlocked/1f0d37a6-f6c0-4182-a3a0-45f1c5eeb63d?l=12">OnePlus 8 • Unlocked</a></td><td class="amount">From US$198</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-moto-edge-2024-256-gb-blue-unlocked/cde1b959-084b-4982-8b92-7aa778509e22?l=12">Motorola Edge (2024) • Unlocked</a></td><td class="amount">From US$232</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-edge-2022-128-gb-blue-unlocked/f5d8b509-554b-404d-a810-d08d236321df?l=12">Motorola Edge+ 5G UW (2022) • Unlocked</a></td><td class="amount">From US$249</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-moto-g-5g-2023-128-gb-gray-unlocked/9990ec07-0306-4da8-a55c-9c5225212f5a?l=10">Motorola Moto G (2023) • Unlocked</a></td><td class="amount">From US$249.97</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-8-pro-5g-256-gb-onyx-black-fully-unlocked-gsm-cdma/c0c9ae91-f05e-42ef-ad7f-223bf7bf80f9?l=11">OnePlus 8 Pro • Unlocked</a></td><td class="amount">From US$288</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-moto-g-power-2026-128-gb-pantone-evening-blue-unlocked/84920f94-668c-4fe5-85cf-ade8f8d0bf90?l=10">Motorola Moto G Power (2026) • Unlocked</a></td><td class="amount">From US$299.99</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-motorola-think-phone-256-gb-black-unlocked/54e258d6-0b5b-4328-83f7-08f37da7f185?l=10">Motorola ThinkPhone • Unlocked</a></td><td class="amount">From US$300</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/oneplus-oneplus-10t-128-gb-black-fully-unlocked-gsm-cdma/1e3d84c1-27c4-497a-8a96-ae4646f0044d?l=10">OnePlus 10T • Unlocked</a></td><td class="amount">From US$345</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/samsung-galaxy-a57-128-gb-blue-unlocked/260db6f3-538f-470b-ba99-d64592325ff8?l=10">Galaxy A57 • Unlocked</a></td><td class="amount">From US$400</td><td>3</td></tr>
+<tr><td><a href="https://www.backmarket.com/en-us/p/motorola-moto-g-2023-64-gb-harbor-gray-unlocked/b6c2d8d8-b0b6-43e4-a94d-e9486433d9d4?l=10">Moto G (2023) • Unlocked</a></td><td class="amount">From US$199.97</td><td>3</td></tr>
+</tbody></table></div></details>
+<details><summary>Earlier 21 October US baseline (not refreshed prices)</summary>
+<div class="tablewrap" tabindex="0" aria-label="United States observed second-hand offers"><table class="offers">
+<thead><tr><th>Brand</th><th>Model / group actually recorded</th><th>Price basis, local currency</th><th>Source / evidence</th><th>Recorded variant / condition</th><th>Limits and protection</th></tr></thead><tbody>
+<tr><th>Samsung</th><td>Galaxy A35</td><td class="amount">From US$149</td><td><a href="https://www.backmarket.com/en-us/p/galaxy-a35">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy S23</td><td class="amount">From US$228.19</td><td><a href="https://www.backmarket.com/en-us/p/galaxy-s23">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy S24</td><td class="amount">From US$294.79</td><td><a href="https://www.backmarket.com/en-us/p/galaxy-s24">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 11</td><td class="amount">From US$402</td><td><a href="https://www.backmarket.com/en-us/p/oneplus-11">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 12R</td><td class="amount">From US$390</td><td><a href="https://www.backmarket.com/en-us/p/oneplus-12r">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 12</td><td class="amount">From US$700</td><td><a href="https://www.backmarket.com/en-us/p/oneplus-12">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+<tr><th>Motorola</th><td>Motorola Moto G (2024)</td><td class="amount">From US$120</td><td><a href="https://www.backmarket.com/en-us/p/motorola-moto-g-2024">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration. Confirm Power/Stylus/base suffix and physical RAM; 4 GB and 8 GB variants are not equivalent.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+<tr><th>Motorola</th><td>Motorola Moto G (2025)</td><td class="amount">From US$144</td><td><a href="https://www.backmarket.com/en-us/p/motorola-moto-g-2025">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration. Confirm Power/Stylus/base suffix and physical RAM; 4 GB and 8 GB variants are not equivalent.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+<tr><th>Motorola</th><td>Motorola Edge (2025)</td><td class="amount">From US$240.74</td><td><a href="https://www.backmarket.com/en-us/p/motorola-edge-2025">backmarket.com/en-us</a><br><span class="tag">Catalogue/card</span></td><td>lowest-priced config (RAM/storage not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>1-year warranty; free 30-day returns (site banner)</p></details></td></tr>
+</tbody></table></div>
+</details>
+</section><section id="market-de">
+<h3>Germany</h3>
+<p>The captured Back Market catalogue contains all six brand groups. The examples below are refurbished starting prices, with grade/configuration unconfirmed unless stated. OPPO Reno11 F and Reno13 Pro are not the base Reno11/Reno13; Motorola Edge 50 Fusion is not base Edge 50.</p>
+<div class="tablewrap" tabindex="0" aria-label="Germany observed second-hand offers"><table class="offers">
+<thead><tr><th>Brand</th><th>Model / group actually recorded</th><th>Price basis, local currency</th><th>Source / evidence</th><th>Recorded variant / condition</th><th>Limits and protection</th></tr></thead><tbody>
+<tr><th>Samsung</th><td>Galaxy A54</td><td class="amount">From €189</td><td><a href="https://www.backmarket.de/de-de/search?q=samsung%20galaxy%20a54%205g">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy S23</td><td class="amount">From €251</td><td><a href="https://www.backmarket.de/de-de/search?q=samsung%20galaxy%20s23">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy A36</td><td class="amount">From €239</td><td><a href="https://www.backmarket.de/de-de/search?q=samsung%20galaxy%20a36%205g">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Xiaomi 13T</td><td class="amount">From €256</td><td><a href="https://www.backmarket.de/de-de/search?q=xiaomi%2013t">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Xiaomi 14T</td><td class="amount">From €309</td><td><a href="https://www.backmarket.de/de-de/search?q=xiaomi%2014t">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Xiaomi Poco X6 Pro</td><td class="amount">From €265</td><td><a href="https://www.backmarket.de/de-de/search?q=poco%20x6%20pro">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>OPPO</th><td>Oppo Find X5</td><td class="amount">From €217.52</td><td><a href="https://www.backmarket.de/de-de/search?q=oppo%20find%20x5">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration. Older device: collected support estimate has ended; availability is not a recommendation to buy for unattended credentials.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>OPPO</th><td>Oppo Reno11 F</td><td class="amount">From €206</td><td><a href="https://www.backmarket.de/de-de/search?q=oppo%20reno%2011">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>OPPO</th><td>OPPO Reno13 Pro 5G</td><td class="amount">From €492.70</td><td><a href="https://www.backmarket.de/de-de/search?q=oppo%20reno%2013">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration. Suffix model differs from the base Reno/Find model; do not inherit its specifications.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus Nord 3</td><td class="amount">From €211</td><td><a href="https://www.backmarket.de/de-de/search?q=oneplus%20nord%203">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration. Short remaining support runway; reuse and new-purchase decisions differ.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 12R</td><td class="amount">From €374</td><td><a href="https://www.backmarket.de/de-de/search?q=oneplus%2012r">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 11</td><td class="amount">From €408.56</td><td><a href="https://www.backmarket.de/de-de/search?q=oneplus%2011">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Motorola</th><td>Motorola Edge 40</td><td class="amount">From €237</td><td><a href="https://www.backmarket.de/de-de/search?q=motorola%20edge%2040">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Motorola</th><td>Motorola Edge 60</td><td class="amount">From €284</td><td><a href="https://www.backmarket.de/de-de/search?q=motorola%20edge%2060">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Motorola</th><td>MOTOROLA EDGE 50 FUSION</td><td class="amount">From €279</td><td><a href="https://www.backmarket.de/de-de/search?q=motorola%20edge%2050">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+<tr><th>Google Pixel</th><td>Google Pixel 8</td><td class="amount">From €239</td><td><a href="https://www.backmarket.de/de-de/search?q=google%20pixel%208">Back Market DE</a><br><span class="tag">Catalogue/card</span></td><td>cheapest listed configuration (&quot;Ab&quot; price; storage/RAM not shown on search card)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12 Monate Garantie; 30 Tage kostenlose Rückgabe; kostenlose Lieferung (as shown on search page)</p></details></td></tr>
+</tbody></table></div>
+</section><section id="market-uk">
+<h3>United Kingdom</h3>
+<p>The existing records include Back Market, Reebelo and CeX across the main brands. CeX rows are earlier captured evidence only; this revision did not revisit CeX. Model suffixes and grade summaries matter more than the search query label.</p>
+<div class="tablewrap" tabindex="0" aria-label="United Kingdom observed second-hand offers"><table class="offers">
+<thead><tr><th>Brand</th><th>Model / group actually recorded</th><th>Price basis, local currency</th><th>Source / evidence</th><th>Recorded variant / condition</th><th>Limits and protection</th></tr></thead><tbody>
+<tr><th>Samsung</th><td>Galaxy A35</td><td class="amount">From £135</td><td><a href="https://www.backmarket.co.uk/en-gb/p/galaxy-a35">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>128GB from £135 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy A55</td><td class="amount">From £177</td><td><a href="https://www.backmarket.co.uk/en-gb/p/galaxy-a55">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>128GB from £177; 256GB from £205 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy S23</td><td class="amount">From £215</td><td><a href="https://www.backmarket.co.uk/en-gb/p/galaxy-s23">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>128GB from £215; 256GB from £261.98 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Xiaomi 13T</td><td class="amount">From £292</td><td><a href="https://www.backmarket.co.uk/en-gb/p/xiaomi-13t">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>256GB from £292 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Xiaomi Poco F6</td><td class="amount">From £260</td><td><a href="https://www.backmarket.co.uk/en-gb/p/xiaomi-poco-f6">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>256GB from £260 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Poco X6 Pro</td><td class="amount">Sample £215</td><td><a href="https://uk.webuy.com/product-detail?id=SPOCX6P12G512GGUNLB">uk.webuy.com (CeX)</a><br><span class="tag">Market sample</span></td><td>512GB (RAM not shown)<br><span class="mut">used-good</span></td><td>Summary across grades/configurations, not a quote for the linked unit. CeX warranty was not read.<details><summary>Recorded protection</summary><p>unknown (CeX warranty not read this session)</p></details></td></tr>
+<tr><th>OPPO</th><td>Oppo Reno13</td><td class="amount">From £345</td><td><a href="https://www.backmarket.co.uk/en-gb/p/oppo-reno13">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>256GB from £345 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>OPPO</th><td>Oppo Find X8 Pro</td><td class="amount">From £780</td><td><a href="https://www.backmarket.co.uk/en-gb/p/oppo-find-x8-pro">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>storage n/a<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration. Suffix model differs from the base Reno/Find model; do not inherit its specifications.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>OPPO</th><td>Reno11 group (example: Reno11 F 5G)</td><td class="amount">Sample £175</td><td><a href="https://uk.webuy.com/product-detail?id=SOPPREN11F256GOBUNLB">uk.webuy.com (CeX)</a><br><span class="tag">Market sample</span></td><td>256GB (RAM not shown)<br><span class="mut">used-good</span></td><td>Summary across grades/configurations, not a quote for the linked unit. CeX warranty was not read. Suffix model differs from the base Reno/Find model; do not inherit its specifications.<details><summary>Recorded protection</summary><p>unknown (CeX warranty not read this session)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 12R</td><td class="amount">From £344.99</td><td><a href="https://reebelo.co.uk/collections/oneplus-12r?skuId=sku-mhw455zax4e6PqtGWd0jvX4">reebelo.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>256GB, 16GB RAM<br><span class="mut">refurbished-grade</span></td><td>Collected offer/card only; not rechecked live in this revision.<details><summary>Recorded protection</summary><p>1 Year Warranty, 30 Days Return (banner on reebelo.co.uk search page)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 11</td><td class="amount">From £415</td><td><a href="https://www.backmarket.co.uk/en-gb/p/oneplus-11">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>256GB from £415 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus Nord 4</td><td class="amount">Sample £240</td><td><a href="https://uk.webuy.com/product-detail?id=SONENOR412256GOGUNLB">uk.webuy.com (CeX)</a><br><span class="tag">Market sample</span></td><td>256GB (RAM not shown)<br><span class="mut">used-good</span></td><td>Summary across grades/configurations, not a quote for the linked unit. CeX warranty was not read.<details><summary>Recorded protection</summary><p>unknown (CeX warranty not read this session)</p></details></td></tr>
+<tr><th>Motorola</th><td>Motorola Edge 40</td><td class="amount">From £255.99</td><td><a href="https://reebelo.co.uk/collections/motorola-edge-40?skuId=sku-mqjayqmhjECEhDuBLKgG03T">reebelo.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>256GB (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Collected offer/card only; not rechecked live in this revision.<details><summary>Recorded protection</summary><p>1 Year Warranty, 30 Days Return (banner on reebelo.co.uk search page)</p></details></td></tr>
+<tr><th>Motorola</th><td>Motorola Edge 40 Neo</td><td class="amount">From £220</td><td><a href="https://www.backmarket.co.uk/en-gb/p/motorola-edge-40-neo">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>128GB from £236; 256GB from £220 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+<tr><th>Motorola</th><td>Edge 60 group (example: Edge 60 Fusion)</td><td class="amount">Sample £225</td><td><a href="https://uk.webuy.com/product-detail?id=SMOTXT25038256GSUNLB">uk.webuy.com (CeX)</a><br><span class="tag">Market sample</span></td><td>256GB (RAM not shown)<br><span class="mut">used-good</span></td><td>Summary across grades/configurations, not a quote for the linked unit. CeX warranty was not read.<details><summary>Recorded protection</summary><p>unknown (CeX warranty not read this session)</p></details></td></tr>
+<tr><th>Google Pixel</th><td>Google Pixel 8</td><td class="amount">From £186</td><td><a href="https://www.backmarket.co.uk/en-gb/p/google-pixel-8">backmarket.co.uk</a><br><span class="tag">Catalogue/card</span></td><td>128GB from £186; 256GB from £212.99 (RAM not shown)<br><span class="mut">refurbished-grade</span></td><td>Starting price, not a confirmed selected grade, battery or final configuration.<details><summary>Recorded protection</summary><p>12-month seller warranty; 30-day returns; free delivery (per BM product page)</p></details></td></tr>
+</tbody></table></div>
+</section><section id="market-ae">
+<h3>United Arab Emirates</h3>
+<p>Samsung has clearer refurbisher evidence, and a Redmi Renewed example was captured. OnePlus, OPPO and Motorola evidence below is mostly unverified Dubizzle sampling, not checked retailer stock. New-only listings and the sold-out Phonebay catalogue are excluded.</p>
+<div class="tablewrap" tabindex="0" aria-label="United Arab Emirates observed second-hand offers"><table class="offers">
+<thead><tr><th>Brand</th><th>Model / group actually recorded</th><th>Price basis, local currency</th><th>Source / evidence</th><th>Recorded variant / condition</th><th>Limits and protection</th></tr></thead><tbody>
+<tr><th>Samsung</th><td>Galaxy S21 FE</td><td class="amount">Sample AED 589</td><td><a href="https://revibe.me/products/samsung-galaxy-s21-fe-6gb">revibe.me</a><br><span class="tag">Market sample</span></td><td>unknown/128GB<br><span class="mut">refurbished-grade</span></td><td>Per-source typical summary across grades/colours, not a selected-unit quote or starting price. Short remaining support runway; reuse and new-purchase decisions differ.<details><summary>Recorded protection</summary><p>12 months warranty; 10-day return (site text)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy S23</td><td class="amount">Sample AED 924</td><td><a href="https://mrmobile.ae/products/samsung-galaxy-s23-128-gb-slightly-used">mrmobile.ae</a><br><span class="tag">Market sample</span></td><td>unknown/128GB<br><span class="mut">refurbished-grade</span></td><td>Per-source typical summary across grades/colours, not a selected-unit quote or starting price.<details><summary>Recorded protection</summary><p>12 months warranty; money-back guarantee (site banner)</p></details></td></tr>
+<tr><th>Samsung</th><td>Galaxy A35</td><td class="amount">AED 759</td><td><a href="https://www.amazon.ae/dp/B0F84GYRQ3">amazon.ae</a><br><span class="tag">Catalogue/card</span></td><td>6GB/128GB<br><span class="mut">refurbished-grade</span></td><td>Single recorded Renewed listing; exact cosmetic grade, battery and stock were not rechecked.<details><summary>Recorded protection</summary><p>Amazon Renewed listing; warranty terms not read (varies by seller)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>Redmi Note 14 Pro</td><td class="amount">AED 649</td><td><a href="https://www.amazon.ae/dp/B0F7CN7MR6">amazon.ae</a><br><span class="tag">Catalogue/card</span></td><td>8GB/256GB<br><span class="mut">refurbished-grade</span></td><td>Single recorded Renewed listing; 4G/5G suffix, cosmetic grade, battery and stock need checking.<details><summary>Recorded protection</summary><p>Amazon Renewed listing; warranty terms not read (varies by seller)</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>13T/13T Pro</td><td class="amount">Sample AED 800</td><td><a href="https://uae.dubizzle.com/classified/mobile-phones-pdas/mobile-phones/?keyword=13T%20Pro">dubizzle (UAE-wide kw search)</a><br><span class="tag">Used sample</span></td><td>256 GB/512 GB (RAM mostly unlisted)<br><span class="mut">mixed used/&quot;Brand New&quot; (private-labelled)</span></td><td>Unverified first-page keyword sample; model suffixes and conditions mixed. Link is a search, not a verified unit.<details><summary>Recorded protection</summary><p>mostly none/unstated</p></details></td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td>14T/14T Pro</td><td class="amount">Sample AED 1,250</td><td><a href="https://uae.dubizzle.com/classified/mobile-phones-pdas/mobile-phones/?keyword=14T%20Pro">dubizzle (UAE-wide kw search)</a><br><span class="tag">Used sample</span></td><td>256 GB/512 GB (RAM mostly unlisted)<br><span class="mut">mixed used/&quot;Brand New&quot; (private-labelled)</span></td><td>Unverified first-page keyword sample; model suffixes and conditions mixed. Link is a search, not a verified unit.<details><summary>Recorded protection</summary><p>mostly none/unstated</p></details></td></tr>
+<tr><th>OPPO</th><td>Reno 12/12F</td><td class="amount">Sample AED 700</td><td><a href="https://uae.dubizzle.com/classified/mobile-phones-pdas/mobile-phones/?keyword=12%2012F">dubizzle (UAE-wide kw search)</a><br><span class="tag">Used sample</span></td><td>256 GB (RAM mostly unlisted)<br><span class="mut">mixed used/&quot;Brand New&quot; (private-labelled)</span></td><td>Unverified first-page keyword sample; model suffixes and conditions mixed. Link is a search, not a verified unit. Suffix model differs from the base Reno/Find model; do not inherit its specifications.<details><summary>Recorded protection</summary><p>mostly none/unstated</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 11/11R</td><td class="amount">Sample AED 900</td><td><a href="https://uae.dubizzle.com/classified/mobile-phones-pdas/mobile-phones/?keyword=11%2011R">dubizzle (UAE-wide kw search)</a><br><span class="tag">Used sample</span></td><td>256 GB/512 GB/128 GB (RAM mostly unlisted)<br><span class="mut">mixed used/&quot;Brand New&quot; (private-labelled)</span></td><td>Unverified first-page keyword sample; model suffixes and conditions mixed. Link is a search, not a verified unit.<details><summary>Recorded protection</summary><p>mostly none/unstated</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 12R</td><td class="amount">Sample AED 1,200</td><td><a href="https://uae.dubizzle.com/classified/mobile-phones-pdas/mobile-phones/?keyword=OnePlus%2012R">dubizzle (UAE-wide kw search)</a><br><span class="tag">Used sample</span></td><td>512 GB/256 GB/128 GB (RAM mostly unlisted)<br><span class="mut">mixed used/&quot;Brand New&quot; (private-labelled)</span></td><td>Unverified first-page keyword sample; model suffixes and conditions mixed. Link is a search, not a verified unit.<details><summary>Recorded protection</summary><p>mostly none/unstated</p></details></td></tr>
+<tr><th>OnePlus</th><td>OnePlus 12</td><td class="amount">Sample AED 1,650</td><td><a href="https://uae.dubizzle.com/classified/mobile-phones-pdas/mobile-phones/?keyword=OnePlus%2012">dubizzle (UAE-wide kw search)</a><br><span class="tag">Used sample</span></td><td>256 GB/512 GB/1 TB+ (RAM mostly unlisted)<br><span class="mut">mixed used/&quot;Brand New&quot; (private-labelled)</span></td><td>Unverified first-page keyword sample; model suffixes and conditions mixed. Link is a search, not a verified unit.<details><summary>Recorded protection</summary><p>mostly none/unstated</p></details></td></tr>
+<tr><th>Motorola</th><td>Edge 50 (Pro/Fusion)</td><td class="amount">Sample AED 850</td><td><a href="https://uae.dubizzle.com/classified/mobile-phones-pdas/mobile-phones/?keyword=(Pro%20Fusion)">dubizzle (UAE-wide kw search)</a><br><span class="tag">Used sample</span></td><td>512 GB/256 GB (RAM mostly unlisted)<br><span class="mut">mixed used/&quot;Brand New&quot; (private-labelled)</span></td><td>Unverified first-page keyword sample; model suffixes and conditions mixed. Link is a search, not a verified unit.<details><summary>Recorded protection</summary><p>mostly none/unstated</p></details></td></tr>
+<tr><th>Motorola</th><td>Edge 60 (Pro/Fusion/Stylus)</td><td class="amount">Sample AED 800</td><td><a href="https://uae.dubizzle.com/classified/mobile-phones-pdas/mobile-phones/?keyword=Fusion%20Stylus)">dubizzle (UAE-wide kw search)</a><br><span class="tag">Used sample</span></td><td>256 GB/512 GB (RAM mostly unlisted)<br><span class="mut">mixed used/&quot;Brand New&quot; (private-labelled)</span></td><td>Unverified first-page keyword sample; model suffixes and conditions mixed. Link is a search, not a verified unit.<details><summary>Recorded protection</summary><p>mostly none/unstated</p></details></td></tr>
+</tbody></table></div>
+</section>
+<p class="mut">The country examples are deliberately not “the cheapest compatible phone” rankings. They show where actual research found each brand and make gaps visible. Most are untested candidates; a market listing by itself does not verify the model's ABI, installed Android, firmware, battery or patch status. Pixel-specific Singapore/US relay observations are retained below, not used to crowd out the mainstream-brand tables.</p>
+</section>
+
+<section id="specs">
+<h2>4. Regular-app candidate specifications</h2>
+<p><b>All phone suitability in this table is theoretical [INFERENCE].</b> These mostly 2023–2025 generations are useful starting points for a new purchase; older reuse examples are above. Match the full model and regional variant, then apply the installed-Android/ABI checks. Specs below are model-level options, <b>not the configuration guaranteed by a starting-price listing</b>. A Reno11 F, Reno12 FS/Pro, Redmi Pro+ or Edge Fusion is not the base model.</p>
+<p>Android is the <b>launch version</b>, not an invented final update endpoint. Patch dates are the collected promises/estimates as of the snapshot, including dates derived from support-duration policies. They are not promises made by this project. Motorola and OPPO regional policies need particular care; OnePlus 12R sources conflict.</p>
+<div class="tablewrap" tabindex="0"><table class="specs"><thead><tr><th>Brand</th><th>Model / specification source</th><th>Release</th><th>Launch Android</th><th>Physical RAM, GB</th><th>Total storage, GB</th><th>Chip</th><th>Collected patch endpoint</th><th>Interpretation / limits</th></tr></thead><tbody>
+<tr><th>Samsung</th><td><a href="https://en.wikipedia.org/wiki/Samsung_Galaxy_A34_5G">Galaxy A34 5G</a></td><td>2023</td><td>13</td><td>6; 8</td><td>128; 256</td><td>MediaTek Dimensity 1080 (6 nm)</td><td>March 2028</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Samsung</th><td><a href="https://en.wikipedia.org/wiki/Samsung_Galaxy_A54_5G">Galaxy A54 5G</a></td><td>2023</td><td>13</td><td>6; 8</td><td>128; 256</td><td>Samsung Exynos 1380 (5 nm)</td><td>March 2028</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Samsung</th><td><a href="https://en.wikipedia.org/wiki/Samsung_Galaxy_A35_5G">Galaxy A35 5G</a></td><td>2024</td><td>14</td><td>6; 8</td><td>128; 256</td><td>Samsung Exynos 1380 (5 nm)</td><td>March 2029</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Samsung</th><td><a href="https://en.wikipedia.org/wiki/Samsung_Galaxy_A55_5G">Galaxy A55 5G</a></td><td>2024</td><td>14</td><td>8; 12</td><td>128; 256</td><td>Samsung Exynos 1480</td><td>March 2029</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Samsung</th><td><a href="https://en.wikipedia.org/wiki/Samsung_Galaxy_A36_5G">Galaxy A36 5G</a></td><td>2025</td><td>15</td><td>6; 8; 12</td><td>128; 256</td><td>Qualcomm Snapdragon 6 Gen 3</td><td>March 2031</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Samsung</th><td><a href="https://en.wikipedia.org/wiki/Samsung_Galaxy_A56_5G">Galaxy A56 5G</a></td><td>2025</td><td>15</td><td>8; 12</td><td>128; 256</td><td>Samsung Exynos 1580</td><td>March 2031</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Samsung</th><td><a href="https://en.wikipedia.org/wiki/Samsung_Galaxy_S23">Galaxy S23</a></td><td>2023</td><td>13</td><td>8 (base model; verify SKU)</td><td>128; 256; 512</td><td>Qualcomm Snapdragon 8 Gen 2 for Galaxy (all regions)</td><td>February 2028</td><td>S23+ / Ultra are separate configurations; used prices in several markets. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Samsung</th><td><a href="https://en.wikipedia.org/wiki/Samsung_Galaxy_S24">Galaxy S24</a></td><td>2024</td><td>14</td><td>verify exact SKU</td><td>128; 256</td><td>Samsung Exynos 2400 (rest of world) / Qualcomm Snapdragon 8 Gen 3 for Galaxy (North America, East Asia)</td><td>January 2031</td><td>Long support promise; chipset varies by region, but neither chip family is excluded from regular-app theory. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td><a href="https://en.wikipedia.org/wiki/Xiaomi_13T">Xiaomi 13T</a></td><td>2023</td><td>13</td><td>8,12</td><td>256</td><td>MediaTek Dimensity 8200 Ultra</td><td>October 2028</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td><a href="https://en.wikipedia.org/wiki/Xiaomi_14T">Xiaomi 14T</a></td><td>2024</td><td>14</td><td>12</td><td>256,512</td><td>MediaTek Dimensity 8300 Ultra</td><td>September 2029</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td><a href="https://en.wikipedia.org/wiki/Redmi_Note_13">Redmi Note 13 Pro (4G / 5G)</a></td><td>2024</td><td>13</td><td>4G: 8,12; 5G: 8,12,16</td><td>128,256,512 (UFS 2.2)</td><td>Note 13 Pro 4G: MediaTek Helio G99 Ultra; Note 13 Pro 5G: Snapdragon 7s Gen 2</td><td>January 2028</td><td>4G and 5G differ in chip and some RAM variants; verify full model name. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td><a href="https://www.gsmarena.com/xiaomi_redmi_note_14_pro_5g-review-2784p4.php">Redmi Note 14 Pro (4G / 5G)</a></td><td>2025</td><td>14</td><td>8–12 reported; exact 5G SKU unverified</td><td>128–512 reported; verify 5G SKU</td><td>Note 14 Pro 5G: MediaTek Dimensity 7300 Ultra; Note 14 Pro 4G: MediaTek Helio G100 Ultra (per web summary)</td><td>January 2029</td><td>4G and 5G are different phones. Do not transfer a price or chipset between them. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td><a href="https://www.mi.com/global/product/poco-f6/specs/">Poco F6</a></td><td>2024</td><td>14</td><td>8,12</td><td>256,512 (UFS 4.0)</td><td>Snapdragon 8s Gen 3</td><td>May 2028</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Xiaomi / Redmi / Poco</th><td><a href="https://www.gsmarena.com/xiaomi_poco_x6_pro-12717.php">Poco X6 Pro</a></td><td>2024</td><td>14</td><td>8,12</td><td>256,512 (UFS 4.0)</td><td>MediaTek Dimensity 8300-Ultra</td><td>January 2028</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>OPPO</th><td><a href="https://www.gsmarena.com/oppo_reno11-12791.php">Reno11 5G (Reno11 Pro 5G)</a></td><td>2024</td><td>14</td><td>Reno11: 8,12; Reno11 Pro: 12</td><td>Reno11: 128,256; Pro: 256,512</td><td>Reno11 global: MediaTek Dimensity 7050; Reno11 Pro global: Dimensity 8200</td><td>~January 2028</td><td>Global Reno11 and Pro use different chips. End date derived from policy; verify region. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>OPPO</th><td><a href="https://www.oppo.com/au/smartphones/series-reno/reno12/specs/">Reno12 5G</a></td><td>2024</td><td>14</td><td>8,12</td><td>256,512</td><td>MediaTek Dimensity 7300-Energy (global)</td><td>~mid-2028</td><td>Global model; estimated support end, not a checked per-unit update commitment. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>OPPO</th><td><a href="https://www.oppo.com/en/smartphones/series-reno/reno13/specs/">Reno13 5G</a></td><td>2024-2025 (announced November 2024)</td><td>15</td><td>8,12</td><td>128,256,512</td><td>MediaTek Dimensity 8350 (global)</td><td>~December 2030/January 2031</td><td>Estimated support through roughly 2030/31; exact regional policy unverified. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>OPPO</th><td><a href="https://en.wikipedia.org/wiki/Oppo_Find_X8">Find X8 / X8 Pro</a></td><td>2024</td><td>15</td><td>12,16</td><td>256,512,1024</td><td>Find X8 &amp; X8 Pro: MediaTek Dimensity 9400 (global). Find X8 Ultra: Snapdragon 8 Elite (China)</td><td>~October 2030</td><td>Global and China firmware differ; support endpoint is a reported-policy estimate, not independently vendor-confirmed. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>OnePlus</th><td><a href="https://en.wikipedia.org/wiki/OnePlus_11">OnePlus 11</a></td><td>2023</td><td>13</td><td>8,16 (global: 8/128 and 16/256)</td><td>128,256</td><td>Snapdragon 8 Gen 2</td><td>February 2028</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>OnePlus</th><td><a href="https://en.wikipedia.org/wiki/OnePlus_12">OnePlus 12</a></td><td>2024</td><td>14</td><td>12,16 (global)</td><td>256,512</td><td>Snapdragon 8 Gen 3</td><td>February 2029</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>OnePlus</th><td><a href="https://en.wikipedia.org/wiki/OnePlus_12R">OnePlus 12R</a></td><td>2024</td><td>14</td><td>8,16 (global)</td><td>128,256</td><td>Snapdragon 8 Gen 2</td><td>February 2028</td><td>Security end conflicts between collected sources (February 2028 versus January 2029); use the shorter date for buying caution. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>OnePlus</th><td><a href="https://www.gsmarena.com/oneplus_nord_4-13200.php">OnePlus Nord 4</a></td><td>2024</td><td>14</td><td>8,12,16</td><td>128,256,512</td><td>Snapdragon 7+ Gen 3</td><td>August 2030</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested. Vendor background limits are a setup/test caveat, not a compatibility rejection.</td></tr>
+<tr><th>Motorola</th><td><a href="https://en-emea.support.motorola.com/app/software-security-update/g_id/7112/productid/11533">Edge 40</a></td><td>2023</td><td>13</td><td>8</td><td>128, 256</td><td>MediaTek Dimensity 8020</td><td>May 2027</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested.</td></tr>
+<tr><th>Motorola</th><td><a href="https://en-emea.support.motorola.com/app/software-security-update/g_id/7112/productid/12037">Edge 50 / Edge (2024, US)</a></td><td>2024</td><td>14</td><td>8 (US); 8, 12 (global)</td><td>256 (US); 256, 512 (global)</td><td>Edge (2024) US: Snapdragon 7s Gen 2; Edge 50 global: Snapdragon 7 Gen 1 AE per one source (conflict - verify)</td><td>July 2027 (global Edge 50); May 2027 (US Edge 2024)</td><td>US Edge (2024) and global Edge 50 are not identical; source chip details conflict. Check the regional model. The US model's collected endpoint is earlier.</td></tr>
+<tr><th>Motorola</th><td><a href="https://en-emea.support.motorola.com/app/software-security-update/g_id/7112/productid/12047">Edge 50 Neo</a></td><td>2024</td><td>14</td><td>8, 12</td><td>256, 512</td><td>MediaTek Dimensity 7300</td><td>August 2029</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested.</td></tr>
+<tr><th>Motorola</th><td><a href="https://en-emea.support.motorola.com/app/software-security-update/g_id/7112/productid/12207">Edge 60</a></td><td>2025</td><td>15</td><td>8, 12</td><td>256, 512</td><td>MediaTek Dimensity 7300</td><td>March 2029</td><td>Expected regular-app candidate in theory; exact unit and long-running behaviour remain untested.</td></tr>
+<tr><th>Motorola</th><td><a href="https://en-emea.support.motorola.com/app/software-security-update/g_id/7112/productid/11644">Moto G Power 5G (2024)</a></td><td>2024</td><td>14</td><td>8 physical</td><td>128</td><td>MediaTek Dimensity 7020</td><td>March 2027</td><td>Different from the 4 GB Moto G 5G (2024). Remaining patch runway is short.</td></tr>
+<tr><th>Motorola</th><td><a href="https://en-emea.support.motorola.com/app/software-security-update/g_id/7112/productid/12162">Moto G Power (2025)</a></td><td>2025</td><td>15</td><td>8 physical</td><td>128</td><td>MediaTek Dimensity 6300</td><td>January 2028</td><td>Different from Moto G (2025); virtual RAM Boost is not extra physical memory.</td></tr>
+<tr><th>Motorola</th><td><a href="https://en-emea.support.motorola.com/app/software-security-update/g_id/7112/productid/12163">Moto G (2025)</a></td><td>2025</td><td>15</td><td>4 physical (virtual RAM excluded)</td><td>128 (64 on some)</td><td>MediaTek Dimensity 6300 (Wikipedia); one search summary claims Dimensity 920 on Cricket XT2513-2 and Snapdragon 4 Gen 1 on some - unverified</td><td>December 2027</td><td>Lower-memory experimental candidate; not evidence that RAM Boost is physical RAM.</td></tr>
+<tr><th>Google Pixel</th><td><a href="https://en.wikipedia.org/wiki/Pixel_7a">Pixel 7a</a></td><td>2023</td><td>13</td><td>8</td><td>128</td><td>Google Tensor G2 (4 nm)</td><td>May 2028</td><td>Budget candidate; check Google battery-repair programme and replacement history.</td></tr>
+<tr><th>Google Pixel</th><td><a href="https://en.wikipedia.org/wiki/Pixel_8">Pixel 8</a></td><td>2023</td><td>14</td><td>8</td><td>128; 256</td><td>Google Tensor G3 (4 nm)</td><td>October 2030</td><td>Preferred reference-family buying option if available; phone itself not tested by us.</td></tr>
+<tr><th>Google Pixel</th><td><a href="https://en.wikipedia.org/wiki/Pixel_8a">Pixel 8a</a></td><td>2024</td><td>14</td><td>8</td><td>128; 256</td><td>Google Tensor G3 (4 nm)</td><td>May 2031</td><td>Preferred if available; battery-health display and longer patch runway than Pixel 8.</td></tr>
+</tbody></table></div>
+<p class="mut">Update-policy sources already used in the research: <a href="https://security.samsungmobile.com/workScope.smsb">Samsung</a>, <a href="https://trust.mi.com/misrc/updates/detail?tab=phone">Xiaomi Security Center</a>, <a href="https://security.oneplus.com/en/mend">OnePlus</a>, <a href="https://en-us.support.motorola.com/app/software-security-update/g_id/7112">Motorola</a>, <a href="https://support.google.com/pixelphone/answer/4457705">Google</a>. OPPO endpoints include derived estimates from the captured regional policy sources, not a verified universal per-model end-date table. Source links are references, not new browsing performed for this revision.</p>
+<details><summary>Other brands and form factors already found</summary><p>Nothing Phone (2a)/(3a), Honor, Vivo, Realme, Sony and Android tablets also appeared in the original research. They are not disqualified by brand. This guide gives the six requested main groups the useful space instead of treating every possible phone as equally covered. Exact model, installed OS/ABI, patch runway and regional firmware still decide theoretical fit. Our Pixel Tablet is the tested reference; foldables are not required and can add repair/condition risk.</p></details>
+</section>
+
+<section id="pixel">
+<h2>5. Pixel is preferred if practical—not a requirement</h2>
+<p><b>[INFERENCE]</b> If buying specifically to try this project and a sensibly priced Pixel 8 or 8a is available, it is our preferred reference-family choice: long security support and less vendor-specific background configuration in the collected guidance. <b>Do not replace a qualifying phone at home or pay a large premium merely to obtain a Pixel.</b> The preference is not a measured phone-to-phone benchmark; only the Pixel Tablet has run our suite.</p>
+<details><summary>Previously relay-checked Singapore Reebelo Pixel offers</summary>
+<p>These are the more detailed 21 October observations, preserved from the owner's Chromium relay. Three offers had Add to Cart available then; that is not a fresh stock check today. All stated 3-month warranty including battery, 14-day trial and free delivery, refurbished/shipped by Wmart. Standard Battery had no measured health percentage; a new-battery upgrade was not verified for those selected offers. The raw page captures behind these figures were not saved in the repository; they were transcribed during the session and cannot be re-checked field by field from the repository.</p>
+<div class="tablewrap"><table id="sg-pixel-receipts"><thead><tr><th>Model / source</th><th>Displayed offer</th><th>Stock and configuration</th><th>What matters for this project</th></tr></thead><tbody>
+<tr><th><a href="https://reebelo.sg/collections/google-pixel-8-5g">Pixel 8</a></th><td><b>S$349</b></td><td>Add to Cart available; 128 GB, Obsidian, Very Good, Standard Battery</td><td>[INFERENCE] Lowest-priced available Reebelo Pixel in this checked shortlist. 8 GB RAM; Tensor G3; research candidate for both modes.</td></tr>
+<tr><th><a href="https://reebelo.sg/collections/google-pixel-8a">Pixel 8a</a></th><td><b>S$380</b></td><td>Add to Cart available; 128 GB, Like New, Standard Battery (colour differed between observations: Bay, Aloe)</td><td>[INFERENCE] S$31 more buys a better stated cosmetic grade and Google's built-in battery-health readout; not proof of a healthier battery.</td></tr>
+<tr><th><a href="https://reebelo.sg/collections/google-pixel-8-pro-5g">Pixel 8 Pro</a></th><td><b>S$498</b></td><td>Add to Cart available; 128 GB, Obsidian, Like New, Standard Battery</td><td>12 GB RAM rather than 8 GB. [INFERENCE] Worth considering if VM memory headroom matters more than price.</td></tr>
+<tr><th><a href="https://reebelo.sg/collections/google-pixel-7a">Pixel 7a</a></th><td>No available offer</td><td>Out of Stock</td><td>Do not use earlier Carousell prices as Reebelo availability. Check the battery repair programme before considering another seller.</td></tr>
+<tr><th><a href="https://reebelo.sg/collections/google-pixel-9a">Pixel 9a</a> / <a href="https://reebelo.sg/collections/google-pixel-9">Pixel 9</a></th><td>No available offer</td><td>Both Out of Stock</td><td>Earlier Carousell prices remain a different retailer's observations.</td></tr>
+</tbody></table></div>
+</details>
+<details><summary>Previously checked US Amazon Renewed and Back Market offers, including Samsung</summary>
+<p>These are <b>21 October</b> Amazon Renewed and Back Market receipts, not the latest US catalogue check. Amazon offers came from the owner's <a href="https://www.amazon.com/s?i=mobile&amp;srs=17871142011&amp;bbn=17871142011&amp;rh=n%3A2335752011%2Cn%3A17871142011%2Cn%3A7072561011">Renewed Smartphones category</a>; main offers are not mixed with “More Buying Choices” minima. The Pixel 8 Excellent page was checked; other rows are mostly cards. Back Market's product detail was challenged during that earlier session; the 22 October owner-filtered walkthrough above subsequently loaded a Motorola detail page. Use the separately dated evidence rather than assuming all pages remain blocked or all old prices remain current. The raw page captures behind these figures were not saved in the repository; they were transcribed during the session and cannot be re-checked field by field from the repository.</p>
+<div class="tablewrap"><table id="us-retailer-receipts"><thead><tr><th>Model</th><th>Amazon Renewed, USD</th><th>Back Market US, USD</th><th>Evidence boundary</th></tr></thead><tbody>
+<tr><th>Pixel 7a</th><td><a href="https://www.amazon.com/dp/B0C94SX6QV">$178.00</a></td><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-7a-128-gb-charcoal-unlocked/25b76259-276b-46f9-8bcf-31774526ffa7?l=12">From $218.00</a></td><td>Amazon: 128 GB, Snow, unlocked, Renewed; grade unverified. One left stated. Battery-programme caveat below.</td></tr>
+<tr><th>Pixel 7</th><td><a href="https://www.amazon.com/dp/B0BL8HPF13">$189.95</a></td><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-7-128-gb-grey-fully-unlocked-gsm-cdma/8fa1ef7f-9915-4e52-8d63-d3f13fb4ac75?l=12">From $187.00</a></td><td>Amazon: 128 GB, Obsidian, unlocked, Renewed; grade unverified.</td></tr>
+<tr><th>Pixel 8</th><td><a href="https://www.amazon.com/dp/B0CVYKL34H"><b>$259.66</b></a></td><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-8-128-gb-obsidian-unlocked/276be2be-250c-48af-bd8b-af8289a48828?l=12">From $264.00</a></td><td>Amazon product page confirmed: US version, 128 GB / 8 GB, unlocked, Refurbished–Excellent; sold by CellResell, ships from Amazon; free 90-day refund/replacement. Separate Good-grade offer $220.95, sold and shipped by Ideal Mobile Solution; do not conflate the grades or policies.</td></tr>
+<tr><th>Pixel 8a</th><td><a href="https://www.amazon.com/dp/B0DCGQQ4Z7">$257.95</a></td><td><a href="https://www.backmarket.com/en-us/p/google-pixel-8a-128-gb-black-unlocked/4c4b3689-6017-4fb9-b33d-e52fac3bb236?l=12">From $247.00</a></td><td>Amazon card: 128 GB / 8 GB, Obsidian, unlocked, Renewed; grade unverified.</td></tr>
+<tr><th>Pixel 8 Pro</th><td><a href="https://www.amazon.com/dp/B0CVY732J8">$324.44</a></td><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-8-pro-128-gb-blue-unlocked/285681e8-6b96-4405-be2d-72db996fa1b3?l=12">From $351.19</a></td><td>Amazon card: 128 GB, Black, unlocked, Renewed; grade unverified.</td></tr>
+<tr><th>Pixel 9a</th><td><a href="https://www.amazon.com/dp/B0FMKLGFL6">$344.99</a></td><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-9a-128-gb-blue-unlocked/e4e7f8ae-0be5-4f61-aa9f-4754fa98ef4a?l=12">From $331.00</a></td><td>Amazon card: 128 GB / 8 GB, Obsidian, unlocked, Renewed; grade unverified.</td></tr>
+<tr><th>Pixel 9</th><td><a href="https://www.amazon.com/dp/B0DKG92JXY">$418.61</a></td><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-9-128-gb-beige-unlocked/54370135-54bf-4f42-aec5-cc8063bdcaa4?l=12">From $405.59</a></td><td>Amazon card: 128 GB, Peony, unlocked, Renewed; grade unverified.</td></tr>
+<tr><th>Pixel 9 Pro</th><td><a href="https://www.amazon.com/dp/B0DKPH5GL9">$472.93</a></td><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-9-pro-128-gb-black-unlocked/323f3e57-54ba-408a-b55e-dc05916292da?l=12">From $469.00</a></td><td>Amazon card: 128 GB, Hazel, unlocked, Renewed; grade unverified.</td></tr>
+<tr><th>Pixel 9 Pro XL</th><td><a href="https://www.amazon.com/dp/B0DKG88KXT">$569.99</a></td><td><a href="https://www.backmarket.com/en-us/p/google-google-pixel-9-pro-xl-128-gb-black-unlocked/2b16b9d2-cb1e-416d-830e-634d963f1a21?l=12&amp;offerType=7">From $524.95</a></td><td><b>Different storage:</b> Amazon 256 GB / 16 GB; Back Market linked card 128 GB. Not like-for-like.</td></tr>
+<tr><th>Galaxy S23</th><td><a href="https://www.amazon.com/dp/B0C5B736X3">$246.00</a></td><td>Not refreshed</td><td>Amazon card: US version, 128 GB, unlocked, Renewed. Regular-app candidate; phone itself untested by us.</td></tr>
+<tr><th>Galaxy S23+</th><td><a href="https://www.amazon.com/dp/B0C4Q796XC">$299.00</a></td><td>Not refreshed</td><td>Amazon card: US version, 256 GB, unlocked, Renewed; grade unverified.</td></tr>
+<tr><th>Galaxy S23 Ultra</th><td><a href="https://www.amazon.com/dp/B0C544TBQM">$414.99</a></td><td>Not refreshed</td><td>Amazon card: US version, 256 GB, unlocked, Renewed; grade unverified.</td></tr>
+</tbody></table></div>
+<p>Back Market advertised a 1-year warranty and free 30-day returns. The Amazon Pixel 8 Excellent offer stated a 90-day refund/replacement; do not generalise that offer's policy or seller to every Renewed or Renewed Premium product.</p>
+</details>
+<p>Battery checks still matter: <a href="https://support.google.com/pixelphone/answer/16043453?hl=en">some Pixel 7a units have an extended swelling-related repair programme</a>, subject to eligibility and replacement history. <a href="https://support.google.com/pixelphone/answer/15738128?hl=en">Google's battery-health display is Pixel 8a and later, not Pixel 8/8 Pro or Pixel Tablet</a>. Ask refurbishers for battery-test or replacement evidence instead of assuming a cosmetic grade measures battery capacity.</p>
+</section>
+
+<section id="linux">
+<h2>6. Optional Linux mode: a separate decision</h2>
+<p>The regular app does <b>not</b> require Android 15, AVF, Google's Terminal or a Tensor chip. Linux mode is an optional second backend on supported stock-firmware devices, with broader Linux tooling but narrower hardware eligibility. Tensor Pixels are the clearest researched route; other vendors depend on the exact device and firmware. <b>No stock Snapdragon Linux Terminal support does not mean no regular-app support.</b> See <a href="LINUX_VM_MODE.md">Linux-mode research and capability checks</a> only if that extra backend is your goal.</p>
+</section>
+
+<section id="limits">
+<h2>7. Evidence limits and checks before buying</h2>
+<ul>
+<li><b>Already own versus buy:</b> app eligibility, remaining patches and local availability are independent labels. Existing Android 11/12 devices may meet the install floor; that is not certification of background stability or a recommendation to buy unsupported hardware. Phones on Android 12 to 13 carry the phantom-process risk described in the reuse checks.</li>
+<li><b>Seller location:</b> listings recorded as coming from sellers abroad, or shipped from abroad, were removed. Seller location was not recorded for every remaining listing, and a country-specific shop name does not prove local dispatch. Some Back Market links go to a model page rather than one unit and may show another configuration or grade.</li>
+<li><b>Check the exact unit:</b> physical RAM (not virtual expansion), storage/free space, installed Android and arm64 ABI, regional firmware, account/FRP lock, battery condition and charging port. For a normal phone purchase also verify carrier/IMEI status; cellular capability is not the app's computing requirement.</li>
+<li><b>Vendor behaviour:</b> Samsung, Xiaomi, OPPO and OnePlus background settings need validation. They are ordinary regular-app candidates, not excluded vendors. <a href="https://dontkillmyapp.com/">Vendor background guidance</a> is a risk indicator, not a measurement of this app on each model.</li>
+<li><b>Execution evidence:</b> only the Pixel Tablet has been tested by us. No phone was bought or newly tested for this report. Native-library alignment alone does not establish 16 KB-page runtime compatibility.</li>
+<li><b>No invented population data:</b> research groups overlap, may include mixed conditions and are not a market-share or stock census. This revision removed the earlier cross-site median matrix instead of presenting it as precise market pricing.</li>
+<li><b>Source contradictions resolved conservatively:</b> exact card titles/notes win over a broad query label; new-only UAE inventory is not called refurbished; sold-out Phonebay prices are not buying options; US international Xiaomi/OPPO rows are not local-stock evidence. Unconfirmed suffixes/configurations stay unconfirmed.</li>
+</ul>
+<details><summary>Portals and gaps retained for the owner's next browsing session</summary>
+<p>The availability-first rewrite reused the existing source records; after the owner supplied a filtered Back Market US page, the separate 22 October relay walkthrough followed its three visible catalogue pages and opened one Motorola offer without a challenge. No other marketplace was revisited for this revision. Earlier retries reached Swappa, MusicMagpie UK and Amazon Renewed; Gazelle's sampled unlocked Pixels were sold out and Decluttr displayed a closure notice. Shopee required account/security verification, Sharaf DG presented verification and OpenSooq returned 403. CeX was not retried after the owner's earlier stop; Facebook Marketplace was not visited. Access gaps do not imply absent brand stock.</p>
+<p>The original sample missed target used Motorola models in Singapore. UAE OPPO/OnePlus/Motorola evidence remains mostly fuzzy marketplace samples. No Xiaomi or OPPO listing from a US seller was captured. Historical country brand shares were not gathered. None of these gaps is silently filled by Linux eligibility or by extrapolating scraped counts.</p>
+</details>
+<p class="mut">Report format: one self-contained HTML page with an inline sortable/filterable index, linked source tables and no external scripts, remote assets, logins or CSV deliverable. The index reads the dated evidence already in this file and makes no website requests. Observations should be rechecked before payment; app suitability remains provisional until real-device tests.</p>
+</section>
+<script>
+(() => {
+  'use strict';
+  const countries = {
+    SG: { name: 'Singapore', currency: 'SGD' },
+    US: { name: 'United States', currency: 'USD' },
+    DE: { name: 'Germany', currency: 'EUR' },
+    UK: { name: 'United Kingdom', currency: 'GBP' },
+    AE: { name: 'United Arab Emirates', currency: 'AED' }
+  };
+  const countryOrder = Object.keys(countries);
+  const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  const clean = value => value.replace(/\s+/g, ' ').trim();
+  // Keep the hardware-significant plus suffix: S23+ is not the base S23.
+  const searchKey = value => value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9+]+/g, '');
+  const readPrice = value => {
+    const match = value.match(/\d[\d,]*(?:\.\d+)?/);
+    return match ? Number(match[0].replace(/,/g, '')) : null;
+  };
+  const inferManufacturer = name => {
+    if (/^(Galaxy|Samsung)\b/i.test(name)) return 'Samsung';
+    if (/^(Motorola|Moto)\b/i.test(name)) return 'Motorola';
+    if (/^OnePlus\b/i.test(name)) return 'OnePlus';
+    if (/^(Google|Pixel)\b/i.test(name)) return 'Google';
+    return 'Other / unspecified';
+  };
+  const canonicalModel = (name, manufacturer) => {
+    let model = clean(name).replace(/\s*•\s*Unlocked$/, '');
+    const prefix = { Samsung: /^Samsung\s+/i, Motorola: /^Motorola\s+/i,
+      Google: /^Google\s+/i, OPPO: /^(?:OPPO\s+)+/i }[manufacturer];
+    if (prefix) model = model.replace(prefix, '');
+    const spelling = { galaxy: 'Galaxy', ultra: 'Ultra', pro: 'Pro', fe: 'FE',
+      poco: 'Poco', redmi: 'Redmi', pixel: 'Pixel', edge: 'Edge', note: 'Note',
+      nord: 'Nord', reno: 'Reno', find: 'Find', fold: 'Fold', flip: 'Flip',
+      stylus: 'Stylus', power: 'Power', play: 'Play', thinkphone: 'ThinkPhone' };
+    model = model.replace(/\b(galaxy|ultra|pro|fe|poco|redmi|pixel|edge|note|nord|reno|find|fold|flip|stylus|power|play|thinkphone)\b/gi,
+      word => spelling[word.toLowerCase()]);
+    model = model.replace(/\bGalaxy ([as])(\d+)/gi, (_, letter, number) => `Galaxy ${letter.toUpperCase()}${number}`)
+      .replace(/\b(\d+)t\b/gi, '$1T').replace(/\bReno\s+(\d+)/g, 'Reno$1');
+    if (manufacturer === 'Xiaomi / Redmi / Poco') {
+      // The recorded cards use both "Xiaomi Poco" and "Poco" for the same sub-brand.
+      model = model.replace(/^Xiaomi (?=(?:Poco|Redmi)\b)/i, '');
+    }
+    // Do not erase 4G/5G distinctions for S20, A15/A16 or Redmi variants.
+    if (manufacturer === 'Samsung') {
+      model = model.replace(/^(Galaxy (?:A34|A35|A36|A54|A55|A56|S21|S22)(?:\+| Ultra| FE)?) 5G$/, '$1');
+    }
+    if (manufacturer === 'OnePlus') {
+      model = model.replace(/^(OnePlus (?:11|12|12R|13|Nord [34])) 5G$/, '$1');
+    }
+    return model;
+  };
+  const models = new Map();
+  const add = observation => {
+    if (!Number.isFinite(observation.price) || !observation.url) return;
+    const manufacturer = observation.manufacturer === 'Google Pixel' ? 'Google' : observation.manufacturer;
+    const model = canonicalModel(observation.model, manufacturer);
+    const key = `${manufacturer}\n${model.toLowerCase()}`;
+    if (!models.has(key)) models.set(key, { model, manufacturer, observations: [] });
+    models.get(key).observations.push({ ...observation, manufacturer, model });
+  };
+  document.querySelectorAll('table.offers tbody > tr').forEach(row => {
+    const c = row.cells;
+    const country = row.closest('section[id^="market-"]').id.slice(7).toUpperCase();
+    const evidence = clean(c[3].querySelector('.tag')?.textContent || 'Catalogue/card');
+    add({ manufacturer: clean(c[0].textContent), model: clean(c[1].textContent), country,
+      price: readPrice(c[2].textContent), displayPrice: clean(c[2].textContent),
+      url: c[3].querySelector('a')?.href, date: '2026-10-21',
+      evidence,
+      priority: evidence === 'Collected SKU' ? 3 : /sample/i.test(evidence) ? 1 : 2,
+      notes: clean(`${c[4].textContent} ${c[5].textContent}`) });
+  });
+  document.querySelectorAll('#us-filter-highlights tbody > tr').forEach(row => {
+    const c = row.cells;
+    const evidence = clean(c[3].querySelector('.tag').textContent);
+    add({ manufacturer: clean(c[0].textContent), model: clean(c[1].textContent), country: 'US',
+      price: readPrice(c[2].textContent), displayPrice: clean(c[2].textContent), url: c[1].querySelector('a').href,
+      date: '2026-10-22', evidence, priority: evidence === 'Product page' ? 4 : 3,
+      notes: clean(c[4].textContent) });
+  });
+  document.querySelectorAll('#us-filter-cards tbody > tr').forEach(row => {
+    const c = row.cells;
+    const model = clean(c[0].textContent);
+    add({ manufacturer: inferManufacturer(model), model, country: 'US', price: readPrice(c[1].textContent),
+      displayPrice: clean(c[1].textContent), url: c[0].querySelector('a').href, date: '2026-10-22',
+      evidence: 'Catalogue/card', priority: 2,
+      notes: 'Unlocked card in the owner-filtered catalogue; exact RAM, ABI, installed OS, support and selected grade were not established for this unit. Availability is not app certification.' });
+  });
+  document.querySelectorAll('#sg-pixel-receipts tbody > tr').forEach(row => {
+    const c = row.cells;
+    if (/Out of Stock/i.test(c[2].textContent)) return;
+    add({ manufacturer: 'Google', model: clean(c[0].textContent), country: 'SG', price: readPrice(c[1].textContent),
+      displayPrice: clean(c[1].textContent), url: c[0].querySelector('a')?.href, date: '2026-10-21',
+      evidence: 'Product page', priority: 4,
+      notes: clean(`${c[2].textContent} ${c[3].textContent} Reebelo: 3-month warranty including battery; 14-day trial. No measured battery-health percentage verified.`) });
+  });
+  document.querySelectorAll('#us-retailer-receipts tbody > tr').forEach(row => {
+    const c = row.cells;
+    const model = clean(c[0].textContent);
+    [1, 2].forEach(column => {
+      const url = c[column].querySelector('a')?.href;
+      const notes = clean(c[3].textContent);
+      const product = column === 1 && notes.startsWith('Amazon product page confirmed:');
+      add({ manufacturer: inferManufacturer(model), model, country: 'US', price: readPrice(c[column].textContent),
+        displayPrice: clean(c[column].textContent), url, date: '2026-10-21', 
+        evidence: product ? 'Product page' : 'Catalogue/card', priority: product ? 4 : 2,
+        notes: column === 1 ? notes : 'Back Market 21 October starting-price card: grade, seller, battery and selected offer unconfirmed. ' +
+          (notes.includes('Back Market') ? `Retailer-labelled comparison from source row: ${notes}` :
+            'Storage/RAM not confirmed in this source note. See the dated retailer appendix.') });
+    });
+  });
+  const controls = document.getElementById('explorer-controls');
+  const input = Object.fromEntries(['model', 'manufacturer', 'country', 'min', 'max', 'notes']
+    .map(key => [key, document.getElementById(`explorer-${key}`)]));
+  const table = document.getElementById('explorer-table');
+  const body = table.tBodies[0];
+  const status = document.getElementById('explorer-count');
+  const sortButtons = [...table.querySelectorAll('button[data-sort]')];
+  const entries = [...models.values()];
+  [...new Set(entries.map(row => row.manufacturer))].sort(collator.compare).forEach(manufacturer => {
+    input.manufacturer.add(new Option(manufacturer, manufacturer));
+  });
+  let sort = { key: 'model', direction: 1 };
+  const text = (tag, value) => {
+    const element = document.createElement(tag);
+    element.textContent = value;
+    return element;
+  };
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const longDate = iso => {
+    const [year, month, day] = iso.split('-').map(Number);
+    return `${day} ${monthNames[month - 1]} ${year}`;
+  };
+  const preferred = observations => observations.slice().sort((a, b) =>
+    b.date.localeCompare(a.date) ||
+    b.priority - a.priority || a.price - b.price)[0];
+  entries.forEach(entry => {
+    entry.element = document.createElement('tr');
+    entry.modelKey = searchKey(entry.model);
+  });
+  const render = () => {
+    const country = input.country.value;
+    const min = input.min.value === '' ? -Infinity : Number(input.min.value);
+    const max = input.max.value === '' ? Infinity : Number(input.max.value);
+    const invalid = country && (input.min.validity.badInput || input.max.validity.badInput ||
+      (input.min.value !== '' && min < 0) || (input.max.value !== '' && max < 0) || min > max);
+    const query = searchKey(input.model.value);
+    const notesQuery = searchKey(input.notes.value);
+    const visible = [];
+    entries.forEach(entry => {
+      if ((input.manufacturer.value && entry.manufacturer !== input.manufacturer.value) || !entry.modelKey.includes(query)) return;
+      const offers = countryOrder.map(code => preferred(entry.observations.filter(o => o.country === code))).filter(Boolean);
+      const selected = country ? offers.filter(o => o.country === country) : offers;
+      if (!selected.length || invalid) return;
+      const notes = selected.map(o => `${longDate(o.date)} ${o.evidence} ${o.notes}`).join(' ');
+      if (!searchKey(notes).includes(notesQuery)) return;
+      const price = country ? selected[0].price : null;
+      if (country && (price < min || price > max)) return;
+      visible.push({ entry, offers, selected, notes, price });
+    });
+    visible.sort((a, b) => {
+      let result = 0;
+      if (sort.key === 'model') result = collator.compare(a.entry.model, b.entry.model);
+      if (sort.key === 'manufacturer') result = collator.compare(a.entry.manufacturer, b.entry.manufacturer);
+      if (sort.key === 'countries') result = a.offers.length - b.offers.length;
+      if (sort.key === 'price') result = a.price - b.price;
+      if (sort.key === 'notes') result = collator.compare(a.notes, b.notes);
+      return result * sort.direction || collator.compare(a.entry.model, b.entry.model) || collator.compare(a.entry.manufacturer, b.entry.manufacturer);
+    });
+    const fragment = document.createDocumentFragment();
+    visible.forEach(({ entry, offers, selected, notes, price }) => {
+      const row = entry.element;
+      row.replaceChildren();
+      row.dataset.model = entry.model;
+      row.dataset.manufacturer = entry.manufacturer;
+      row.dataset.countries = offers.map(o => o.country).join(' ');
+      if (price === null) delete row.dataset.price;
+      else row.dataset.price = String(price);
+      const name = text('th', entry.model);
+      name.scope = 'row';
+      row.append(name, text('td', entry.manufacturer));
+      const countryCell = document.createElement('td');
+      const countryList = document.createElement('ul');
+      countryList.className = 'country-list';
+      offers.forEach(o => countryList.append(text('li', countries[o.country].name)));
+      countryCell.append(countryList);
+      const priceCell = document.createElement('td');
+      const prices = document.createElement('ul');
+      prices.className = 'price-list';
+      selected.forEach(o => {
+        const item = document.createElement('li');
+        const link = text('a', `${o.country}: ${o.displayPrice}`);
+        link.href = o.url;
+        item.append(link, text('small', `${longDate(o.date)} · ${o.evidence}`));
+        prices.append(item);
+      });
+      priceCell.append(prices);
+      const noteCell = document.createElement('td');
+      const preview = text('div', notes.length > 150 ? `${notes.slice(0, 150)}…` : notes);
+      preview.className = 'note-preview';
+      const details = document.createElement('details');
+      details.append(text('summary', 'Full evidence and notes'));
+      selected.forEach(o => details.append(text('p', `${countries[o.country].name} · ${longDate(o.date)} · ${o.evidence}. ${o.notes}`)));
+      noteCell.append(preview, details);
+      row.append(countryCell, priceCell, noteCell);
+      fragment.append(row);
+    });
+    if (!visible.length) {
+      const row = document.createElement('tr');
+      const cell = text('td', invalid ? 'Enter valid non-negative price bounds with minimum no greater than maximum.' : 'No models match these filters. Change the filters or reset them.');
+      cell.colSpan = 5;
+      row.append(cell);
+      fragment.append(row);
+    }
+    body.replaceChildren(fragment);
+    status.textContent = `Showing ${visible.length} of ${entries.length} named models / source groups${country ? ` · price in ${countries[country].currency}` : ''}.`;
+    sortButtons.forEach(button => {
+      const active = button.dataset.sort === sort.key;
+      button.closest('th').setAttribute('aria-sort', active ? sort.direction === 1 ? 'ascending' : 'descending' : 'none');
+      button.querySelector('.sort-indicator').textContent = active ? sort.direction === 1 ? '↑' : '↓' : '';
+    });
+  };
+  const updateCountry = () => {
+    const country = input.country.value;
+    input.min.value = '';
+    input.max.value = '';
+    input.min.disabled = input.max.disabled = !country;
+    document.getElementById('explorer-currency').textContent = country ? `Price in ${countries[country].currency}` : 'Choose a country for price filters';
+    const priceButton = table.querySelector('[data-sort="price"]');
+    priceButton.disabled = !country;
+    priceButton.title = country ? `Sort observed prices in ${countries[country].currency}` : 'Choose a country to sort prices in one currency';
+    if (!country && sort.key === 'price') sort = { key: 'model', direction: 1 };
+    render();
+  };
+  controls.addEventListener('submit', event => event.preventDefault());
+  input.country.addEventListener('change', updateCountry);
+  ['model', 'manufacturer', 'min', 'max', 'notes'].forEach(key => {
+    input[key].addEventListener(key === 'manufacturer' ? 'change' : 'input', render);
+  });
+  sortButtons.forEach(button => button.addEventListener('click', () => {
+    const key = button.dataset.sort;
+    if (key === 'price' && !input.country.value) return;
+    sort = { key, direction: sort.key === key ? -sort.direction : 1 };
+    render();
+  }));
+  document.getElementById('explorer-reset').addEventListener('click', () => {
+    controls.reset();
+    sort = { key: 'model', direction: 1 };
+    updateCountry();
+  });
+  render();
+  controls.hidden = false;
+  status.hidden = false;
+  document.getElementById('explorer-results').hidden = false;
+})();
+</script>
+</body>
+</html>

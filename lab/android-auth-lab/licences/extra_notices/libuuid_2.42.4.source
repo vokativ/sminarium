@@ -1,0 +1,1 @@
+util-linux-2.42.4.tar.xz from https://www.kernel.org/pub/linux/utils/util-linux/v2.42/ (sha256 fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec, checked against the Termux recipe); files libuuid/COPYING, Documentation/licenses/COPYING.BSD-3-Clause, libuuid/src/gen_uuid.c

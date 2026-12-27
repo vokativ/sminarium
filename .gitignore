@@ -1,0 +1,34 @@
+# Credentials and signing material
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+credentials.json
+client_secret*.json
+
+# Local device data and unredacted measurements
+local.properties
+browser-profiles/
+device-captures/
+private-artifacts/
+*.log
+
+# Future Android build outputs
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+__pycache__/
+*.pyc
+
+.env.harness-test
+
+# Claude Code local state (parallel-session worktrees, personal settings)
+.claude/worktrees/
+.claude/settings.local.json

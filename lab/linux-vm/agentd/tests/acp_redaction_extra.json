@@ -1,0 +1,601 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "name": "token sk-svcacct-",
+   "input": "before sk-svcacct-FAKEfakeFAKEfake0123_-ab after",
+   "must_not_contain": [
+    "sk-svcacct-FAKEfakeFAKEfake0123_-ab"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token glpat-",
+   "input": "before glpat-FAKEfakeFAKEfake0123 after",
+   "must_not_contain": [
+    "glpat-FAKEfakeFAKEfake0123"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token xoxb-",
+   "input": "before xoxb-FAKEfakeFAKEfake01234-5 after",
+   "must_not_contain": [
+    "xoxb-FAKEfakeFAKEfake01234-5"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token npm_",
+   "input": "before npm_FAKEfakeFAKEfakeFAKEfake012345 after",
+   "must_not_contain": [
+    "npm_FAKEfakeFAKEfakeFAKEfake012345"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token hf_",
+   "input": "before hf_FAKEfakeFAKEfakeFAKEfake012345 after",
+   "must_not_contain": [
+    "hf_FAKEfakeFAKEfakeFAKEfake012345"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token pypi-",
+   "input": "before pypi-AgEIcHlwaS5vcmcFAKEfakeFAKEfakeFAKEfakeFAKEfakeFAKEfake0123456789 after",
+   "must_not_contain": [
+    "pypi-AgEIcHlwaS5vcmcFAKEfakeFAKEfakeFAKEfakeFAKEfakeFAKEfake0123456789"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token sk_live_",
+   "input": "before sk_live_FAKEfakeFAKEfake0123 after",
+   "must_not_contain": [
+    "sk_live_FAKEfakeFAKEfake0123"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token rk_test_",
+   "input": "before rk_test_FAKEfakeFAKEfake0123 after",
+   "must_not_contain": [
+    "rk_test_FAKEfakeFAKEfake0123"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token hvs.",
+   "input": "before hvs.FAKEfakeFAKEfake0123_-x after",
+   "must_not_contain": [
+    "hvs.FAKEfakeFAKEfake0123_-x"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "token AKIA",
+   "input": "before AKIAFAKEFAKE0123ABCD after",
+   "must_not_contain": [
+    "AKIAFAKEFAKE0123ABCD"
+   ],
+   "must_contain": [
+    "before ",
+    "<redacted>",
+    " after"
+   ]
+  },
+  {
+   "name": "PEM BEGIN line",
+   "input": "key follows\n-----BEGIN RSA PRIVATE KEY-----\n",
+   "must_not_contain": [
+    "BEGIN RSA PRIVATE KEY"
+   ],
+   "must_contain": [
+    "key follows",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM BEGIN OPENSSH",
+   "input": "-----BEGIN OPENSSH PRIVATE KEY-----",
+   "must_not_contain": [
+    "BEGIN OPENSSH"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "token inside a word stays",
+   "input": "mynpm_FAKEfakeFAKEfakeFAKEfake012345 and xhf_FAKEfakeFAKEfakeFAKEfake012345",
+   "must_not_contain": [],
+   "must_contain": [
+    "mynpm_FAKEfakeFAKEfakeFAKEfake012345",
+    "xhf_FAKEfakeFAKEfakeFAKEfake012345"
+   ]
+  },
+  {
+   "name": "token after written-out newline",
+   "input": "line one\\nnpm_FAKEfakeFAKEfakeFAKEfake012345",
+   "must_not_contain": [
+    "FAKEfakeFAKEfakeFAKEfake012345"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "backtick name and value",
+   "input": "`secret`: `FAKEbacktickSecret0123`",
+   "must_not_contain": [
+    "FAKEbacktickSecret0123"
+   ],
+   "must_contain": [
+    "`secret`",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "markdown bold name",
+   "input": "**GH_TOKEN**=FAKEmarkdownTokenValue01",
+   "must_not_contain": [
+    "FAKEmarkdownTokenValue01"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "quoted value with spaces",
+   "input": "PASSWORD=\"correct horse battery staple\"",
+   "must_not_contain": [
+    "correct horse battery staple"
+   ],
+   "must_contain": [
+    "PASSWORD=",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "yaml quoted value with spaces",
+   "input": "password: 'two words here'",
+   "must_not_contain": [
+    "two words here"
+   ],
+   "must_contain": [
+    "password:",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "URL userinfo",
+   "input": "DATABASE_URL=postgres://user:FAKEdbPassw0rd@host.invalid/db",
+   "must_not_contain": [
+    "FAKEdbPassw0rd"
+   ],
+   "must_contain": [
+    "postgres://user:",
+    "@host.invalid/db",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "git clone with token",
+   "input": "git clone https://bob:FAKEgitTokenValue01@github.invalid/org/repo",
+   "must_not_contain": [
+    "FAKEgitTokenValue01"
+   ],
+   "must_contain": [
+    "https://bob:",
+    "@github.invalid"
+   ]
+  },
+  {
+   "name": "curl -u",
+   "input": "curl -u bob:FAKEcurlPass123 https://x.invalid/",
+   "must_not_contain": [
+    "FAKEcurlPass123"
+   ],
+   "must_contain": [
+    "curl -u bob:",
+    "https://x.invalid/"
+   ]
+  },
+  {
+   "name": "--password flag",
+   "input": "mysql --password FAKEflagPassword1 -h db.invalid",
+   "must_not_contain": [
+    "FAKEflagPassword1"
+   ],
+   "must_contain": [
+    "--password ",
+    "-h db.invalid"
+   ]
+  },
+  {
+   "name": "--token= flag",
+   "input": "tool --token=FAKEtokenFlagValue1 run",
+   "must_not_contain": [
+    "FAKEtokenFlagValue1"
+   ],
+   "must_contain": [
+    "--token=",
+    " run"
+   ]
+  },
+  {
+   "name": "quoted --password",
+   "input": "mysql --password 'correct horse battery staple' x",
+   "must_not_contain": [
+    "correct horse battery staple"
+   ],
+   "must_contain": [
+    "--password ",
+    " x"
+   ]
+  },
+  {
+   "name": "quoted -u",
+   "input": "curl -u 'bob:FAKEquotedCurlPass' https://x.invalid/",
+   "must_not_contain": [
+    "FAKEquotedCurlPass"
+   ],
+   "must_contain": [
+    "curl -u ",
+    "https://x.invalid/"
+   ]
+  },
+  {
+   "name": ".netrc",
+   "input": "machine x.invalid login bob password FAKEnetrcPassword1",
+   "must_not_contain": [
+    "FAKEnetrcPassword1"
+   ],
+   "must_contain": [
+    "machine x.invalid login bob password "
+   ]
+  },
+  {
+   "name": "XML password",
+   "input": "<password>FAKExmlPassword1</password>",
+   "must_not_contain": [
+    "FAKExmlPassword1"
+   ],
+   "must_contain": [
+    "<password>",
+    "</password>"
+   ]
+  },
+  {
+   "name": "XML SessionToken",
+   "input": "<SessionToken>FAKExmlSessionToken1</SessionToken>",
+   "must_not_contain": [
+    "FAKExmlSessionToken1"
+   ],
+   "must_contain": [
+    "<SessionToken>"
+   ]
+  },
+  {
+   "name": "OMP api key",
+   "input": "{\"type\":\"api\",\"key\":\"FAKEompApiKeyValue0123\"}",
+   "must_not_contain": [
+    "FAKEompApiKeyValue0123"
+   ],
+   "must_contain": [
+    "\"type\":\"api\"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "Authorization Token scheme",
+   "input": "Authorization: Token FAKEschemeCredential01",
+   "must_not_contain": [
+    "FAKEschemeCredential01"
+   ],
+   "must_contain": [
+    "Authorization: Token "
+   ]
+  },
+  {
+   "name": "Authorization lowercase",
+   "input": "authorization: Bot FAKEbotCredentialAbc123",
+   "must_not_contain": [
+    "FAKEbotCredentialAbc123"
+   ],
+   "must_contain": [
+    "authorization: Bot "
+   ]
+  },
+  {
+   "name": "lowercase bearer",
+   "input": "sent bearer FAKEbearerValueAbcdef0123 to host",
+   "must_not_contain": [
+    "FAKEbearerValueAbcdef0123"
+   ],
+   "must_contain": [
+    "sent bearer ",
+    " to host"
+   ]
+  },
+  {
+   "name": "Basic after Authorization",
+   "input": "Authorization: Basic dXNlcjpwYXNz",
+   "must_not_contain": [
+    "dXNlcjpwYXNz"
+   ],
+   "must_contain": [
+    "Authorization: Basic "
+   ]
+  },
+  {
+   "name": "Basic with digits elsewhere",
+   "input": "send Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ12 now",
+   "must_not_contain": [
+    "QWxhZGRpbjpvcGVuIHNlc2FtZQ12"
+   ],
+   "must_contain": [
+    "send Basic "
+   ]
+  },
+  {
+   "name": "escaped JSON in a string",
+   "input": "{\"log\": \"{\\\"access_token\\\": \\\"FAKEescapedAccess0123\\\"}\"}",
+   "must_not_contain": [
+    "FAKEescapedAccess0123"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "percent-encoded separator",
+   "input": "cb?refresh_token%3DFAKEpercentRefresh0123&x=1",
+   "must_not_contain": [
+    "FAKEpercentRefresh0123"
+   ],
+   "must_contain": [
+    "refresh_token%3D",
+    "&x=1"
+   ]
+  },
+  {
+   "name": "hash rocket",
+   "input": "{ :password => 'FAKErubySymbolPass01' }",
+   "must_not_contain": [
+    "FAKErubySymbolPass01"
+   ],
+   "must_contain": [
+    ":password =>"
+   ]
+  },
+  {
+   "name": "many dashes do not hang",
+   "input": "-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- token=FAKEafterDashes0123",
+   "must_not_contain": [
+    "FAKEafterDashes0123"
+   ],
+   "must_contain": [
+    "token="
+   ]
+  },
+  {
+   "name": "kept: Basic configuration",
+   "input": "Basic configuration and basic usage",
+   "must_not_contain": [],
+   "must_contain": [
+    "Basic configuration and basic usage"
+   ]
+  },
+  {
+   "name": "kept: word token alone",
+   "input": "the token count is high; passwords are hashed",
+   "must_not_contain": [],
+   "must_contain": [
+    "the token count is high; passwords are hashed"
+   ]
+  },
+  {
+   "name": "kept: short values",
+   "input": "token=abc password=short",
+   "must_not_contain": [],
+   "must_contain": [
+    "token=abc password=short"
+   ]
+  },
+  {
+   "name": "kept: ssh and ports",
+   "input": "ssh -p 2222 bob@host.invalid -u 12345",
+   "must_not_contain": [],
+   "must_contain": [
+    "ssh -p 2222 bob@host.invalid -u 12345"
+   ]
+  },
+  {
+   "name": "kept: code=",
+   "input": "https://x.invalid/device?code=ABCD-EFGH-1234",
+   "must_not_contain": [],
+   "must_contain": [
+    "code=ABCD-EFGH-1234"
+   ]
+  },
+  {
+   "name": "kept: empty and whitespace",
+   "input": "  \n\t ",
+   "must_not_contain": [],
+   "must_contain": [
+    "  \n\t "
+   ]
+  },
+  {
+   "name": "kept: unicode text",
+   "input": "Grüße, 你好, naïve café — all fine",
+   "must_not_contain": [],
+   "must_contain": [
+    "Grüße, 你好, naïve café — all fine"
+   ]
+  },
+  {
+   "name": "PEM RSA block with body and END",
+   "input": "before\n-----BEGIN RSA PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\nLINE2bodyZZZZ0123456789abcdefFAKEfake\n-----END RSA PRIVATE KEY-----\nafter text\n",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake",
+    "BEGIN RSA",
+    "END RSA"
+   ],
+   "must_contain": [
+    "before\n",
+    "<redacted>",
+    "\nafter text\n"
+   ]
+  },
+  {
+   "name": "PEM PKCS8 block",
+   "input": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END PRIVATE KEY-----",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "BEGIN PRIVATE",
+    "END PRIVATE"
+   ],
+   "must_contain": [
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM OPENSSH block with CRLF",
+   "input": "x\r\n-----BEGIN OPENSSH PRIVATE KEY-----\r\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\r\nLINE2bodyZZZZ0123456789abcdefFAKEfake\r\n-----END OPENSSH PRIVATE KEY-----\r\ny",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake"
+   ],
+   "must_contain": [
+    "x\r\n",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM EC block unterminated",
+   "input": "key:\n-----BEGIN EC PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\nLINE2bodyZZZZ0123456789abcdefFAKEfake\nmore words after the cut",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake",
+    "more words after"
+   ],
+   "must_contain": [
+    "key:\n",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "PEM ENCRYPTED block",
+   "input": "-----BEGIN ENCRYPTED PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END ENCRYPTED PRIVATE KEY-----\ndone",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "Proc-Type"
+   ],
+   "must_contain": [
+    "<redacted>",
+    "\ndone"
+   ]
+  },
+  {
+   "name": "PEM block inline in a sentence",
+   "input": "the key is -----BEGIN RSA PRIVATE KEY----- MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake -----END RSA PRIVATE KEY----- ok",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake"
+   ],
+   "must_contain": [
+    "the key is ",
+    "<redacted>",
+    " ok"
+   ]
+  },
+  {
+   "name": "PEM two blocks",
+   "input": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\n-----END PRIVATE KEY-----\nmiddle\n-----BEGIN PRIVATE KEY-----\nLINE2bodyZZZZ0123456789abcdefFAKEfake\n-----END PRIVATE KEY-----\n",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake",
+    "LINE2bodyZZZZ0123456789abcdefFAKEfake"
+   ],
+   "must_contain": [
+    "\nmiddle\n"
+   ]
+  },
+  {
+   "name": "PEM in a JSON string with escaped newlines",
+   "input": "{\"out\": \"-----BEGIN RSA PRIVATE KEY-----\\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake\\n-----END RSA PRIVATE KEY-----\\n\", \"n\": 1}",
+   "must_not_contain": [
+    "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7FAKEfake"
+   ],
+   "must_contain": [
+    "{\"out\": \"",
+    "<redacted>"
+   ]
+  },
+  {
+   "name": "kept: a certificate is public",
+   "input": "-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBaMQswCQYDVQQGEwJJ\n-----END CERTIFICATE-----",
+   "must_not_contain": [],
+   "must_contain": [
+    "-----BEGIN CERTIFICATE-----",
+    "MIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBaMQswCQYDVQQGEwJJ",
+    "-----END CERTIFICATE-----"
+   ]
+  },
+  {
+   "name": "kept: a public key",
+   "input": "-----BEGIN PUBLIC KEY-----\nMFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAL\n-----END PUBLIC KEY-----",
+   "must_not_contain": [],
+   "must_contain": [
+    "-----BEGIN PUBLIC KEY-----",
+    "-----END PUBLIC KEY-----"
+   ]
+  },
+  {
+   "name": "kept: prose about private keys",
+   "input": "never paste a PRIVATE KEY or a BEGIN line into chat",
+   "must_not_contain": [],
+   "must_contain": [
+    "never paste a PRIVATE KEY or a BEGIN line into chat"
+   ]
+  }
+ ]
+}

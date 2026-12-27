@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# tablet: run a command while holding the exclusive lock on the shared test tablet.
+#
+#   scripts/tablet <command...>        e.g. scripts/tablet adb install -r app.apk
+#                                            scripts/tablet python3 lab/android-auth-lab/run_suite.py --output r.jsonl
+#   scripts/tablet [--sleep-after] <command...>   --sleep-after (or TABLET_SLEEP_AFTER=1) ends with `input keyevent
+#                                      KEYCODE_SLEEP`, the screen off, while the lock is still held, whatever the command's
+#                                      exit code (which stays the wrapper's); off by default so one-off adb commands do not
+#                                      blank the screen. Do not use it for the screen-off tests or the soak: they manage
+#                                      the screen themselves.
+#   scripts/tablet --status            free or held; the holder, the waiters, the OMP review lock
+#
+# --status prints several lines. Line 1 is `free`, `held: ...` or `unknown: ...` (a flock error); a loop that waits for
+# the tablet MUST read only that line (`scripts/tablet --status | head -1`), because the later lines (waiting, OMP review
+# lock) always differ.
+#
+# Several agents work in parallel but there is one device. Every adb step, install or suite run goes through this
+# wrapper so they queue instead of colliding. ANDROID_SERIAL is exported, so plain `adb` targets the tablet.
+# Waits up to TABLET_LOCK_WAIT seconds (default 3600) for the lock. If it is still busy then, the wrapper exits 75
+# and does NOT run the command; it never barges in. A flock error (not "busy") exits 70 without running the command.
+#
+# scripts/install-and-test takes this same lock ITSELF (scripts/tablet-lock.sh); do not wrap it in scripts/tablet.
+# The wrapper exports TABLET_LOCK_HELD=1 to the command only as a refusal signal: scripts/tablet and
+# scripts/install-and-test exit 2 when it is set. It never lets anything skip the lock.
+#
+# Environment: TABLET_WHO (who is asking, default "$USER@<current directory name>"), TABLET_WHY (optional purpose),
+# TABLET_SERIAL, TABLET_SLEEP_AFTER, TABLET_SLEEP_TIMEOUT, TABLET_LOCK, TABLET_LOCK_WAIT, OMP_REVIEW_LOCK (the OMP review lock file, shown by --status).
+#
+# --status shows the holder's who, why, start time, pid and the command's program name (the basename of the executable
+# and nothing else: no argument, flag, flag value or URL is ever recorded, because any of them can carry a secret), and
+# who is waiting. The holder's details are in "$LOCK.holder"; each waiter has a file in "$LOCK.waiters/", written to a
+# temporary name and renamed into place (so a reader never sees half a record) that its own trap removes on exit or
+# signal. Status removes only records whose pid is dead (killed with SIGKILL); it never touches an incomplete one.
+#
+# The lock log (TABLET_LOCK_LOG, default ~/.phone-based-agent-android-lab-auth/results/tablet-lock.log) has one line per
+# event: `<utc> acquired|released|gave-up holder=<who> pid=<pid> waited_s=<n> held_s=<n> cmd=<id>`. <id> is the
+# executable's basename and, for python, python3, bash and sh, also `-c` (the string after it is never shown) or the
+# repo-relative path of the script (.py or .sh). Nothing else from the command line is ever logged. A log path that is
+# not a regular file (a FIFO, a device) is skipped with one warning on stderr. Each log write is bounded to about 3 s
+# (a child under timeout) and never holds the lock descriptor, so logging cannot hang the locked command or exit 75.
+#
+# A signal sent to the wrapper while the command runs takes effect when the command ends (bash runs traps after a
+# foreground command); a Ctrl-C or a signal to the whole process group reaches the command too. The wrapper keeps
+# the lock until then. A signal during the wait ends the wait at once.
+set -euo pipefail
+source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/tablet-lock.sh"
+
+if [[ "${1:-}" == "--status" ]]; then
+  show_status
+  exit 0
+fi
+SLEEP_AFTER=0
+[[ "${TABLET_SLEEP_AFTER:-}" == 1 ]] && SLEEP_AFTER=1
+if [[ "${1:-}" == "--sleep-after" ]]; then SLEEP_AFTER=1; shift; fi
+[[ $# -gt 0 ]] || { echo "usage: scripts/tablet [--sleep-after] <command...> | --status" >&2; exit 2; }
+refuse_if_inside_tablet tablet
+
+acquire_tablet tablet "$1" "$(safe_cmd_id "$@")"
+# The lock stays with this shell; children (adb server, daemons, background jobs) must not inherit it.
+"$@" 9>&-

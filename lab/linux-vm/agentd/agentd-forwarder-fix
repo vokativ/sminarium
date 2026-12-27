@@ -1,0 +1,111 @@
+#!/bin/sh
+# agentd-forwarder-fix: a guest-side workaround for a leak in the Terminal app's guest agent (linux_vm_manager.service).
+#
+#   sudo agentd-forwarder-fix check                 what the drop-in and the unit's task count say now (exit 0 ok, 1 drop-in missing, 3 unit unreadable)
+#   sudo agentd-forwarder-fix install               write the drop-in (idempotent); does NOT restart anything
+#   sudo agentd-forwarder-fix restart [--force]     restart linux_vm_manager so the drop-in takes effect
+#   sudo agentd-forwarder-fix uninstall             remove the drop-in (idempotent); the running process keeps the old setting until restarted
+#
+# The fault (measured 2 November 2026, docs/LINUX_VM_MODE.md "The forwarder leak"): for every connection the Terminal app forwards
+# into the VM (each ssh login, each HTTP request to agentd on 8765) linux_vm_manager starts one `socat` and never waits for it, so
+# each one stays a zombie in the unit's cgroup. The unit's TasksMax is 15 % of threads-max (4621 here); when the zombies fill it the
+# kernel refuses the fork ("cgroup: fork rejected by pids controller in /system.slice/linux_vm_manager.service"), linux_vm_manager
+# logs "Failed to launch socat ... Os { code: 11 }" and every new connection through 8022 and 8765 hangs until the VM is restarted.
+#
+# The workaround is a systemd drop-in that starts the same binary with SIGCHLD ignored (an ignored SIGCHLD is inherited over exec),
+# so the kernel reaps each child at once. Nothing else of the unit changes; the original unit file is never edited. It is
+# configuration of the Terminal app's guest, not of agentd; `uninstall` puts it back exactly.
+#
+# Restarting linux_vm_manager drops every connection that goes through the Terminal app's forwarder (ssh logins, agentd requests,
+# running long-polls) for about 10 to 30 seconds, so `restart` refuses while an agentd job or ACP session scope is running unless
+# --force is given, and install.sh never restarts it unless asked.
+#
+# Test seams (tests only): FORWARDER_UNIT_DIR (default /etc/systemd/system), FORWARDER_SYSTEMCTL (default systemctl),
+# FORWARDER_CGROUP (default /sys/fs/cgroup/system.slice/linux_vm_manager.service).
+set -eu
+UNIT=linux_vm_manager.service
+DIR=${FORWARDER_UNIT_DIR:-/etc/systemd/system}/$UNIT.d
+FILE=$DIR/sigchld-ignore.conf
+SYSTEMCTL=${FORWARDER_SYSTEMCTL:-systemctl}
+umask 022  # the drop-in is read by systemd as root, but keep it world-readable whatever the caller's umask
+CGROUP=${FORWARDER_CGROUP:-/sys/fs/cgroup/system.slice/$UNIT}
+
+dropin() {
+  cat <<'EOF'
+# Written by agentd-forwarder-fix (agentd's install.sh); remove with `sudo agentd-forwarder-fix uninstall`.
+# linux_vm_manager starts one socat per forwarded connection and never waits for it: each stays a zombie in this unit's cgroup until
+# TasksMax is full and forwarding stops (docs/LINUX_VM_MODE.md, "The forwarder leak"). With SIGCHLD ignored the kernel reaps them.
+[Service]
+ExecStart=
+ExecStart=/usr/bin/python3 -S -c "import os, signal; signal.signal(signal.SIGCHLD, signal.SIG_IGN); os.execv('/usr/bin/linux_vm_manager', ['/usr/bin/linux_vm_manager'])"
+EOF
+}
+
+zombies() {  # defunct children of the unit's main process
+  pid=$($SYSTEMCTL show "$UNIT" -p MainPID --value 2>/dev/null || echo 0)
+  [ "${pid:-0}" -gt 0 ] 2>/dev/null || { echo "?"; return; }
+  ps -e -o ppid=,stat= | awk -v p="$pid" '$1 == p && $2 ~ /^Z/ { n++ } END { print n + 0 }'
+}
+
+state() {
+  [ -f "$FILE" ] && echo "drop-in: installed ($FILE)" || echo "drop-in: NOT installed"
+  if [ -r "$CGROUP/pids.current" ] && [ -r "$CGROUP/pids.max" ]; then
+    echo "tasks: $(cat "$CGROUP/pids.current") of $(cat "$CGROUP/pids.max") (zombie children of the unit: $(zombies))"
+  else
+    echo "tasks: unreadable ($CGROUP)"
+  fi
+}
+
+case "${1:-}" in
+  check)
+    state
+    [ -r "$CGROUP/pids.current" ] || exit 3
+    [ -f "$FILE" ] || { echo "WARNING: not installed; run: sudo agentd-forwarder-fix install, then: sudo agentd-forwarder-fix restart" >&2; exit 1; }
+    ;;
+  install)
+    mkdir -p "$DIR"
+    tmp=$(mktemp "$DIR/.sigchld-ignore.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    dropin > "$tmp"
+    chmod 644 "$tmp"
+    if [ -f "$FILE" ] && cmp -s "$tmp" "$FILE"; then
+      echo "drop-in already installed"
+    else
+      mv -f "$tmp" "$FILE"
+      echo "drop-in written: $FILE"
+    fi
+    $SYSTEMCTL daemon-reload
+    echo "It takes effect when $UNIT next starts: after the Terminal app restarts the VM, or after: sudo agentd-forwarder-fix restart"
+    ;;
+  restart)
+    if [ "${2:-}" != "--force" ]; then
+      busy=$($SYSTEMCTL list-units 'agentd-job-*.scope' 'agentd-acp-*.scope' --no-legend --plain 2>/dev/null | awk '$1 ~ /^agentd-(job|acp)-/ { n++ } END { print n + 0 }')
+      if [ "$busy" -gt 0 ]; then
+        echo "refused: $busy agentd job or ACP session scope(s) are running; restarting $UNIT drops their connections for 10 to 30 s. Use --force to do it anyway." >&2
+        exit 4
+      fi
+    fi
+    [ -f "$FILE" ] || { echo "refused: the drop-in is not installed (run install first)" >&2; exit 1; }
+    # Detached: the restart ends the connection that carries this very command when it runs over ssh through the forwarder.
+    if command -v systemd-run >/dev/null 2>&1 && [ -z "${FORWARDER_SYSTEMCTL:-}" ]; then
+      systemd-run --quiet --no-block --collect "--unit=forwarder-fix-restart-$$" systemctl restart "$UNIT"
+    else
+      $SYSTEMCTL restart "$UNIT"
+    fi
+    echo "restart of $UNIT started; forwards (ssh, agentd) come back in 10 to 30 s"
+    ;;
+  uninstall)
+    if [ -f "$FILE" ]; then
+      rm -f "$FILE"
+      rmdir "$DIR" 2>/dev/null || true
+      $SYSTEMCTL daemon-reload
+      echo "drop-in removed; the running $UNIT keeps its old setting until it is restarted"
+    else
+      echo "drop-in not installed"
+    fi
+    ;;
+  *)
+    echo "usage: agentd-forwarder-fix check | install | restart [--force] | uninstall" >&2
+    exit 2
+    ;;
+esac

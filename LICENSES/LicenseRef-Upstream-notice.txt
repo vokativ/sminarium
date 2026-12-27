@@ -1,0 +1,7 @@
+Upstream licence texts and notices
+
+The files REUSE.toml marks with this identifier are licence texts and
+notices of the third-party programs the app ships. Each keeps the terms of
+the program it came from; lab/android-auth-lab/assets/licences/index.json
+names the program, its licence and where the text came from. Nothing here
+puts them under this repository's own licence.

@@ -1,0 +1,19 @@
+[Unit]
+Description=agentd: agent jobs for the phone app
+After=network-online.target agent-browser.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/agentd/agentd.py
+# /run/agentd holds the enrollment offer (agentd-enroll, docs/ACP.md section 12): root only, gone after a stop or a reboot.
+RuntimeDirectory=agentd
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+# Jobs and ACP adapters run in their own scopes (agentd-job-<id>.scope, agentd-acp-<session>-<epoch>.scope; the probes
+# agentd-probe-* and agentd-acp-probe-*); none may outlive agentd.
+ExecStopPost=-/usr/bin/systemctl stop agentd-job-*.scope agentd-probe-*.scope agentd-acp-*.scope
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

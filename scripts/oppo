@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# oppo: run a command while holding the exclusive lock on the OPPO A15s (the second host device).
+#
+#   scripts/oppo <command...>          e.g. scripts/oppo adb shell getprop ro.build.version.release
+#   scripts/oppo --status              free or held; the holder, the waiters (same output as scripts/tablet --status)
+#   scripts/oppo install-and-test --apk <apk> [opts] -- <test command...>
+#                                      scripts/install-and-test for the OPPO; it takes the lock itself
+#
+# Why: the lock only stops two agent sessions from using the OPPO at once. This is the tablet's lock code
+# (scripts/tablet, scripts/install-and-test) pointed at the OPPO: its own serial, lock file, lock log and ledger, so it
+# never blocks on or blocks the tablet. Do not wrap install-and-test in scripts/tablet or scripts/oppo; it locks itself.
+#
+# Environment it sets (any TABLET_SERIAL, TABLET_LOCK, TABLET_LOCK_LOG or PBA_LEDGER in the caller's environment is
+# ignored and overwritten, so a tablet value can never leak in), each overridable by the OPPO_* variable named here:
+#   TABLET_SERIAL    OPPOSERIAL000001                                                      OPPO_SERIAL
+#   TABLET_LOCK      /tmp/phone-agent-oppo.lock                                            OPPO_LOCK
+#   TABLET_LOCK_LOG  ~/.phone-based-agent-android-lab-auth/results/oppo-lock.log           OPPO_LOCK_LOG
+#   PBA_LEDGER       ~/.phone-based-agent-android-lab-auth/results/ledger-oppo.jsonl       OPPO_LEDGER
+#   TABLET_WHO       "$USER@<current directory name>:oppo" unless already set
+# Everything else (TABLET_WHY, TABLET_LOCK_WAIT, TABLET_SLEEP_AFTER, ...) works as in scripts/tablet. The exit code is
+# the wrapped script's.
+set -euo pipefail
+HERE="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+
+export TABLET_SERIAL="${OPPO_SERIAL:-OPPOSERIAL000001}"
+export TABLET_LOCK="${OPPO_LOCK:-/tmp/phone-agent-oppo.lock}"
+export TABLET_LOCK_LOG="${OPPO_LOCK_LOG:-$HOME/.phone-based-agent-android-lab-auth/results/oppo-lock.log}"
+export PBA_LEDGER="${OPPO_LEDGER:-$HOME/.phone-based-agent-android-lab-auth/results/ledger-oppo.jsonl}"
+export TABLET_WHO="${TABLET_WHO:-${USER:-unknown}@$(basename "$PWD"):oppo}"
+
+[[ $# -gt 0 ]] || { echo "usage: scripts/oppo <command...> | --status | install-and-test --apk <apk> [opts] -- <test command...>" >&2; exit 2; }
+if [[ "$1" == "install-and-test" ]]; then
+  shift
+  exec "$HERE/install-and-test" "$@"
+fi
+exec "$HERE/tablet" "$@"

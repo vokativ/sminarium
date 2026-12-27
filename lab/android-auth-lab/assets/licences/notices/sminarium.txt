@@ -1,0 +1,27 @@
+Sminarium
+Copyright (c) 2026 Vulcanus Holdings, Inc.
+
+This app is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License version 3, as published by the
+Free Software Foundation. It is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the licence text
+below for details.
+
+Additional permission under section 7 (the Play library exception): the
+Google Play version of the app includes Google's Play Feature Delivery
+library, whose terms are not the AGPL. The exception text is listed with this
+app ("Licence text: Play-library-exception").
+
+The four compatibility libraries the app loads into the agents' processes
+(exec-compat, exe-override, omp-compat and glibc-compat) are under the MIT
+licence instead, so loading them puts no condition on the agents. Their MIT
+notice is listed with them on this screen.
+
+Source code: the complete source of each released build is planned to be
+at https://sminarium.com/source. That page is not live yet; until it is, the
+written source offer on this screen is the way to get the source.
+
+The name Sminarium and the app's icon artwork are not covered by this licence. A
+changed copy that is published needs its own name and icon (TRADEMARKS.md in
+the source).

@@ -1,0 +1,67 @@
+{
+ "GPL-2.0": {
+  "file": "GPL-2.0.txt",
+  "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+  "source": "GNU GPL version 2 (June 1991), copy shipped in the Termux libflac 1.5.0 package as COPYING.GPL (18092 bytes); not compared with gnu.org on 5 November 2026"
+ },
+ "GPL-3.0": {
+  "file": "GPL-3.0.txt",
+  "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "source": "GNU GPL version 3, https://www.gnu.org/licenses/gpl-3.0.txt (fetched 5 November 2026; equal in size to the liblzma 5.8.4 package's COPYING.GPLv3)"
+ },
+ "LGPL-2.1": {
+  "file": "LGPL-2.1.txt",
+  "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+  "source": "GNU LGPL version 2.1 (February 1999), copy shipped in the Termux liblzma 5.8.4 package as COPYING.LGPLv2.1 (26419 bytes)"
+ },
+ "LGPL-3.0": {
+  "file": "LGPL-3.0.txt",
+  "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+  "source": "GNU LGPL version 3, https://www.gnu.org/licenses/lgpl-3.0.txt (fetched 5 November 2026; equal in size to the Termux mpfr package's COPYING.LESSER)"
+ },
+ "AGPL-3.0": {
+  "file": "AGPL-3.0.txt",
+  "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+  "source": "GNU AGPL version 3, https://www.gnu.org/licenses/agpl-3.0.txt (fetched 5 November 2026)"
+ },
+ "GCC-RUNTIME-EXCEPTION-3.1": {
+  "file": "GCC-RUNTIME-EXCEPTION.txt",
+  "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+  "source": "GCC Runtime Library Exception, https://raw.githubusercontent.com/gcc-mirror/gcc/master/COPYING.RUNTIME (fetched 5 November 2026; branch master, not pinned)"
+ },
+ "Apache-2.0": {
+  "file": "Apache-2.0.txt",
+  "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "source": "Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0.txt (fetched 5 November 2026)"
+ },
+ "PSF-2.0": {
+  "file": "PSF-2.0.txt",
+  "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+  "source": "Python licence, https://raw.githubusercontent.com/python/cpython/main/LICENSE (fetched 5 November 2026; branch main, not pinned)"
+ },
+ "MPL-2.0": {
+  "file": "MPL-2.0.txt",
+  "sha256": "a20c1a32d1f8102432360b42e932869f7c11c7cdbacf9cac554c422132af47f4",
+  "source": "COPYING of the Termux libnss 3.131 package (contains the Mozilla Public License 2.0 with the other NSS licences)"
+ },
+ "CDDL-1.0": {
+  "file": "CDDL-1.0.txt",
+  "sha256": "0e3098d2d54a12434715f6679ea408d57da5e8d613c385c58ecc6fe5d30cc81f",
+  "source": "LICENSE.CDDL of the Termux libraw 0.22.2 package"
+ },
+ "EPL-2.0": {
+  "file": "EPL-2.0.txt",
+  "sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
+  "source": "COPYING of the Termux graphviz 16.1.0 package (Eclipse Public License 2.0 text)"
+ },
+ "LGPL-2.0": {
+  "file": "LGPL-2.0.txt",
+  "sha256": "cc535c21133c895b56b374c8a1dc1eb948d99003ed2b47372069456b62f42b24",
+  "source": "GNU Library GPL version 2 (June 1991), https://ftp.gnu.org/gnu/Licenses/lgpl-2.0.txt (the FSF's own file server; fetched 5 November 2026, Last-Modified 18 September 2024). www.gnu.org did not answer from this machine on 5 November 2026"
+ },
+ "Play-library-exception": {
+  "file": "Play-library-exception.txt",
+  "sha256": "e796f301f44bb8fc9a11872bf900b4c6b66bd030be58d0125646a2639be85833",
+  "source": "Sminarium's own additional permission under AGPL-3.0 section 7 (D98, 10 December 2026); the same text as PLAY-LIBRARY-EXCEPTION.txt at the repository root"
+ }
+}
