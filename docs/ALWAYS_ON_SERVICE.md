@@ -8,7 +8,7 @@ Evidence labels in this page: **VERIFIED-BY-SOURCE** (an official page or Androi
 
 "Always on" is a switch. While it is on, the device answers at any hour: one small notice sits in the notification bar and the job server is up on 127.0.0.1:8766. The yardstick is a laptop's login items, which start on login and survive a restart; a headless home server boots by itself.
 
-- It comes back by itself after a kill (low memory, crash), an app update and a restart. On a phone with a screen lock, a restart shows "Unlock to start PhoneLab / This device restarted. Unlock it once. PhoneLab starts by itself." The service starts shortly after the first unlock, with no further tap. A phone with no screen lock restarts unattended.
+- It comes back by itself after a kill (low memory, crash), an app update and a restart. On a phone with a screen lock, a restart shows "Unlock to start Sminarium / This device restarted. Unlock it once. Sminarium starts by itself." The service starts shortly after the first unlock, with no further tap. A phone with no screen lock restarts unattended.
 - It records why it was ever off and what limits it, in one status record. The daily phone (area 4) will turn that into words. The notice itself stays short and calm.
 - LAN protection is off by default in both backends (D18, DECISIONS.md). The app's job server accepts jobs and reports `lan_guard: {"state": "none", "error": null}`. `POST /v1/settings {"block_lan": true}` answers `501`. agentd keeps its guard, default off.
 - The lab has no settings screen. The flag is off by default in the lab and is switched by adb (`action=alwayson`). The product turns it on at first run (area 4).
@@ -21,7 +21,7 @@ The service stays up while `AlwaysOn.isEnabled() || a session is running`. There
 - `AgentService.begin()` (called first by `SessionRunner.run()`) always calls `startForegroundService`, takes the wake lock and sets the current session. It never assumes the service is up. `end()` releases the wake lock and posts a check to the main thread.
 - `onStartCommand` promotes to the foreground first, for any intent including null (system restart), from in-memory state only: typed `specialUse` on Android 14+ (API 34+), 2-argument below. It then decides: if neither the flag nor a session wants the service, `stopSelf(startId)`. Heavy work (exit-info read, event log, server bind) runs on background threads started afterwards.
 - It stops only with `stopSelf(lastStartId)`, never `stopSelf()` without an id and never `stopService()` (a pending start stopped before it reaches the foreground crashes the app with `ForegroundServiceDidNotStartInTimeException`).
-- Returns `START_STICKY` after reaching the foreground. If `startForeground` throws (Android denies a sticky restart, see section 3), the service records `foreground_refused`, calls `stopSelf(startId)`, posts the "PhoneLab is stopped / Tap to start it." notice when the flag is on, and returns `START_NOT_STICKY`.
+- Returns `START_STICKY` after reaching the foreground. If `startForeground` throws (Android denies a sticky restart, see section 3), the service records `foreground_refused`, calls `stopSelf(startId)`, posts the "Sminarium is stopped / Tap to start it." notice when the flag is on, and returns `START_NOT_STICKY`.
 - A partial wake lock (`phoneagent:session`) is held only between `begin()` and `end()`, never while idle.
 
 ### Components (one process, `com.vokativ.phoneagent.authlab`)
@@ -41,7 +41,7 @@ The service stays up while `AlwaysOn.isEnabled() || a session is running`. There
 | Reason | Caller | Allowed because |
 |---|---|---|
 | `enable` | `AlwaysOn.setEnabled(true)` from the activity | the app is visible |
-| `open` | every `AuthLabActivity.handle()`, and a tap on the "PhoneLab is stopped" notice (`PendingIntent.getForegroundService`) | the app is visible, or the user tapped a notice |
+| `open` | every `AuthLabActivity.handle()`, and a tap on the "Sminarium is stopped" notice (`PendingIntent.getForegroundService`) | the app is visible, or the user tapped a notice |
 | `boot` | `BootReceiver` on `BOOT_COMPLETED`, inside `onReceive` | boot receivers are exempt (20 s allow-list, section 3) |
 | `update` | `BootReceiver` on `MY_PACKAGE_REPLACED`, inside `onReceive` | exempt, same window |
 | `session` | `AgentService.begin()` | a session was started by the app or a job |
@@ -49,7 +49,7 @@ The service stays up while `AlwaysOn.isEnabled() || a session is running`. There
 
 ### Lifecycle
 1. App process starts: flag loaded, channels created, crash handler installed, sweep started if unlocked.
-2. `LOCKED_BOOT_COMPLETED` (before the first unlock, phones with a lock): if the flag is on and `UserManager.isUserUnlocked()` is false, post "Unlock to start PhoneLab" (channel `needs_you`, importance default, public on the lock screen, no secrets). Nothing starts; there is no agent work before unlock.
+2. `LOCKED_BOOT_COMPLETED` (before the first unlock, phones with a lock): if the flag is on and `UserManager.isUserUnlocked()` is false, post "Unlock to start Sminarium" (channel `needs_you`, importance default, public on the lock screen, no secrets). Nothing starts; there is no agent work before unlock.
 3. `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`: cancel the unlock and stopped notices, then start (`boot` / `update`). Duplicates and replays after a force-stop are harmless.
 4. `onStartCommand` reaches the foreground, cancels both notices, and (flag on or session) starts a worker thread once: `AlwaysOn.recordStart` (exit-info read, boot-count bookkeeping, `start` event) and the limit line. With the flag on it also starts the job server on another thread (`JobSessions.ensureServer`, three tries when the sweep did not finish).
 5. Turning the flag off: `setEnabled(false)` writes it, cancels notices and posts a stop-if-idle check. A running session keeps the service until it ends. The server stays bound until Android ends the process.
@@ -168,7 +168,7 @@ What area 2 left for first run (from the area 2 design, 20 October 2026; what wa
 | `revoke-notifications` (API 33+): ready again, `notifications_enabled` false; permission granted again after | `python3 lab/android-auth-lab/always_on_test.py revoke-notifications --serial emulator-5554 --grant-notifications --no-jobs --output <new>.jsonl` |
 | `reboot`: ready by itself, started by `boot` (emulator, or the tablet with `--i-am-the-owner-present`) | `python3 lab/android-auth-lab/always_on_test.py reboot --serial emulator-5554 --no-jobs --output <new>.jsonl` |
 | `reboot-locked` (emulators only): PIN set, unlock notice before the unlock, ready after it with no tap, PIN cleared | `python3 lab/android-auth-lab/always_on_test.py reboot-locked --serial emulator-5554 --no-jobs --output <new>.jsonl` |
-| `fallback-notice`: the app stops its own service and posts "PhoneLab is stopped"; a tap through the shell brings it back in 30 s | `python3 lab/android-auth-lab/always_on_test.py fallback-notice --serial emulator-5554 --no-jobs --output <new>.jsonl` |
+| `fallback-notice`: the app stops its own service and posts "Sminarium is stopped"; a tap through the shell brings it back in 30 s | `python3 lab/android-auth-lab/always_on_test.py fallback-notice --serial emulator-5554 --no-jobs --output <new>.jsonl` |
 | `limits`: prints `service.limits` (OBSERVED) | `scripts/tablet python3 lab/android-auth-lab/always_on_test.py limits --output <new>.jsonl` |
 | `soak`: health every 60 s (`--soak-sample-seconds`) with the screen off, an hourly `test-shell` job, battery temperature; an outage shorter than the sampling interval can go unseen, longer ones are reported | `scripts/tablet python3 lab/android-auth-lab/always_on_test.py soak --hours 8 --owner-approved-lock-hold --output <new>.jsonl` |
 

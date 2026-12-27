@@ -1,4 +1,4 @@
-# Phone-Based Home Agent (PhoneLab)
+# Sminarium
 
 **Turn a spare Android phone or tablet into an always-on computer for your AI agents — controlled securely from your daily phone, using the subscriptions you already pay for.**
 
@@ -22,7 +22,7 @@ Reuse a compatible device or look for a used one. The [622 candidate models](doc
 - **Direct phone link:** The app stores sessions, files, and sign-ins on your spare device. Your phones don't need a relay from us; agents still send task data to their own providers ([privacy policy](https://sminarium.com/privacy/)).
 
 <p align="center">
-  <img src="docs/readme/paradigm-shift.svg" alt="Comparison between the old dedicated computer paradigm and Phone-Based Agent" width="960">
+  <img src="docs/readme/paradigm-shift.svg" alt="Comparison between the old dedicated computer paradigm and Sminarium" width="960">
 </p>
 
 ---
@@ -96,7 +96,7 @@ Run these five harnesses on the spare device using these account pairings:
 
 ### Direct Security & Optional Linux Mode
 
-- **No PhoneLab relay:** The two devices talk over home Wi-Fi or your own Tailscale network using mutual TLS 1.3, with pinned ECDSA P-256 keys in Android Keystore ([docs/PHONE_CLIENT.md](docs/PHONE_CLIENT.md)).
+- **No Sminarium relay:** The two devices talk over home Wi-Fi or your own Tailscale network using mutual TLS 1.3, with pinned ECDSA P-256 keys in Android Keystore ([docs/PHONE_CLIENT.md](docs/PHONE_CLIENT.md)).
 - **Optional Linux mode (`lab/linux-vm`):** Secondary backend using Google's Linux Terminal VM (Debian) on supported Android 15+ devices with AVF ([docs/LINUX_VM_MODE.md](docs/LINUX_VM_MODE.md)). Testing is paused.
 
 ---
