@@ -179,12 +179,12 @@ PROFILES = {
     "vibe": {
         "mode": "accept-edits",
         "modes": [{"id": "ask", "name": "Ask", "description": "Ask before every tool call"},
-                  {"id": "accept-edits", "name": "Accept edits", "description": "Auto-approves file edits only"},
-                  {"id": "auto-approve", "name": "Auto approve", "description": "Auto-approves all tool executions"},
-                  # the host's own profile (HarnessLaunch.vibeQuietAgent) is listed by Vibe as a mode: the phone's wide permission (D71)
-                  {"id": "sandboxed", "name": "Work in this task", "description": "Runs tools without asking; refuses anything outside the task folder"}],
-        "options": [{"id": "model", "name": "Model", "category": "model", "default": "mistral-medium-3.5", "options": [
-            {"value": "mistral-medium-3.5", "name": "Mistral Medium 3.5"}]},
+                  # the host's own profile overriding accept-edits (HarnessLaunch.vibeQuietAgent): the phone's wide permission (D71)
+                  {"id": "accept-edits", "name": "Work in this task", "description": "Runs tools without asking; refuses anything outside the task folder"},
+                  {"id": "smart-approve", "name": "Smart Approve", "description": "Classifies each tool call and auto-runs safe ones"},
+                  {"id": "auto-approve", "name": "Auto approve", "description": "Auto-approves all tool executions"}],
+        "options": [{"id": "model", "name": "Model", "category": "model", "default": "mistral-5-0-nano", "options": [
+            {"value": "mistral-5-0-nano", "name": "Mistral 5 Nano"}]},
             {"id": "thinking", "name": "Thinking", "category": "thought_level", "default": "high", "options": _levels("Off", "High")}],
         "commands": [{"name": "help", "description": "Show help"}, {"name": "compact", "description": "Compact the conversation"}, {"name": "status", "description": "Show status"}],
     },

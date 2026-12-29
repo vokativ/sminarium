@@ -25,7 +25,7 @@ public final class BootReceiver extends BroadcastReceiver {
                 if (AlwaysOn.isEnabled() && !context.getSystemService(UserManager.class).isUserUnlocked()) AlwaysOn.postUnlockNotice(context);
             } else if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
                 AlwaysOn.cancelNotices(context);
-                AlwaysOn.startIfEnabled(context, Intent.ACTION_BOOT_COMPLETED.equals(action) ? "boot" : "update");
+                if (!Role.isPhone(context)) AlwaysOn.startIfEnabled(context, Intent.ACTION_BOOT_COMPLETED.equals(action) ? "boot" : "update");
             }
         } catch (Throwable ignored) { } // a receiver must not crash the app at boot; the next open recovers
     }

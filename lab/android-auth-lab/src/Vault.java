@@ -112,7 +112,7 @@ final class Vault {
         TREES.put("pi", Arrays.asList("pi-runtime"));
         // Mistral Vibe: its API key (the sign-in stores it in ~/.vibe/.env: Android has no keyring), its config (MCP servers,
         // hooks and tools it would run), the places it loads code from (custom tools, plugins), and the unpacked runtime.
-        CREDENTIALS.put("vibe", Arrays.asList("harness/vibe/home/.vibe/.env"));
+        CREDENTIALS.put("vibe", Arrays.asList("harness/vibe/home/.vibe/.env", "harness/vibe/home/.vibe/oidc_tokens.json"));
         CONFIG.put("vibe", Arrays.asList("harness/vibe/home/.vibe/config.toml", "harness/vibe/home/.gitconfig"));
         TREES.put("vibe", Arrays.asList("vibe-runtime", "harness/vibe/home/.vibe/tools", "harness/vibe/home/.vibe/plugins",
             "harness/vibe/home/.vibe/agents", "harness/vibe/home/.vibe/skills", "harness/vibe/home/.agents"));
@@ -263,6 +263,7 @@ final class Vault {
         JSONObject state = readState(harness);
         removeStaging(CREDENTIALS.get(harness), notes, failed);
         List<File> dotenvLeftovers = recoverDotenvTemps(harness, state, notes);
+        checkVibeOidcTemps(harness, notes);
         if (state != null && "sealed".equals(state.getString("state"))) {
             int generation = state.getInt("generation");
             List<String> sealed = strings(state.getJSONArray("files"));
@@ -644,6 +645,56 @@ final class Vault {
 
     private static final String DOTENV_FILE = "harness/vibe/home/.vibe/.env";
     private static final String DOTENV_TEMP_PREFIX = ".tmp_";
+    private static final String VIBE_TEMP_PREFIX = ".vibe-";
+    private static final String VIBE_TEMP_SUFFIX = ".tmp";
+
+    /**
+     * Vibe 3.2.9 writes OIDC token updates through atomic_write_bytes() to a sibling ".vibe-<16 hex>.tmp" file (vibe/utils/io.py).
+     * A crash mid-write can leave OIDC tokens there in plaintext: links are removed without following; any non-regular, unreadable,
+     * oversized or credential-bearing (or truncated/unparseable) temp blocks admission (fail closed) until investigated.
+     */
+    private void checkVibeOidcTemps(String harness, List<String> notes) throws Exception {
+        if (!"vibe".equals(harness)) return;
+        File parent = checked(DOTENV_FILE, false).getParentFile();
+        java.nio.file.attribute.BasicFileAttributes attributes;
+        try {
+            attributes = java.nio.file.Files.readAttributes(parent.toPath(), java.nio.file.attribute.BasicFileAttributes.class, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        } catch (java.nio.file.NoSuchFileException absent) {
+            return; // confirmed absent
+        } catch (IOException | RuntimeException unreadable) {
+            notes.add(UNRESOLVED + harness + ": Vibe credential directory " + parent.getPath() + " cannot be checked; left in place");
+            return;
+        }
+        if (!attributes.isDirectory()) {
+            String kind = attributes.isSymbolicLink() ? "a link" : attributes.isRegularFile() ? "a file" : "a special file";
+            notes.add(UNRESOLVED + harness + ": Vibe credential directory " + parent.getPath() + " is " + kind + ", not a directory; left in place");
+            return;
+        }
+        String[] names = parent.list();
+        if (names == null) {
+            notes.add(UNRESOLVED + harness + ": Vibe credential directory " + parent.getPath() + " cannot be listed; left in place");
+            return;
+        }
+        boolean changed = false;
+        for (String name : names) {
+            if (!name.startsWith(VIBE_TEMP_PREFIX) || !name.endsWith(VIBE_TEMP_SUFFIX)) continue;
+            File residue = new File(parent, name);
+            if (isLink(residue)) {
+                removeOrThrow(residue, harness);
+                notes.add("removed link " + residue.getPath());
+                changed = true;
+                continue;
+            }
+            boolean holds;
+            if (!residue.isFile()) holds = true;
+            else {
+                try { holds = SignOutFiles.holdsVibeOidcTemp(readNoFollow(residue, limit)); }
+                catch (IOException unreadable) { holds = true; }
+            }
+            if (holds) notes.add(UNRESOLVED + harness + ": atomic write temporary file " + residue.getPath() + " may hold credentials; left in place");
+        }
+        if (changed) syncDir(parent);
+    }
 
     /** Removes staging files (possibly plaintext from an interrupted write) next to the given paths. */
     private void removeStaging(List<String> paths, List<String> notes, List<String> failed) throws Exception {

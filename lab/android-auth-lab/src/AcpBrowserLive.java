@@ -41,11 +41,18 @@ interface AcpBrowserLive {
 
     interface Released {
         /**
-         * Called once for every end of a hold, and the broker's only source of {@code host browser_release}. {@code why}: {@code "user"} (the holder's release call, or the revocation
+         * Registers delivery before the cleared hold becomes visible. May run under the browser gate, so it must acquire neither the broker nor a session monitor.
+         * Run the returned callback exactly once outside the browser's locks, or skip delivery when it returns null. {@code why}: {@code "user"} (the holder's release call, or the revocation
          * that comes with another phone's attach; never a release by a phone that does not hold the page), {@code "lease"}, {@code "limit"}, {@code "ended"} (the session's end) or
-         * {@code "reset"} (the host reset the page after an input that did not finish in time). Called on no particular thread, never under the browser's lock.
+         * {@code "reset"} (the host reset the page after an input that did not finish in time).
          */
-        void released(String sessionId, String holderClient, String why);
+        Runnable prepareRelease(String sessionId, String holderClient, String why);
+
+        /** Immediate delivery for callers that already run outside the browser's locks. */
+        default void released(String sessionId, String holderClient, String why) {
+            Runnable delivery = prepareRelease(sessionId, holderClient, why);
+            if (delivery != null) delivery.run();
+        }
     }
 
     final class State {

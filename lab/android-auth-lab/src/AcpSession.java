@@ -77,6 +77,9 @@ final class AcpSession {
     private boolean modesFresh;
     /** Marks a failed restore of a mode chosen while parked (applyConfig), so refuseTurn says "mode", not "model". */
     private static final String MODE_FAILURE = "mode: ";
+    /** Vibe 3.2.9 replaced custom sandboxed.toml with an override of built-in accept-edits; older state.json files have schema 0 and are migrated once on load. */
+    private static final int VIBE_MODE_SCHEMA_CURRENT = 2;
+    private int vibeModeSchema;
     private long lastUsed, usedAtStart;
 
     /** True if {@code id} is one of the modes the agent listed (modes.availableModes). Lock held. */
@@ -270,6 +273,7 @@ final class AcpSession {
         AcpSession s = new AcpSession(broker, id, harness, dir);
         synchronized (s) {
             s.title = AcpFrames.cleanTitle(title); s.createConfig = config; s.desiredConfig = new LinkedHashMap<String, Object>(config);
+            if ("vibe".equals(harness)) s.vibeModeSchema = VIBE_MODE_SCHEMA_CURRENT;
             s.elicitationForm = elicitationForm; s.elicitationUrl = elicitationUrl; s.booleanOptions = booleanOptions;
             s.rcWanted = continueNative && AcpAdapters.continuesNative(harness);
             s.created = s.updated = broker.now();
@@ -384,6 +388,7 @@ final class AcpSession {
             }
             s.title = AcpFrames.cleanTitle(named == null ? "" : named);
             s.imported = true;
+            if ("vibe".equals(harness)) s.vibeModeSchema = VIBE_MODE_SCHEMA_CURRENT;
             s.adopt(adopted);
             s.desiredConfig.putAll(config); s.unrestored.putAll(config); // the wanted settings of an import: put back at the first revival
             s.parkedWithoutAdapter();
@@ -428,6 +433,7 @@ final class AcpSession {
         Map<String, Object> capabilities, modes, createConfig, desiredConfig, unrestored;
         List<Object> configOptions;
         boolean elicitationForm, elicitationUrl, booleanOptions;
+        int vibeModeSchema;
         long nextRequest, head;
         List<Map<String, Object>> transcript;
     }
@@ -456,7 +462,7 @@ final class AcpSession {
         out.id = id; out.title = title; out.acpSessionId = acpSessionId; out.work = work; out.dir = dir; out.capabilities = agentCapabilities;
         out.modes = AcpJson.map(AcpJson.copy(modes)); out.configOptions = AcpJson.list(AcpJson.copy(configOptions));
         out.createConfig = AcpJson.map(AcpJson.copy(createConfig)); out.desiredConfig = AcpJson.map(AcpJson.copy(desiredConfig)); out.unrestored = AcpJson.map(AcpJson.copy(unrestored));
-        out.elicitationForm = elicitationForm; out.elicitationUrl = elicitationUrl; out.booleanOptions = booleanOptions; out.nextRequest = nextRequest;
+        out.elicitationForm = elicitationForm; out.elicitationUrl = elicitationUrl; out.booleanOptions = booleanOptions; out.vibeModeSchema = vibeModeSchema; out.nextRequest = nextRequest;
         forks++; // the lease: the caller ends it (endFork) when the fork has settled
         return out;
     }
@@ -501,6 +507,7 @@ final class AcpSession {
             s.desiredConfig = source.desiredConfig == null ? new LinkedHashMap<String, Object>() : source.desiredConfig;
             s.unrestored = source.unrestored == null ? new LinkedHashMap<String, Object>() : source.unrestored;
             s.elicitationForm = source.elicitationForm; s.elicitationUrl = source.elicitationUrl; s.booleanOptions = source.booleanOptions;
+            s.vibeModeSchema = source.vibeModeSchema;
             s.modes = source.modes; s.configOptions = source.configOptions; // what the source runs on: a revival puts it back
             s.nextRequest = source.nextRequest; // the copied request events keep their ids; a new request must not reuse one
             long epoch = 0;
@@ -634,14 +641,24 @@ final class AcpSession {
                 if (broker.now() - t < DAY_MILLIS / 1000.0) s.rpcIds.put(AcpJson.str(record, "id"), new RpcRecord(AcpJson.str(record, "sha"), seq == null ? 0 : seq, t));
             }
             Map<String, Object> savedTurn = AcpJson.map(saved, "turn");
+            Long vibeSchema = AcpJson.integer(saved.get("vibe_mode_schema"));
+            s.vibeModeSchema = vibeSchema == null ? 0 : vibeSchema.intValue();
+            boolean vibeMigrated = false;
+            if ("vibe".equals(harness) && s.vibeModeSchema < VIBE_MODE_SCHEMA_CURRENT) {
+                s.migrateLegacyVibeModes();
+                s.vibeModeSchema = VIBE_MODE_SCHEMA_CURRENT;
+                vibeMigrated = true; // persist after recovery/quarantine so pending state is never overwritten before recover() reads it
+            }
             List<Object> savedPending = AcpJson.list(saved.get("pending")), savedSettings = AcpJson.list(saved.get("settings_pending")), savedQueue = AcpJson.list(saved.get("send_next"));
             boolean wasTurn = savedTurn != null;
             boolean wasLive = !(s.state.equals("parked") || s.state.equals("failed"));
             boolean wasQuarantined = s.error != null && "not_stopped".equals(AcpJson.str(s.error, "code"));
+            boolean savedState = false;
             if (wasTurn || (savedPending != null && !savedPending.isEmpty()) || (savedSettings != null && !savedSettings.isEmpty()) || (savedQueue != null && !savedQueue.isEmpty())) {
                 s.openLog();
                 s.recover(savedTurn, savedPending, savedSettings, savedQueue);
                 s.save();
+                savedState = true;
             }
             // Startup containment (docs/ACP.md 9.7), failing closed: a session whose write-ahead record says (or may say: missing, damaged, unrecognised) that it owns
             // something, or that was saved live or quarantined, is quarantined until the startup sweep confirms. With a confirmed sweep the record is cleared durably
@@ -656,6 +673,7 @@ final class AcpSession {
                         s.error = AcpJson.object("code", "not_stopped", "message", "the adapter could not be confirmed stopped");
                         s.host("uncontained", "epoch", AcpJson.num(s.life.epoch()));
                         s.save();
+                        savedState = true;
                     }
                 }
                 s.life.restoreQuarantine(s.life.epoch(), startupContained);
@@ -665,7 +683,9 @@ final class AcpSession {
                 s.error = null;
                 s.parkedAt = broker.now(); s.hasParkedAt = true;
                 s.save();
+                savedState = true;
             }
+            if (vibeMigrated && !savedState) s.save();
         }
         return s;
     }
@@ -959,6 +979,7 @@ final class AcpSession {
         try {
             Map<String, Object> out = new LinkedHashMap<String, Object>();
             out.put("v", AcpJson.num(1)); out.put("id", id); out.put("harness", harness); out.put("title", title);
+            if ("vibe".equals(harness)) out.put("vibe_mode_schema", AcpJson.num(vibeModeSchema));
             out.put("created", AcpJson.num(created)); out.put("updated", AcpJson.num(updated)); out.put("state", state);
             out.put("epoch", AcpJson.num(life.epoch()));
             out.put("head", AcpJson.num(logOpened ? log.head() : cachedHead)); out.put("tail", AcpJson.num(logOpened ? log.tail() : cachedTail));
@@ -1083,6 +1104,7 @@ final class AcpSession {
             synchronized (this) {
                 while (true) {
                     if (life.isDeleted()) return Reply.error(404, "not_found", "no such session");
+                    if (broker.isStopped()) return Reply.error(503, "shutting_down", "the host is shutting down");
                     openLog();
                     long head = log.head();
                     if (after > head) return Reply.error(400, "bad_cursor", "after is beyond the session's head (" + head + "); the session may have been recreated");
@@ -1182,6 +1204,8 @@ final class AcpSession {
 
     /** The page went back to the agent; {@code why}: user, lease, limit or ended. */
     synchronized void browserReleased(String why) { host("browser_release", "why", why); }
+
+    synchronized boolean isDeleted() { return life.isDeleted(); }
 
     synchronized Reply attach(String client, String name) {
         if (life.isDeleted()) return Reply.error(404, "not_found", "no such session");
@@ -1847,13 +1871,17 @@ final class AcpSession {
 
     /** Shutdown (broker.stop) begins: nothing new starts, every open request is answered, the stop runs (or the launch in flight is reaped when it returns). */
     void shutdownBegin() {
-        synchronized (this) { life.beginShutdown(); }
+        synchronized (this) { life.beginShutdown(); notifyAll(); }
     }
+
+    void awaitShutdown(long waitMillis) { life.awaitShutdown(waitMillis); }
+
+    synchronized void closeLog() { log.close(); logClosed = true; }
 
     /** Shutdown waits (bounded) for the stop or the launch, then closes the log; the session stays on disk. */
     void shutdownEnd(long waitMillis) {
-        life.awaitShutdown(waitMillis);
-        synchronized (this) { log.close(); logClosed = true; }
+        awaitShutdown(waitMillis);
+        closeLog();
     }
 
     // --- frames -----------------------------------------------------------------------------------------------------------
@@ -2696,9 +2724,7 @@ final class AcpSession {
         if (connect) { rcState = "connecting"; rcReason = null; nativeUsed = true; } // from the first call the Claude app may write to this task: saved before the call goes, so not even a crash makes it an empty one
         host("remote_control", "state", connect ? "connecting" : "turning_off");
         if (connect) { life.setBusy(true); save(); } // the device is wanted before the call goes (runRemoteOp takes it)
-        Thread worker = new Thread(new Runnable() { @Override public void run() { runRemoteOp(op); } }, "acp-rc-" + id);
-        worker.setDaemon(true);
-        worker.start();
+        broker.runFallback("acp-rc-" + id, new Runnable() { @Override public void run() { runRemoteOp(op); } });
     }
 
     private void runRemoteOp(RcOp op) {
@@ -3287,6 +3313,83 @@ final class AcpSession {
             }
         }
         return modelFailure;
+    }
+
+    /**
+     * Migrates a pre-3.2.9 Vibe session (vibe_mode_schema &lt; 2) to Vibe 3.2.9's policy IDs without dropping old wide tasks or broadening old edit-only grants:
+     *   - legacy "sandboxed" (old bounded wide profile) -> "accept-edits" (new bounded wide override)
+     *   - legacy "accept-edits" (old stock edit-only policy) -> "ask" (never silently broadened to shell/tool auto-approval)
+     * Runs once on load; the caller sets vibeModeSchema = VIBE_MODE_SCHEMA_CURRENT and persists state.json immediately so a second restart never remaps again.
+     */
+    private void migrateLegacyVibeModes() {
+        boolean migratedStockAcceptEdits = "accept-edits".equals(modes == null ? null : modes.get("currentModeId"));
+        migrateModeEntry(createConfig, "mode");
+        migrateModeEntry(desiredConfig, "mode");
+        migrateModeEntry(unrestored, "mode");
+        migrateModeEntry(parkedConfig, "mode");
+        migrateModeEntry(parkedConfirmed, "mode");
+        if (parkedMode != null) parkedMode = migrateLegacyVibeMode(parkedMode);
+        if (parkedModeFrom != null) parkedModeFrom = migrateLegacyVibeMode(parkedModeFrom);
+        if (modes != null) {
+            if (modes.get("currentModeId") != null) modes.put("currentModeId", migrateLegacyVibeMode(modes.get("currentModeId")));
+            List<Object> available = AcpJson.list(modes.get("availableModes"));
+            if (available != null) modes.put("availableModes", migrateVibeModeChoices(available, "id"));
+        }
+        Map<String, Object> modeOption = optionNamed("mode");
+        if (modeOption != null) {
+            if (modeOption.get("currentValue") != null) modeOption.put("currentValue", migrateLegacyVibeMode(modeOption.get("currentValue")));
+            List<Object> choices = AcpJson.list(modeOption.get("options"));
+            if (choices != null) modeOption.put("options", migrateVibeModeChoices(choices, "value"));
+        }
+        if (migratedStockAcceptEdits && parkedMode == null && !unrestored.containsKey("mode") && desiredConfig.get("mode") == null) {
+            desiredConfig.put("mode", "ask"); // force set_mode("ask") on revival because Vibe 3.2.9 defaults to the overridden wide accept-edits
+        }
+    }
+
+    private static Object migrateLegacyVibeMode(Object value) {
+        if ("sandboxed".equals(value)) return "accept-edits";
+        if ("accept-edits".equals(value)) return "ask";
+        return value;
+    }
+
+    private static void migrateModeEntry(Map<String, Object> map, String key) {
+        if (map != null && map.get(key) != null) map.put(key, migrateLegacyVibeMode(map.get(key)));
+    }
+
+    private static List<Object> migrateVibeModeChoices(List<Object> choices, String idKey) {
+        List<Object> out = new ArrayList<Object>();
+        Set<String> seen = new HashSet<String>();
+        boolean hasSandboxed = false;
+        for (Object item : choices) {
+            Map<String, Object> map = AcpJson.map(item);
+            if (map != null && "sandboxed".equals(map.get(idKey))) { hasSandboxed = true; break; }
+        }
+        for (Object item : choices) {
+            Map<String, Object> map = AcpJson.map(item);
+            if (map == null) { out.add(item); continue; }
+            Object rawId = map.get(idKey);
+            if ("sandboxed".equals(rawId)) {
+                Map<String, Object> replaced = AcpJson.map(AcpJson.copy(map));
+                replaced.put(idKey, "accept-edits");
+                replaced.put("name", "Work in this task");
+                replaced.put("description", "Runs tools without asking; refuses anything outside the task folder");
+                if (seen.add("accept-edits")) out.add(replaced);
+            } else if ("accept-edits".equals(rawId) && hasSandboxed) {
+                continue; // old stock edit-only policy was replaced by the sandboxed->accept-edits wide entry
+            } else if (rawId instanceof String) {
+                if ("accept-edits".equals(rawId)) {
+                    Map<String, Object> replaced = AcpJson.map(AcpJson.copy(map));
+                    replaced.put("name", "Work in this task");
+                    replaced.put("description", "Runs tools without asking; refuses anything outside the task folder");
+                    if (seen.add("accept-edits")) out.add(replaced);
+                } else if (seen.add((String) rawId)) {
+                    out.add(map);
+                }
+            } else {
+                out.add(map);
+            }
+        }
+        return out;
     }
 
     /** Test seam (tests/AcpLifecycleCheck): the state no snapshot shows (the reporting flag, the remembered settings), for the digest that proves a stale completion changed nothing. */

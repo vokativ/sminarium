@@ -25,8 +25,16 @@ import java.util.function.BooleanSupplier;
  * none is silently trusted with a new key.
  */
 final class PhoneGateway {
+    /** Serializes listener bind against stop() so a retired starter can never bind after shutdown (lock order: BIND_LOCK -> PhoneGateway.class). */
+    private static final Object BIND_LOCK = new Object();
     private static PhoneListener listener;
     private static PairingStore store;
+    private static Thread startThread;
+    private static long generation;
+    private static boolean wantRunning;
+    private static Context pendingApp;
+    private static int pendingJobPort;
+    private static File pendingJobRoot;
     private static volatile boolean starting;
     private static volatile String failure;
     private static volatile PhoneListener.Paired pairedWatcher;
@@ -65,24 +73,56 @@ final class PhoneGateway {
 
     /** Starts the listener if it is not running; returns at once. A retry thread keeps trying while it cannot bind. */
     static synchronized void ensureStarted(final Context context, final int jobPort, final File jobRoot) {
+        final Context app = context.getApplicationContext();
+        wantRunning = true;
+        pendingApp = app;
+        pendingJobPort = jobPort;
+        pendingJobRoot = jobRoot;
         if (listener != null || starting) return;
+        final long myGen = ++generation;
         starting = true;
-        Thread thread = new Thread(new Runnable() { @Override public void run() { startLoop(context.getApplicationContext(), jobPort, jobRoot); } }, "phone-gateway");
+        Thread thread = new Thread(new Runnable() { @Override public void run() { startLoop(myGen, app, jobPort, jobRoot); } }, "phone-gateway");
         thread.setDaemon(true);
+        startThread = thread;
         thread.start();
+    }
+
+    /** Stops the listener immediately and cancels any retry thread. Pairings stay on disk (HostWording.CHANGE_PURPOSE_ASK). */
+    static void stop() {
+        PhoneListener running;
+        Thread starter;
+        synchronized (BIND_LOCK) {
+            synchronized (PhoneGateway.class) {
+                generation++;
+                wantRunning = false;
+                pendingApp = null;
+                pendingJobRoot = null;
+                running = listener;
+                starter = startThread;
+                listener = null;
+                store = null;
+                failure = null;
+            }
+            if (running != null) running.stop();
+        }
+        if (starter != null) starter.interrupt();
     }
 
     private static volatile Context appContext;
 
-    private static void startLoop(Context app, int jobPort, File jobRoot) {
+    private static void startLoop(long myGen, Context app, int jobPort, File jobRoot) {
         appContext = app;
         try {
             while (true) {
+                synchronized (PhoneGateway.class) {
+                    if (myGen != generation || !wantRunning) return;
+                }
                 try {
                     boolean keyExisted = AndroidIdentity.exists(AndroidIdentity.LISTENER_ALIAS);
                     File pairingDir = new File(app.getNoBackupFilesDir(), "pairing");
                     PairingStore created;
                     synchronized (PhoneGateway.class) { // one step: no dashboard read can reload the old list between its removal and the new store
+                        if (myGen != generation || !wantRunning) return;
                         if (!keyExisted && new File(pairingDir, "devices.json").exists()) {
                             // A paired list without its key: a restore or a lost key. Nobody is trusted with a key that is not theirs.
                             // Review F6: if the old list cannot be removed it would still authorize phones for a key that is not theirs, so
@@ -107,22 +147,51 @@ final class PhoneGateway {
                     made.setLinuxSupported(new BooleanSupplier() {
                         @Override public boolean getAsBoolean() { return capability.state() == LinuxCapability.State.SUPPORTED; }
                     });
-                    made.start();
-                    synchronized (PhoneGateway.class) { listener = made; store = created; }
-                    failure = null;
+                    synchronized (BIND_LOCK) {
+                        synchronized (PhoneGateway.class) {
+                            if (myGen != generation || !wantRunning) return;
+                        }
+                        made.start();
+                        synchronized (PhoneGateway.class) {
+                            listener = made;
+                            store = created;
+                            failure = null;
+                        }
+                    }
                     capability.state(); // read the device's facts now, on this thread, so the first phone to ask is not the one that waits
                     return;
                 } catch (IOException error) {
-                    failure = String.valueOf(error.getMessage());
+                    synchronized (PhoneGateway.class) {
+                        if (myGen == generation && wantRunning) failure = String.valueOf(error.getMessage());
+                    }
                 } catch (RuntimeException error) {
-                    failure = String.valueOf(error);
+                    synchronized (PhoneGateway.class) {
+                        if (myGen == generation && wantRunning) failure = String.valueOf(error);
+                    }
+                }
+                synchronized (PhoneGateway.class) {
+                    if (myGen != generation || !wantRunning) return;
                 }
                 Thread.sleep(30_000);
             }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
         } finally {
-            starting = false;
+            synchronized (PhoneGateway.class) {
+                starting = false;
+                if (startThread == Thread.currentThread()) startThread = null;
+                if (wantRunning && listener == null && pendingApp != null && pendingJobRoot != null) {
+                    final long nextGen = ++generation;
+                    final Context nextApp = pendingApp;
+                    final int nextPort = pendingJobPort;
+                    final File nextRoot = pendingJobRoot;
+                    starting = true;
+                    Thread next = new Thread(new Runnable() { @Override public void run() { startLoop(nextGen, nextApp, nextPort, nextRoot); } }, "phone-gateway");
+                    next.setDaemon(true);
+                    startThread = next;
+                    next.start();
+                }
+            }
         }
     }
 

@@ -1,6 +1,6 @@
 # Tools lab
 
-Tests the command-line tools we intend to ship by running them **inside an app's own UID and SELinux domain**, the context a harness runs in. Results and analysis: `docs/TOOL_TESTS.md`.
+Tests the command-line tools we intend to ship by running them **inside an app's own UID and SELinux domain**, the context a harness runs in. For an approachable-to-technical overview with diagrams of how this Termux-derived environment works and compares to normal Linux, see [`docs/LINUX_ENVIRONMENT.md`](../../docs/LINUX_ENVIRONMENT.md). Results and analysis: `docs/TOOL_TESTS.md`.
 
 ## Build and run
 

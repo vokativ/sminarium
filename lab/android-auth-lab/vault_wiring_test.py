@@ -49,7 +49,7 @@ CREDENTIAL = {
     "agy": ["harness/agy/home/.gemini/antigravity-cli/antigravity-oauth-token", "harness/agy/home/.gemini/antigravity-cli/credentials.enc"],
     "pi": ["harness/pi/home/.pi/agent/auth.json"],
     "omp": ["harness/omp/home/.omp/agent/agent.db", "harness/omp/home/.omp/agent/agent.db-wal", "harness/omp/home/.omp/agent/agent.db-shm"],
-    "vibe": ["harness/vibe/home/.vibe/.env"],
+    "vibe": ["harness/vibe/home/.vibe/.env", "harness/vibe/home/.vibe/oidc_tokens.json"],
 }
 CONFIG = {
     "codex": "harness/codex/home/.codex/config.toml",

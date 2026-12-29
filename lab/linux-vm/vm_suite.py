@@ -43,7 +43,7 @@ TASKS_JAVA = SOURCE.parent / "android-auth-lab" / "src" / "Tasks.java"
 # Each provider's cheapest reasonable model: the suite tests the harnesses, not the models (owner decision,
 # 18 October 2026; same as run_suite.py). agentd's jobs use them too (HARDENING_BACKLOG.md §22).
 TEST_MODELS = {"chatgpt": "gpt-6-luna", "claude": "claude-haiku-5-5", "google": "gemini-3.8-flash",
-               "mistral": "mistral-medium-3.5"}
+               "mistral": "mistral-medium-3.5"}  # VM stays on Vibe 3.0.4 (D91 paused), whose built-in alias is mistral-medium-3.5
 CHATGPT_TEST_MODEL = TEST_MODELS["chatgpt"]
 # Owner decision D65 (16 November 2026): Oh My Pi is paused, not deleted. A harness named here is in no default run and is not a --harness choice;
 # its line below stays. soak.py takes its harness lists from here. Re-enable it by emptying the set.

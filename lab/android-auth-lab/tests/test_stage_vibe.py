@@ -269,6 +269,23 @@ class PayloadTest(unittest.TestCase):
                 runtime.build_payload(self.manifest(python_files={"python/lib/x.py": b"x"}), self.base, self.staging, probe)
         self.assertFalse((self.staging / runtime.RUNTIME).exists(), "no archive with a duplicated entry was written")
 
+    def test_cpython_dynload_module_can_use_library_shipped_in_python_lib(self):
+        result = runtime.build_payload(self.manifest(python_files={
+            "python/lib/libncursesw.so.6": fake_elf(needed=("libc.so.6",), soname="libncursesw.so.6", marker=b"ncursesw"),
+            "python/lib/python3.14/lib-dynload/_curses.cpython-314-aarch64-linux-gnu.so": fake_elf(needed=("libncursesw.so.6", "libc.so.6"), marker=b"curses"),
+        }), self.base, self.staging, probe)
+        with zipfile.ZipFile(self.staging / runtime.RUNTIME) as archive:
+            links = json.loads(archive.read("links.json"))["links"]
+        self.assertIn("py/lib/libncursesw.so.6", links)
+        self.assertTrue(any(r["runtime_path"] == "py/lib/libncursesw.so.6" for r in result["mapping"]))
+
+    def test_nested_python_lib_file_does_not_satisfy_missing_dt_needed(self):
+        with self.assertRaisesRegex(ValueError, "libnested.so"):
+            runtime.build_payload(self.manifest(python_files={
+                "python/lib/python3.14/lib-dynload/libnested.so": fake_elf(needed=("libc.so.6",), soname="libnested.so", marker=b"nested"),
+                "python/lib/python3.14/lib-dynload/_x.so": fake_elf(needed=("libnested.so", "libc.so.6"), marker=b"x"),
+            }), self.base, self.staging, probe)
+
 
 if __name__ == "__main__":
     unittest.main()

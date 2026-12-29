@@ -25,7 +25,7 @@ TASKS = ["edit", "shell", "search", "csv", "web", "repo", "script", "office", "p
 # The suite tests the harnesses, not the models: each provider's routes use its cheapest reasonable model (owner
 # decision, 18 October 2026). ChatGPT: gpt-6-luna ($0.10/$0.50 per million tokens in Pi's catalogue, against $2/$10
 # for gpt-6.1-sol); Claude: Haiku 5.5; Google: Gemini 3.8 Flash; Mistral: Mistral Small 4. agentd and JobServer use them too while everything is testing (HARDENING_BACKLOG.md §22).
-TEST_MODELS = {"chatgpt": "gpt-6-luna", "claude": "claude-haiku-5-5", "google": "gemini-3.8-flash", "mistral": "mistral-medium-3.5"}
+TEST_MODELS = {"chatgpt": "gpt-6-luna", "claude": "claude-haiku-5-5", "google": "gemini-3.8-flash", "mistral": "mistral-5-0-nano"}
 CHATGPT_TEST_MODEL = TEST_MODELS["chatgpt"]
 # Owner decision D65 (16 November 2026): Oh My Pi is paused, not deleted. A harness named here is in no default run and no --harness
 # choice (naming it is a clear error); its routes below stay declared. Re-enable it by emptying the set.
@@ -69,10 +69,17 @@ def refuse_paused(keys):
                          "re-enable it by emptying PAUSED_HARNESSES in run_suite.py")
 
 
+LEGACY_TEST_MODELS = {"mistral": ("mistral-medium-3.5",)}  # Linux VM stays on Vibe 3.0.4 (D91 paused)
+
+
 def provider_of(route):
     """The TEST_MODELS key (chatgpt, claude, google, mistral) whose test model a route uses, or None. `route` is a model name or a
     command line that contains it; the harness tables name the model, so no second table is kept."""
-    return next((provider for provider, model in TEST_MODELS.items() if model in (route or "")), None)
+    text = route or ""
+    found = next((provider for provider, model in TEST_MODELS.items() if model in text), None)
+    if found is not None:
+        return found
+    return next((provider for provider, models in LEGACY_TEST_MODELS.items() if any(m in text for m in models)), None)
 
 
 # A harness that stops on its provider's quota says so in its output. Such a failure is the result QUOTA, counted apart

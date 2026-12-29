@@ -791,7 +791,7 @@ final class AcpViews {
         head.setFocusable(true);
         head.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View view) { actions.toggle(id); } });
         // One stop for all of it: "Run, Running: make. Show details."
-        head.setContentDescription(AcpWording.toolFoldDescription(expanded, AcpWording.toolSummary(kindWord, AcpWording.toolStatus(tool.status), tool.title)));
+        head.setContentDescription(AcpWording.toolFoldDescription(expanded, AcpWording.toolSummary(kindWord, AcpWording.toolStatus(tool.status), plain(tool.title))));
         line.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         status.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         box.addView(head);
@@ -893,7 +893,7 @@ final class AcpViews {
         int[] counts = AcpDiff.counts(content.oldText, content.newText);
         TextView path = mono(context, content.path, 12, Ui.TEXT);
         path.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        path.setContentDescription(AcpWording.diffSummary(content.path, counts[0], counts[1]));
+        path.setContentDescription(AcpWording.diffSummary(shorten(content.path), counts[0], counts[1]));
         path.setText(shorten(content.path));
         final String realPath = content.path;
         path.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showRealPath(v.getContext(), realPath, AcpPaths.describe(realPath, workDir, workId)); } });
@@ -931,8 +931,9 @@ final class AcpViews {
         heading(title);
         box.addView(title);
         for (AcpTimeline.PlanEntry entry : plan.entries) {
-            TextView line = Ui.text(context, planMark(entry.status) + " " + entry.content, 15, "completed".equals(entry.status) ? Ui.MUTED : Ui.TEXT, "in_progress".equals(entry.status));
-            line.setContentDescription(AcpWording.planEntry(entry.status, entry.content));
+            String text = plain(entry.content);
+            TextView line = Ui.text(context, planMark(entry.status) + " " + text, 15, "completed".equals(entry.status) ? Ui.MUTED : Ui.TEXT, "in_progress".equals(entry.status));
+            line.setContentDescription(AcpWording.planEntry(entry.status, text));
             box.addView(line, Ui.wide(context, 4));
         }
         return box;

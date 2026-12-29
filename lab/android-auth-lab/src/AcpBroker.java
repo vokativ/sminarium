@@ -286,9 +286,22 @@ final class AcpBroker implements JobServer.Acp {
     /** The operation that holds oneShotLock is one that waits for its turn (a delete): a list, an import or a fork then waits too, within harness_op_wait (docs/ACP.md 6.6). */
     private volatile boolean waiterHolds;
     private final AtomicInteger polls = new AtomicInteger(), fileStreams = new AtomicInteger(), previews = new AtomicInteger();
+    private final AtomicInteger activeHelpers = new AtomicInteger();
+    /** Count of admitted request handlers still executing (guarded by this). */
+    private int activeRequests;
+    /** Innermost lock. BrowserHold can register a release here without acquiring the broker or a session monitor. */
+    private final Object logWriters = new Object();
+    private int activeTakeovers, pendingBrowserReleases; // guarded by logWriters
+    private boolean logShutdown, closingLogs; // guarded by logWriters
+    private volatile boolean logsClosed;
+    /** Test seam invoked after admission and before routing (null in production). */
+    volatile Runnable beforeRoute;
+    /** Test seam invoked after browserReleased() admission and before session.browserReleased() (null in production). */
+    volatile Runnable beforeBrowserRelease;
     private final SecureRandom random = new SecureRandom();
     private volatile long jobWaitUntil;
     private volatile boolean stopped;
+    private volatile boolean retired;
     /** Capability probes in flight or quarantined: each is a lifecycle of its own (no session), so a probe's launch, stop, quarantine, retry and shutdown follow docs/ACP.md 9.7. Guarded by this. */
     private final List<AcpLifecycle> probeLives = new ArrayList<AcpLifecycle>();
     /**
@@ -348,7 +361,7 @@ final class AcpBroker implements JobServer.Acp {
     void start(boolean startupContained, Containment containment) {
         this.containment = containment;
         if (cfg.browser != null) cfg.browser.listen(new AcpBrowserLive.Released() {
-            @Override public void released(String sessionId, String holderClient, String why) { browserReleased(sessionId, why); }
+            @Override public Runnable prepareRelease(String sessionId, String holderClient, String why) { return prepareBrowserRelease(sessionId, why); }
         });
         startedMillis = nowMillis();
         File[] dirs = sessionsDir.listFiles();
@@ -405,6 +418,7 @@ final class AcpBroker implements JobServer.Acp {
         List<AcpSession> all;
         List<AcpLifecycle> probesNow;
         synchronized (this) { // the barrier: from here no session is registered and no lifecycle is admitted or launched (createSession, admit and the launch commit check it)
+            if (stopped) return;
             stopped = true;
             all = new ArrayList<AcpSession>(sessions.values());
             probesNow = new ArrayList<AcpLifecycle>(probeLives);
@@ -412,13 +426,167 @@ final class AcpBroker implements JobServer.Acp {
         wakePump();
         for (AcpSession session : all) session.shutdownBegin();
         for (AcpLifecycle probe : probesNow) probe.beginShutdown();
-        for (AcpSession session : all) session.shutdownEnd(cfg.shutdownWaitMillis);
+        for (AcpSession session : all) session.awaitShutdown(cfg.shutdownWaitMillis);
         for (AcpLifecycle probe : probesNow) probe.awaitShutdown(cfg.shutdownWaitMillis);
+        awaitLogWriters(cfg.shutdownWaitMillis);
+        closeDrainedLogs();
         executor.shutdown();
+    }
+
+    private void awaitLogWriters(long waitMillis) {
+        long until = System.nanoTime() + Math.max(0L, waitMillis) * 1_000_000L;
+        synchronized (logWriters) {
+            logShutdown = true;
+            while (activeTakeovers != 0 || pendingBrowserReleases != 0) {
+                long left = (until - System.nanoTime()) / 1_000_000L;
+                if (left <= 0) break;
+                try {
+                    logWriters.wait(left);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+    }
+
+    private void closeDrainedLogs() {
+        synchronized (logWriters) {
+            if (closingLogs || !logShutdown || activeTakeovers != 0 || pendingBrowserReleases != 0) return;
+            closingLogs = true;
+        }
+        List<AcpSession> toClose;
+        synchronized (this) { toClose = new ArrayList<AcpSession>(sessions.values()); }
+        for (AcpSession session : toClose) session.closeLog();
+        logsClosed = true;
     }
 
     /** True once stop() began: nothing new is registered, admitted or launched. */
     boolean isStopped() { return stopped; }
+
+    /** Starts a tracked daemon helper thread (fallback tasks, remote-op worker, one-shot stderr drain) so {@link #isRetired()} waits for it. */
+    Thread runFallback(String name, final Runnable task) {
+        activeHelpers.incrementAndGet();
+        Thread thread = new Thread(new Runnable() {
+            @Override public void run() {
+                try { task.run(); } finally { activeHelpers.decrementAndGet(); }
+            }
+        }, name);
+        thread.setDaemon(true);
+        thread.start();
+        return thread;
+    }
+
+    private boolean threadsAndLifecyclesSettled() {
+        if (!stopped) return false;
+        Thread tick = ticker;
+        if (tick != null && tick.isAlive()) return false;
+        if (!executor.isTerminated()) return false;
+        if (activeHelpers.get() != 0 || oneShotLock.isLocked()) return false;
+        synchronized (logWriters) {
+            if (!logShutdown || activeTakeovers != 0 || pendingBrowserReleases != 0) return false;
+        }
+        List<AcpSession> all;
+        List<AcpLifecycle> probesNow;
+        synchronized (this) {
+            if (activeRequests != 0) return false;
+            all = new ArrayList<AcpSession>(sessions.values());
+            probesNow = new ArrayList<AcpLifecycle>(probeLives);
+        }
+        for (AcpSession session : all) if (!session.lifecycle().isSettled()) return false;
+        for (AcpLifecycle probe : probesNow) if (!probe.isSettled()) return false;
+        return true;
+    }
+
+    /**
+     * Releases gate and slot reservations for every lifecycle confirmed GONE after shutdown (a late stop whose
+     * reservationChanged() callback was dropped by the shut-down executor). Quarantined lifecycles keep theirs.
+     */
+    private void reconcileRetiredReservations() {
+        List<AcpSession> all;
+        List<AcpLifecycle> probesNow;
+        synchronized (this) {
+            all = new ArrayList<AcpSession>(sessions.values());
+            probesNow = new ArrayList<AcpLifecycle>(probeLives);
+        }
+        for (AcpSession session : all) syncReservation(session.lifecycle());
+        for (AcpLifecycle probe : probesNow) syncReservation(probe);
+    }
+
+    private boolean allGoneReservationsReleased() {
+        List<AcpSession> all;
+        List<AcpLifecycle> probesNow;
+        synchronized (this) {
+            all = new ArrayList<AcpSession>(sessions.values());
+            probesNow = new ArrayList<AcpLifecycle>(probeLives);
+        }
+        for (AcpSession session : all) {
+            AcpLifecycle life = session.lifecycle();
+            if (life.state() == AcpLifecycle.State.GONE && (life.gateHeld() || life.slotHeld())) return false;
+        }
+        for (AcpLifecycle probe : probesNow) {
+            if (probe.state() == AcpLifecycle.State.GONE && (probe.gateHeld() || probe.slotHeld())) return false;
+        }
+        return true;
+    }
+
+    private boolean tryLatchRetired() {
+        if (retired) return true;
+        if (!logsClosed || !threadsAndLifecyclesSettled() || !allGoneReservationsReleased()) return false;
+        synchronized (this) {
+            if (retired) return true;
+            if (activeRequests != 0) return false;
+            retired = true;
+            return true;
+        }
+    }
+
+    /** Non-blocking check: true once stop() ran, every worker/request/takeover/helper/lifecycle settled, and confirmed-GONE reservations are released. Irreversible once true. */
+    boolean isRetired() {
+        return tryLatchRetired();
+    }
+
+    /**
+     * Waits up to {@code timeoutMillis} after {@link #stop()} for every thread, admitted request handler, committed takeover,
+     * and state writer of this broker to finish, closes deferred logs, reconciles confirmed-GONE reservations, and latches retirement irreversibly.
+     */
+    boolean awaitRetired(long timeoutMillis) throws InterruptedException {
+        if (retired) return true;
+        if (!stopped) return false;
+        long until = System.nanoTime() + timeoutMillis * 1_000_000L;
+        Thread tick = ticker;
+        if (tick != null && tick.isAlive()) {
+            long left = Math.max(1L, (until - System.nanoTime()) / 1_000_000L);
+            tick.join(left);
+            if (tick.isAlive()) return false;
+        }
+        while (true) {
+            if (threadsAndLifecyclesSettled()) {
+                closeDrainedLogs();
+                reconcileRetiredReservations();
+                if (tryLatchRetired()) return true;
+            }
+            long left = (until - System.nanoTime()) / 1_000_000L;
+            if (left <= 0) return false;
+            if (!executor.isTerminated()) executor.awaitTermination(Math.min(left, 200L), TimeUnit.MILLISECONDS);
+            else Thread.sleep(Math.min(left, 50L));
+        }
+    }
+
+    /** True once {@link #isRetired()} and every session and probe ended GONE with its gate and slot released. */
+    boolean allGone() {
+        if (!isRetired()) return false;
+        synchronized (this) {
+            for (AcpSession session : sessions.values()) {
+                AcpLifecycle life = session.lifecycle();
+                if (life.state() != AcpLifecycle.State.GONE || life.gateHeld() || life.slotHeld()) return false;
+            }
+            for (AcpLifecycle probe : probeLives) {
+                if (probe.state() != AcpLifecycle.State.GONE || probe.gateHeld() || probe.slotHeld()) return false;
+            }
+        }
+        return true;
+    }
 
     /** Runs a task on the broker's threads; after stop() it is dropped (the sessions are being shut down anyway). */
     void background(Runnable task) {
@@ -1134,7 +1302,7 @@ final class AcpBroker implements JobServer.Acp {
          * joins it (Conn.finish) and it ends with the process.
          */
         private Thread drainStderr(final AcpAdapters.Adapter adapter) {
-            Thread drain = new Thread(new Runnable() {
+            return runFallback("acp-oneshot-err-" + life.id, new Runnable() {
                 @Override public void run() {
                     try (InputStream in = adapter.stderr()) {
                         byte[] sink = new byte[8192];
@@ -1142,10 +1310,7 @@ final class AcpBroker implements JobServer.Acp {
                     } catch (IOException | RuntimeException ended) { // the pipe closed with the process
                     }
                 }
-            }, "acp-oneshot-err-" + life.id);
-            drain.setDaemon(true);
-            drain.start();
-            return drain;
+            });
         }
 
         @Override public void handshake(AcpLifecycle.Conn conn) {
@@ -1275,21 +1440,33 @@ final class AcpBroker implements JobServer.Acp {
     }
 
     @Override public JobServer.AcpReply handle(JobServer.AcpRequest request) {
-        Reply reply;
-        try {
-            reply = route(request);
-        } catch (RuntimeException broken) {
-            System.err.println("acp: " + request.method + " " + request.path + ": " + broken);
-            broken.printStackTrace();
-            reply = Reply.error(500, "internal", "internal error");
+        synchronized (this) {
+            if (stopped) {
+                return new JobServer.AcpReply(503, AcpJson.write(AcpJson.object("error", "the host is shutting down", "code", "shutting_down")), null, null);
+            }
+            activeRequests++;
         }
-        if (reply.tar != null) return new JobServer.AcpReply(200, null, reply.tar, null);
-        if (reply.file != null) return new JobServer.AcpReply(200, null, null, null, reply.file);
-        Map<String, Object> body = reply.body == null ? new LinkedHashMap<String, Object>() : new LinkedHashMap<String, Object>(reply.body);
-        body.putAll(reply.extra);
-        // The host's clock, read after the reply was built, so it is never below an updated or t in the same reply (the phone need not trust its own clock).
-        if (reply.body != null && reply.status < 300 && withNow(request)) body.put("now", AcpJson.num(now()));
-        return new JobServer.AcpReply(reply.status, AcpJson.write(body), null, reply.headers.isEmpty() ? null : reply.headers);
+        try {
+            Runnable seam = beforeRoute;
+            if (seam != null) seam.run();
+            Reply reply;
+            try {
+                reply = route(request);
+            } catch (RuntimeException broken) {
+                System.err.println("acp: " + request.method + " " + request.path + ": " + broken);
+                broken.printStackTrace();
+                reply = Reply.error(500, "internal", "internal error");
+            }
+            if (reply.tar != null) return new JobServer.AcpReply(200, null, reply.tar, null);
+            if (reply.file != null) return new JobServer.AcpReply(200, null, null, null, reply.file);
+            Map<String, Object> body = reply.body == null ? new LinkedHashMap<String, Object>() : new LinkedHashMap<String, Object>(reply.body);
+            body.putAll(reply.extra);
+            // The host's clock, read after the reply was built, so it is never below an updated or t in the same reply (the phone need not trust its own clock).
+            if (reply.body != null && reply.status < 300 && withNow(request)) body.put("now", AcpJson.num(now()));
+            return new JobServer.AcpReply(reply.status, AcpJson.write(body), null, reply.headers.isEmpty() ? null : reply.headers);
+        } finally {
+            synchronized (this) { activeRequests--; }
+        }
     }
 
     /** The replies that carry "now": the session list, a snapshot (also the attach reply), the events page and the transcript. */
@@ -1650,16 +1827,35 @@ final class AcpBroker implements JobServer.Acp {
         return number;
     }
 
-    /**
-     * A hold that ended, for any reason the host gives ({@code user}, {@code lease}, {@code limit}, {@code ended}, {@code reset}): the session's log says so. This is the only place
-     * {@code browser_release} is written, so one hold end is one event. A session that is gone has no log to write to.
-     */
+    /** Covers the gap between clearing the holder and delivering its callback, including a release deferred by the browser. */
+    private Runnable prepareBrowserRelease(final String sessionId, final String why) {
+        synchronized (logWriters) {
+            // A committed takeover may still clear its hold during shutdown. When the last one exits, admission stays closed.
+            if (logShutdown && activeTakeovers == 0) return null;
+            pendingBrowserReleases++;
+        }
+        return new Runnable() {
+            @Override public void run() {
+                try {
+                    browserReleased(sessionId, why);
+                } finally {
+                    synchronized (logWriters) {
+                        pendingBrowserReleases--;
+                        logWriters.notifyAll();
+                    }
+                }
+            }
+        };
+    }
+
+    /** Persists one event for the released hold once the delivery thread has left the browser's locks. */
     private void browserReleased(String sessionId, String why) {
-        if (why == null) return;
         AcpSession session;
         synchronized (this) { session = sessions.get(sessionId); }
         if (session == null) return;
         try {
+            Runnable seam = beforeBrowserRelease;
+            if (seam != null) seam.run();
             session.browserReleased(why);
         } catch (RuntimeException unwritable) {
             System.err.println("acp: browser_release of " + sessionId + ": " + unwritable);
@@ -1798,23 +1994,42 @@ final class AcpBroker implements JobServer.Acp {
         String client = AcpJson.str(body, "client"), name = AcpJson.str(body, "name");
         if (client == null || !AcpSession.CLIENT.matcher(client).matches()) return Reply.error(400, "bad_request", "client must be 16 to 64 characters of A-Z, a-z, 0-9, _ and -");
         if (body.get("name") != null && (name == null || name.length() > 80)) return Reply.error(400, "bad_request", "name must be text of at most 80 characters");
-        if (cfg.browser == null) return session.attach(client, name);
-        long deadline = System.nanoTime() + cfg.browserMillis * 1_000_000L;
-        if (!lockBrowserControl(session, deadline - System.nanoTime())) return browserControlBusy();
+        boolean locked = false;
+        if (cfg.browser != null) {
+            long deadline = System.nanoTime() + cfg.browserMillis * 1_000_000L;
+            if (!lockBrowserControl(session, deadline - System.nanoTime())) return browserControlBusy();
+            locked = true;
+            if (System.nanoTime() - deadline >= 0) {
+                session.browserControl.unlock();
+                return browserControlBusy();
+            }
+        }
         try {
-            if (System.nanoTime() - deadline >= 0) return browserControlBusy();
-            AcpBrowserLive.State before = cfg.browser.state(session.id);
-            if (before != null && before.holderClient != null && !client.equals(before.holderClient)) {
-                // Taking control from another phone also gives its page back (the host reports it as a "user" release). A page that closed while we waited has nothing to release.
-                try {
-                    cfg.browser.release(session.id, before.holderClient);
-                } catch (AcpBrowserLive.Failed failed) {
-                    if (!"no_page".equals(failed.code)) return browserFailed(session, failed);
+            synchronized (this) {
+                if (stopped) return Reply.error(503, "shutting_down", "the host is shutting down");
+                synchronized (logWriters) { activeTakeovers++; }
+            }
+            try {
+                if (cfg.browser != null && !session.isDeleted()) {
+                    AcpBrowserLive.State before = cfg.browser.state(session.id);
+                    if (before != null && before.holderClient != null && !client.equals(before.holderClient)) {
+                        // Taking control from another phone also gives its page back (the host reports it as a "user" release). A page that closed while we waited has nothing to release.
+                        try {
+                            cfg.browser.release(session.id, before.holderClient);
+                        } catch (AcpBrowserLive.Failed failed) {
+                            if (!"no_page".equals(failed.code)) return browserFailed(session, failed);
+                        }
+                    }
+                }
+                return session.attach(client, name);
+            } finally {
+                synchronized (logWriters) {
+                    activeTakeovers--;
+                    logWriters.notifyAll();
                 }
             }
-            return session.attach(client, name);
         } finally {
-            session.browserControl.unlock();
+            if (locked) session.browserControl.unlock();
         }
     }
 

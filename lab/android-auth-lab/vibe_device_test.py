@@ -39,10 +39,9 @@ import run_suite  # noqa: E402
 from run_suite import PACKAGE, adb  # noqa: E402
 import vibe_fake_model  # noqa: E402
 
-# What the app writes for the recommended model (HarnessLaunch.writeVibeConfig): the model is Vibe's built-in alias, so no [[models]] entry.
-# The built-in alias reaches the API under its own name (vibe_schema.py DEFAULT_MODELS: mistral-vibe-cli-latest).
-CONFIG = 'enable_telemetry = false\\nenable_update_checks = false\\n'
-API_NAME = "mistral-vibe-cli-latest"
+# What the app writes for the recommended model (HarnessLaunch.writeVibeConfig): mistral-5-0-nano is not Vibe 3.2.9's offline built-in default (mistral-large-4-0), so config.toml includes a [[models]] block.
+CONFIG = 'enable_telemetry = false\\nenable_update_checks = false\\n\\n[[models]]\\nname = "mistral-5-0-nano"\\nprovider = "mistral"\\nalias = "mistral-5-0-nano"\\n'
+API_NAME = "mistral-5-0-nano"
 
 SCRIPT = r'''
 set -u
@@ -65,17 +64,17 @@ export VIBE_HOME=$PWD/vh; mkdir -p "$VIBE_HOME"
 # As HarnessLaunch names Vibe's app server: the launcher script it would start itself is a shebang file in app storage.
 export VIBE_APP_SERVER_CMD="$LD --library-path $ROOT/glibc/lib --preload $SHIM $PY -c 'from vibe.app_server.stdio import main; main()'"
 out=$(gl "$PY" -c 'import sys, platform; print(sys.version_info[:2], platform.libc_ver()[0])' 2>&1); case "$out" in *"(3, 14) glibc"*) check python PASS "$out";; *) check python FAIL "$out";; esac
-bad=""; for m in pydantic_core cryptography.hazmat.bindings._rust rpds tree_sitter tree_sitter_bash zstandard uuid_utils watchfiles yaml _cffi_backend google._upb._message mistralai_vibe_local_harness._native websockets.speedups charset_normalizer.md; do
+bad=""; for m in pydantic_core cryptography.hazmat.bindings._rust rpds tree_sitter tree_sitter_bash uuid_utils watchfiles yaml _cffi_backend google._upb._message mistralai_vibe_local_harness._native websockets.speedups charset_normalizer.md; do
   gl "$PY" -c "import $m" >/dev/null 2>&1 || bad="$bad $m"; done
-[ -z "$bad" ] && check native_imports PASS "15 modules" || check native_imports FAIL "$bad"
+[ -z "$bad" ] && check native_imports PASS "14 modules" || check native_imports FAIL "$bad"
 out=$(gl "$RS" --version 2>&1 | head -1); case "$out" in "vibe 3."*) check vibe_rs_version PASS "$out";; *) check vibe_rs_version FAIL "$out";; esac
 out=$(gl "$PY" -c 'import socket; print(socket.getaddrinfo("localhost", 80, type=socket.SOCK_STREAM)[0][4][0])' 2>&1 | tail -1); [ "$out" = 127.0.0.1 ] && check localhost PASS "$out" || check localhost FAIL "$out"
-out=$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{}}}' | timeout 60 "$LD" --library-path "$ROOT/glibc/lib" --preload "$SHIM" "$PY" -m vibe.acp.entrypoint 2>&1 | head -c 600)
+out=$( (printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{}}}'; sleep 15) | timeout 60 "$LD" --library-path "$ROOT/glibc/lib" --preload "$SHIM" "$PY" -m vibe.acp.entrypoint 2>&1 | head -n 1 | head -c 600 )
 case "$out" in *'"name":"@mistralai/mistral-vibe"'*) check vibe_acp_initialize PASS "agentInfo answered";; *) check vibe_acp_initialize FAIL "$out";; esac
 # A one-shot run against the stand-in model, with the config the app writes for a run (HarnessLaunch.writeVibeConfig: telemetry and
 # update checks off; the test model is the built-in alias) plus a [[providers]] block that points that provider at the stand-in.
 # `--model <alias>` must then reach the API under the built-in model's API name.
-printf '%b' "__CONFIG__" > "$VIBE_HOME/config.toml"
+printf '%b' '__CONFIG__' > "$VIBE_HOME/config.toml"
 cat >> "$VIBE_HOME/config.toml" <<TOML
 
 [[providers]]

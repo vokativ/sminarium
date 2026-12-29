@@ -166,9 +166,10 @@ public final class HarnessLaunchCheck {
             && (vibeRuntime + "/site").equals(command.env.get("PYTHONPATH")) && "1".equals(command.env.get("PYTHONUTF8")) && "1".equals(command.env.get("PYTHONNOUSERSITE"))
             && LaunchCases.DNS.equals(command.env.get("AUTHLAB_DNS")) && (files + "/usr/bin/bash").equals(command.env.get("SHELL")) && "dumb".equals(command.env.get("TERM"))
             && SESSION.equals(command.env.get("PHONEAGENT_SESSION")) && !command.env.containsKey("VIBE_APP_SERVER_CMD") && !command.pty, String.valueOf(command.env));
-        // The recommended model is Vibe's built-in alias: the config holds only the two switches and no [[models]] entry for it.
-        String vibeConfig = "enable_telemetry = false\nenable_update_checks = false\n";
-        check("acp vibe recommended model is the built-in alias, no telemetry, no update check, no model entry", HarnessLaunch.VIBE_ACP_MODEL.equals(HarnessLaunch.VIBE_BUILTIN_ALIAS)
+        // The recommended model (mistral-5-0-nano) differs from Vibe 3.2.9's offline built-in default (mistral-large-4-0), so config.toml includes its [[models]] block.
+        String vibeConfig = "enable_telemetry = false\nenable_update_checks = false\n\n[[models]]\nname = \"" + HarnessLaunch.VIBE_ACP_MODEL
+            + "\"\nprovider = \"mistral\"\nalias = \"" + HarnessLaunch.VIBE_ACP_MODEL + "\"\n";
+        check("acp vibe recommended model writes its [[models]] entry with no telemetry or update check", !HarnessLaunch.VIBE_ACP_MODEL.equals(HarnessLaunch.VIBE_BUILTIN_ALIAS)
             && vibeConfig.equals(text(f[0].written.get("<FILES>/harness/vibe/home/.vibe/config.toml")))
             && f[0].log.indexOf("prepareVibeRuntime") < f[0].log.indexOf("write <FILES>/harness/vibe/home/.vibe/config.toml " + vibeConfig.length() + " bytes"), String.valueOf(f[0].log));
         String vibeBashEnv = "unset PYTHONHOME PYTHONPATH PYTHONNOUSERSITE BASH_ENV\n";

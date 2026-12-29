@@ -118,9 +118,9 @@ class LicenceClosures(unittest.TestCase):
     cache needed, so it runs on every machine. A change of a licence, a version or a patch hash must be a deliberate edit here."""
 
     GHOSTSCRIPT_PATCHES = {
-        "build.sh": "0753e8b3f12d420472747aace3c8a462bb7f654ea5d8ecc09aa1f6fde405f322",
+        "build.sh": "15582de98f12ff0e14133bc68caedeb389ac37b7e62a18fb88ef3fb2fd366a24",
         "base-gserrors.h.patch": "8447268b7527ee687cd85f2d0e4c240f8fb2ee1cf14c18f512de81fd07f082d5",
-        "configure.patch": "22aad40173c5ca9bc37261cd9d7ee39279af20b8d5e3edf67eaa4e6f4f333fee",
+        "configure.patch": "f29e4e676c4e19933d57f7b846241b7366ecdce3073726ada43da7deb284c889",
         "genarch-termux-proot-run.diff": "04854bca91b9e53e2d931838ab22056444968e45faa7d961b3395259a9fc14e3",
         "no-brotli-huffman-code-fast-load.patch": "a88a41298d55fd9f0d7cd45c476fcb67fe11609af9bffcec786a5b764601c599",
         "psi-idict.c.patch": "c4347f6030276512e1e99a85782e867b742ff6055f35c9dfd85e5b1e1f8a9020",
@@ -143,7 +143,7 @@ class LicenceClosures(unittest.TestCase):
         return found.pop()
 
     def test_harness_versions_are_the_locked_ones(self):
-        self.assertEqual("0.177.3", self.locked_version("codex", "codex"))
+        self.assertEqual("0.180.0", self.locked_version("codex", "codex"))
         # OMP is paused (D65): the lock holds no OMP file, so the records carry no OMP component (its decision stays in overrides.json)
         self.assertFalse([key for key in self.files if key.startswith("harnesses/omp-")])
         self.assertNotIn("harness:omp", self.components)
@@ -151,13 +151,13 @@ class LicenceClosures(unittest.TestCase):
 
     def test_closed_licences(self):
         for cid, licence in {"deb:libltdl": "LGPL-2.0-or-later", "deb:libuuid": "BSD-3-Clause",
-                             "pypi:agent-client-protocol-0.11.0": "Apache-2.0", "pypi:mistralai-3.5.0": "Apache-2.0"}.items():
+                             "pypi:agent-client-protocol-1.0.0": "Apache-2.0", "pypi:mistralai-3.5.0": "Apache-2.0"}.items():
             with self.subTest(component=cid):
                 self.assertEqual(licence, self.components[cid]["licence"])
         self.assertEqual("Apache-2.0", self.components["harness:codex"]["licence"])
         self.assertTrue(self.components["deb:mesa-vulkan-icd-swrast"]["licence"].startswith("MIT"))
         for cid in ("harness:codex", "deb:libltdl", "deb:libuuid", "deb:mesa-vulkan-icd-swrast",
-                    "pypi:agent-client-protocol-0.11.0", "pypi:mistralai-3.5.0"):
+                    "pypi:agent-client-protocol-1.0.0", "pypi:mistralai-3.5.0"):
             with self.subTest(notice=cid):
                 self.assertTrue(self.components[cid]["notice"], "a closed licence with no notice")
                 self.assertNotEqual("UNVERIFIED", self.components[cid]["licence"])
@@ -183,7 +183,7 @@ class LicenceClosures(unittest.TestCase):
 
 
 class ProjectLicence(unittest.TestCase):
-    """D98: the app's own record (AGPL-3.0 with the Play library exception, the planned source address) and the Play library of
+    """D98: the app's own record (AGPL-3.0 with the Play library exception, the published source address) and the Play library of
     the Play build are on the Licences screen; the repository's licence files and the texts the app ships are the same bytes."""
 
     ROOT = HERE.parents[1]
@@ -203,19 +203,20 @@ class ProjectLicence(unittest.TestCase):
         self.assertEqual("AGPL-3.0-only WITH AdditionRef-Play-library-exception", app["licence"])
         self.assertEqual(["AGPL-3.0", "Play-library-exception"], app["texts"])
         self.assertIsNotNone(app["offer"])
-        # A planned page is not a source address: until it serves the source, the screen shows the written offer only.
         for cid in ("app:sminarium", "app:sminarium-shims"):
-            self.assertIsNone(self.components[cid]["source"]["url"], cid)
+            self.assertEqual("https://github.com/vokativ/sminarium", self.components[cid]["source"]["url"], cid)
 
     def test_the_shims_ship_their_full_mit_notice(self):
         shims = self.components["app:sminarium-shims"]
         self.assertEqual("MIT", shims["licence"])
         self.assertEqual((self.ROOT / "LICENSES" / "MIT.txt").read_bytes(), (ASSETS / shims["notice"]).read_bytes())
 
-    def test_the_app_notice_says_the_source_page_is_planned(self):
+    def test_the_app_notice_points_to_published_source(self):
         notice = (ASSETS / self.components["app:sminarium"]["notice"]).read_text(encoding="utf8")
-        self.assertIn("not live yet", notice)
+        self.assertIn("https://github.com/vokativ/sminarium", notice)
+        self.assertIn("https://sminarium.com/source/", notice)
         self.assertIn("written source offer", notice)
+        self.assertNotIn("not live yet", notice)
 
     def test_the_play_library_matches_the_pins_the_play_build_uses(self):
         source = (self.ROOT / "lab" / "android-play-probe" / "build.py").read_text(encoding="utf8")

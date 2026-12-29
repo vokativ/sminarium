@@ -528,7 +528,7 @@ final class AcpLifecycle {
                     op = elect(false);
                     break;
                 case QUARANTINED:
-                    if (onlyActive) break;
+                    if (onlyActive || (shutdown && reason != Reason.SHUTDOWN)) break;
                     gateAtStop = true;
                     state = State.STOPPING;
                     target = conn;
@@ -883,14 +883,17 @@ final class AcpLifecycle {
 
     // --- the worker -------------------------------------------------------------------------------------------------------------------------
 
+    /** True once no launch, admission, stop, or settlement callback is still in flight for this lifecycle. */
+    synchronized boolean isSettled() {
+        return (state == State.GONE || state == State.QUARANTINED) && !admitting && settlingOp == null && current == null;
+    }
+
     /** Launch and stop run on the broker's executor; if that has been shut down (a late result after shutdown) on a thread of their own. */
     private void submit(Runnable task) {
         try {
             broker.executor.execute(task);
         } catch (RejectedExecutionException shut) {
-            Thread thread = new Thread(task, "acp-life-" + id);
-            thread.setDaemon(true);
-            thread.start();
+            broker.runFallback("acp-life-" + id, task);
         }
     }
 

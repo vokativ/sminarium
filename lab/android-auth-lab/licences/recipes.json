@@ -1,5 +1,5 @@
 {
- "commit": "e71e4cd408f82f53ff0063be22745f6495357f60",
+ "commit": "9caba6fcac08cbad4eed0d3a66902632a66fb37a",
  "packages": {
   "attr": {
    "version": "2.6.0",
@@ -7,7 +7,7 @@
    "homepage": "http://savannah.nongnu.org/projects/attr/",
    "srcurl": "http://download.savannah.gnu.org/releases/attr/attr-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "d42fa374513180bb48cb11a46696f488240e5124ff1e6ad88b0abff706985612",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/attr/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/attr/build.sh"
   },
   "bash": {
    "version": "5.3.20",
@@ -15,7 +15,7 @@
    "homepage": "https://www.gnu.org/software/bash/",
    "srcurl": "https://mirrors.kernel.org/gnu/bash/bash-${TERMUX_PKG_VERSION%.*}.tar.gz",
    "sha256": "0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/bash/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/bash/build.sh"
   },
   "bc": {
    "version": "1.08.2",
@@ -23,31 +23,31 @@
    "homepage": "https://www.gnu.org/software/bc/",
    "srcurl": "https://mirrors.kernel.org/gnu/bc/bc-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "ae470fec429775653e042015edc928d07c8c3b2fc59765172a330d3d87785f86",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/bc/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/bc/build.sh"
   },
   "brotli": {
-   "version": "1.2.0",
+   "version": "1.2.1",
    "license": "MIT",
    "homepage": "https://github.com/google/brotli",
    "srcurl": "https://github.com/google/brotli/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "816c96e8e8f193b40151dad7e8ff37b1221d019dbcb9c35cd3fadbfe6477dfec",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/brotli/build.sh"
+   "sha256": "98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/brotli/build.sh"
   },
   "c-ares": {
-   "version": "1.34.8",
+   "version": "1.34.9",
    "license": "MIT",
    "homepage": "https://c-ares.org/",
    "srcurl": "https://github.com/c-ares/c-ares/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "ddf8be8b179ef6ff656e7413da93cf0f3038c627aca29ce9aae30f66e5b32bc1",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/c-ares/build.sh"
+   "sha256": "453bab9eb8c2bd4343b527dd97dbd77e1fab6608781dda2dbbfde7e480882c97",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/c-ares/build.sh"
   },
   "ca-certificates": {
-   "version": "1:2026.09.25",
+   "version": "1:2026.12.03",
    "license": "MPL-2.0",
    "homepage": "https://curl.se/docs/caextract.html",
    "srcurl": "https://curl.se/ca/cacert-$(sed 's/\\./-/g' <<< ${TERMUX_PKG_VERSION:2}).pem",
-   "sha256": "a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ca-certificates/build.sh"
+   "sha256": "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/ca-certificates/build.sh"
   },
   "coreutils": {
    "version": "9.12",
@@ -55,7 +55,7 @@
    "homepage": "https://www.gnu.org/software/coreutils/",
    "srcurl": "https://mirrors.kernel.org/gnu/coreutils/coreutils-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/coreutils/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/coreutils/build.sh"
   },
   "curl": {
    "missing": "HTTP Error 404: Not Found"
@@ -66,7 +66,7 @@
    "homepage": "https://www.gnu.org/software/diffutils/",
    "srcurl": "https://mirrors.kernel.org/gnu/diffutils/diffutils-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/diffutils/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/diffutils/build.sh"
   },
   "djvulibre": {
    "version": "3.5.30",
@@ -74,23 +74,23 @@
    "homepage": "https://djvu.sourceforge.net/",
    "srcurl": "http://downloads.sourceforge.net/djvu/djvulibre-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "ee5e457d4cfebe566f94b99e5e3d3cc7f5c79ddb741c2ac2ba2e456f00329644",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/djvulibre/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/djvulibre/build.sh"
   },
   "fd": {
-   "version": "10.5.0",
+   "version": "10.5.2",
    "license": "Apache-2.0,MIT",
    "homepage": "https://github.com/sharkdp/fd",
    "srcurl": "https://github.com/sharkdp/fd/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "e6d9e90730bf316101691e49d59cc02565278dc3779d33a77423801569484851",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/fd/build.sh"
+   "sha256": "8991b6504cac33c00528050622dfe3f2a0db1be1a6faf99f69b46d1a8f737dc5",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/fd/build.sh"
   },
   "ffmpeg": {
-   "version": "9.0.2",
+   "version": "9.1",
    "license": "GPL-3.0",
    "homepage": "https://ffmpeg.org",
    "srcurl": "https://www.ffmpeg.org/releases/ffmpeg-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ffmpeg/build.sh"
+   "sha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/ffmpeg/build.sh"
   },
   "fftw": {
    "version": "3.3.11",
@@ -98,7 +98,7 @@
    "homepage": "http://www.fftw.org/",
    "srcurl": "http://www.fftw.org/fftw-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/fftw/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/fftw/build.sh"
   },
   "file": {
    "missing": "HTTP Error 404: Not Found"
@@ -109,23 +109,23 @@
    "homepage": "https://www.gnu.org/software/findutils/",
    "srcurl": "https://mirrors.kernel.org/gnu/findutils/findutils-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/findutils/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/findutils/build.sh"
   },
   "flex": {
-   "version": "2.6.4",
+   "version": "2.7.26",
    "license": "BSD 2-Clause",
    "homepage": "https://github.com/westes/flex",
    "srcurl": "https://github.com/westes/flex/releases/download/v${TERMUX_PKG_VERSION}/flex-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "e87aae032bf07c26f85ac0ed3250998c37621d95f8bd748b31f15b33c45ee995",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/flex/build.sh"
+   "sha256": "418b74589bac73cfedf49730422a8ec6bc20f68ff564e9e65aa9a8873f18f0bc",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/flex/build.sh"
   },
   "fontconfig": {
-   "version": "2.18.3",
+   "version": "2.18.4",
    "license": "MIT",
    "homepage": "https://www.freedesktop.org/wiki/Software/fontconfig/",
    "srcurl": "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/$TERMUX_PKG_VERSION/fontconfig-$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "9ae01e1d53acdef56010c5451cd34aa41d325b2faccd8606448d8fa01b2496b3",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/fontconfig/build.sh"
+   "sha256": "cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/fontconfig/build.sh"
   },
   "freetype": {
    "version": "2.15.0",
@@ -133,31 +133,31 @@
    "homepage": "https://www.freetype.org",
    "srcurl": "https://downloads.sourceforge.net/freetype/freetype-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/freetype/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/freetype/build.sh"
   },
   "fribidi": {
-   "version": "1.0.17",
+   "version": "1.0.18",
    "license": "LGPL-2.0",
    "homepage": "https://github.com/fribidi/fribidi/",
    "srcurl": "https://github.com/fribidi/fribidi/releases/download/v$TERMUX_PKG_VERSION/fribidi-$TERMUX_PKG_VERSION.tar.xz",
-   "sha256": "6949dcde27d41cebad1fd741fcafc36d55a1020d2d872d4a6eb3914caabbada2",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/fribidi/build.sh"
+   "sha256": "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/fribidi/build.sh"
   },
   "game-music-emu": {
-   "version": "0.6.5",
+   "version": "0.6.6",
    "license": "LGPL-2.1",
-   "homepage": "https://bitbucket.org/mpyne/game-music-emu/wiki/Home",
-   "srcurl": "https://github.com/libgme/game-music-emu/releases/download/${TERMUX_PKG_VERSION}/libgme-${TERMUX_PKG_VERSION}-src.tar.gz",
-   "sha256": "a133f19278222136ba0d8c27b64a07987ba05fec9d2e6d293ccd8cabdd97ddbb",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/game-music-emu/build.sh"
+   "homepage": "https://github.com/libgme/game-music-emu",
+   "srcurl": "https://github.com/libgme/game-music-emu/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
+   "sha256": "26cc300d0259b694fa228502a51e5cda9c9897d6a82389fb93ce7a261511708d",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/game-music-emu/build.sh"
   },
   "gawk": {
-   "version": "5.4.1",
+   "version": "5.4.2",
    "license": "GPL-3.0",
    "homepage": "https://www.gnu.org/software/gawk/",
    "srcurl": "https://mirrors.kernel.org/gnu/gawk/gawk-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/gawk/build.sh"
+   "sha256": "b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/gawk/build.sh"
   },
   "gdbm": {
    "version": "1.26",
@@ -165,7 +165,7 @@
    "homepage": "https://www.gnu.org.ua/software/gdbm/",
    "srcurl": "https://mirrors.kernel.org/gnu/gdbm/gdbm-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "6a24504a14de4a744103dcb936be976df6fbe88ccff26065e54c1c47946f4a5e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/gdbm/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/gdbm/build.sh"
   },
   "gdk-pixbuf": {
    "version": "2.44.8",
@@ -173,15 +173,15 @@
    "homepage": "https://wiki.gnome.org/Projects/GdkPixbuf",
    "srcurl": "https://download.gnome.org/sources/gdk-pixbuf/${TERMUX_PKG_VERSION%.*}/gdk-pixbuf-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/gdk-pixbuf/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/gdk-pixbuf/build.sh"
   },
   "ghostscript": {
-   "version": "10.08.0",
+   "version": "10.08.1",
    "license": "AGPL-3.0-or-later",
    "homepage": "https://www.ghostscript.com/",
    "srcurl": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs${TERMUX_PKG_VERSION//.}/ghostpdl-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "605821a16ddbc159d8f6ccd961e0b96e6fee5af28048ea3b3ceaa1927237bdd6",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ghostscript/build.sh"
+   "sha256": "f90074d56cd9dd7577b3b9e23116f238b8fcc33b4fb8f6b077e8d135052e716c",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/ghostscript/build.sh"
   },
   "giflib": {
    "version": "6.1.3",
@@ -189,39 +189,39 @@
    "homepage": "https://giflib.sourceforge.net/",
    "srcurl": "https://downloads.sourceforge.net/project/giflib/giflib-6.x/giflib-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "b65b66b99f0424b93525f987386f22fc5efb9da2bfc92ad4a532249aaffbab0e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/giflib/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/giflib/build.sh"
   },
   "git": {
-   "version": "2.56.0",
+   "version": "2.98.0",
    "license": "GPL-2.0",
    "homepage": "https://git-scm.com/",
    "srcurl": "https://mirrors.kernel.org/pub/software/scm/git/git-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "26c56c296b38c0695b26fa95f475f1d01704d2d38e73465ca30b0b2f5dc789d3",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/git/build.sh"
+   "sha256": "e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/git/build.sh"
   },
   "glib": {
-   "version": "2.90.1",
+   "version": "2.90.3",
    "license": "LGPL-2.1",
    "homepage": "https://developer.gnome.org/glib/",
    "srcurl": "https://download.gnome.org/sources/glib/${TERMUX_PKG_VERSION%.*}/glib-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "93c941aa17d5eb1d53fe838365f29a8b4e539c222a256d974ec8f30fc413e396",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/glib/build.sh"
+   "sha256": "03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/glib/build.sh"
   },
   "glslang": {
-   "version": "16.6.0",
+   "version": "16.7.0",
    "license": "BSD",
    "homepage": "https://github.com/KhronosGroup/glslang",
    "srcurl": "https://github.com/KhronosGroup/glslang/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "9c09b901149c729df745057dafa815278aaa101b84d2b6e14f16a42de52f97f2",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/glslang/build.sh"
+   "sha256": "68b6beb0d4575fdac61b0530a46a427993543124f751fd08954048b4bf6ec04e",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/glslang/build.sh"
   },
   "gpgme": {
-   "version": "2.2.0",
+   "version": "2.3.1",
    "license": "GPL-2.0, LGPL-2.1, MIT",
    "homepage": "https://www.gnupg.org/related_software/gpgme/",
    "srcurl": "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-${TERMUX_PKG_VERSION}.tar.bz2",
-   "sha256": "7160e80e84dafd00d956c84891c533bb7ab16a6a54fbe1574b2f3acf0496977b",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/gpgme/build.sh"
+   "sha256": "2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/gpgme/build.sh"
   },
   "gpgmepp": {
    "version": "2.2.0",
@@ -229,15 +229,15 @@
    "homepage": "https://www.gnupg.org/related_software/gpgme/",
    "srcurl": "https://www.gnupg.org/ftp/gcrypt/gpgmepp/gpgmepp-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "6651c5f7f801543d5b676719df9fec8053b0a6f5aba40b98ca0d2bee11136f30",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/gpgmepp/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/gpgmepp/build.sh"
   },
   "graphviz": {
-   "version": "16.1.0",
+   "version": "16.1.3",
    "license": "EPL-2.0",
    "homepage": "https://www.graphviz.org/",
    "srcurl": "https://gitlab.com/graphviz/graphviz/-/archive/$TERMUX_PKG_VERSION/graphviz-$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "1e028b2b3e84e946c1d3e8c47590f8f0741bba1041fe6eff36eee87e598ea249",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/graphviz/build.sh"
+   "sha256": "4e80e21cd5e7a5169b83bfcd27fe1ee6c3967e13faa24735ccbf8131bdd4a07b",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/graphviz/build.sh"
   },
   "grep": {
    "version": "3.12",
@@ -245,7 +245,7 @@
    "homepage": "https://www.gnu.org/software/grep/",
    "srcurl": "https://mirrors.kernel.org/gnu/grep/grep-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "2649b27c0e90e632eadcd757be06c6e9a4f48d941de51e7c0f83ff76408a07b9",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/grep/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/grep/build.sh"
   },
   "gzip": {
    "version": "1.15",
@@ -253,15 +253,15 @@
    "homepage": "https://www.gnu.org/software/gzip/",
    "srcurl": "https://mirrors.kernel.org/gnu/gzip/gzip-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "9aa0cc780dec156b8282844833b342ab7cb08c25d2cd9a1869cdd0df31deff48",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/gzip/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/gzip/build.sh"
   },
   "harfbuzz": {
-   "version": "14.6.0",
+   "version": "15.2.0",
    "license": "MIT",
    "homepage": "https://www.freedesktop.org/wiki/Software/HarfBuzz/",
    "srcurl": "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "eca8581e5ad8e21dbda31556c0363f764b1a754c9c1bb33ca7cd56ca1c07ddc9",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/harfbuzz/build.sh"
+   "sha256": "4e0a74d85b38a5ade5e4556e00d07fbfb9fa6b0ef24816949d46518fea89e2df",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/harfbuzz/build.sh"
   },
   "highway": {
    "version": "1.4.0",
@@ -269,15 +269,15 @@
    "homepage": "https://github.com/google/highway",
    "srcurl": "https://github.com/google/highway/releases/download/${TERMUX_PKG_VERSION}/highway-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "36f672ab48ddb3c8555e9e89e16fe400cd7d16c6eb455a1a3d0c146a63ababdc",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/highway/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/highway/build.sh"
   },
   "imagemagick": {
-   "version": "7.1.2.34",
+   "version": "7.1.2.39",
    "license": "ImageMagick",
    "homepage": "https://www.imagemagick.org/",
    "srcurl": "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/${TERMUX_PKG_VERSION%.*}-${TERMUX_PKG_VERSION##*.}.tar.gz",
-   "sha256": "f5163a573a1c1bff16358d0a592b2fb168ad0fd3b9dc5ff57dc7820eebc5cf79",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/imagemagick/build.sh"
+   "sha256": "963130f248a8282fc5caa3cb65b1dada8cd6092229b08976839a24c9ee5a5f74",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/imagemagick/build.sh"
   },
   "imath": {
    "version": "3.2.3",
@@ -285,7 +285,7 @@
    "homepage": "https://imath.readthedocs.io/",
    "srcurl": "https://github.com/AcademySoftwareFoundation/Imath/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "e10c12b3f21f45bf08e09d4215d9c7691368d747beebd840de0b6fefed2df9f8",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/imath/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/imath/build.sh"
   },
   "jbig2dec": {
    "version": "0.20",
@@ -293,7 +293,7 @@
    "homepage": "https://jbig2dec.com/",
    "srcurl": "https://github.com/ArtifexSoftware/jbig2dec/archive/refs/tags/$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "a9705369a6633aba532693450ec802c562397e1b824662de809ede92f67aff21",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/jbig2dec/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/jbig2dec/build.sh"
   },
   "jq": {
    "version": "1.8.2",
@@ -301,7 +301,7 @@
    "homepage": "https://jqlang.org/",
    "srcurl": "https://github.com/jqlang/jq/releases/download/jq-$TERMUX_PKG_VERSION/jq-$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/jq/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/jq/build.sh"
   },
   "leptonica": {
    "version": "1.87.0",
@@ -309,7 +309,7 @@
    "homepage": "http://www.leptonica.com/",
    "srcurl": "https://github.com/DanBloomberg/leptonica/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "fa2b40c5caea96d1bb93a97486262aed8731b69ce25a84a6bf5d25323e33f631",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/leptonica/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/leptonica/build.sh"
   },
   "libacl": {
    "version": "2.4.0",
@@ -317,7 +317,7 @@
    "homepage": "http://savannah.nongnu.org/projects/acl",
    "srcurl": "https://download.savannah.gnu.org/releases/acl/acl-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "73c853c3d44e1f693e5a96a986f1bd19d3d0dac2c7d453e796177774bc4e5f6a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libacl/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libacl/build.sh"
   },
   "libandroid-complex-math": {
    "version": "0.2",
@@ -325,7 +325,7 @@
    "homepage": "https://android.googlesource.com/platform/bionic/+/refs/heads/master/libm/upstream-netbsd/lib/libm/complex",
    "srcurl": null,
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-complex-math/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-complex-math/build.sh"
   },
   "libandroid-execinfo": {
    "version": "0.1",
@@ -333,7 +333,7 @@
    "homepage": "https://man7.org/linux/man-pages/man3/backtrace.3.html",
    "srcurl": null,
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-execinfo/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-execinfo/build.sh"
   },
   "libandroid-glob": {
    "version": "0.6",
@@ -341,7 +341,7 @@
    "homepage": "https://man7.org/linux/man-pages/man3/glob.3.html",
    "srcurl": null,
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-glob/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-glob/build.sh"
   },
   "libandroid-posix-semaphore": {
    "version": "0.1",
@@ -349,15 +349,15 @@
    "homepage": "https://man7.org/linux/man-pages/man7/sem_overview.7.html",
    "srcurl": null,
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-posix-semaphore/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-posix-semaphore/build.sh"
   },
   "libandroid-selinux": {
    "version": "14.0.0.11",
    "license": "Public Domain",
    "homepage": "https://selinuxproject.org",
-   "srcurl": "https://android.googlesource.com/platform/external/selinux",
+   "srcurl": "git+https://android.googlesource.com/platform/external/selinux",
    "sha256": "SKIP_CHECKSUM",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-selinux/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-selinux/build.sh"
   },
   "libandroid-shmem": {
    "version": "0.7",
@@ -365,7 +365,7 @@
    "homepage": "https://github.com/termux/libandroid-shmem",
    "srcurl": "https://github.com/termux/libandroid-shmem/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "1e5ff8459bc0a8c229dd8a94b27d119987e09ef3414331c2b5ebfff20b98e867",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-shmem/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-shmem/build.sh"
   },
   "libandroid-stub": {
    "version": "30",
@@ -373,7 +373,7 @@
    "homepage": "https://android.googlesource.com/platform/frameworks/base/+/main/native/android",
    "srcurl": null,
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-stub/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-stub/build.sh"
   },
   "libandroid-support": {
    "version": "(29",
@@ -381,7 +381,7 @@
    "homepage": "https://github.com/termux/libandroid-support",
    "srcurl": "(https://github.com/termux/libandroid-support/archive/refs/tags/v${TERMUX_PKG_VERSION[0]}.tar.gz",
    "sha256": "(8f74ce0f9cf70ec29f548696c248cac0ba560a2d8916a0fe1cf9316d5f167a80",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-support/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-support/build.sh"
   },
   "libandroid-utimes": {
    "version": "0.4",
@@ -389,15 +389,15 @@
    "homepage": "https://github.com/termux/libandroid-utimes",
    "srcurl": "https://github.com/termux/libandroid-utimes/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "579dd000d084e2647d7b907d3c4ef2c46c8cda703e371ed1df32f4dd0366e25d",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libandroid-utimes/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libandroid-utimes/build.sh"
   },
   "libaom": {
-   "version": "3.15.2",
+   "version": "3.15.3",
    "license": "BSD 2-Clause",
    "homepage": "https://aomedia.org/",
    "srcurl": "https://storage.googleapis.com/aom-releases/libaom-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "67bb54b245f33ed98600e08269e6139986e48114e14042474ddd8885801dfddc",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libaom/build.sh"
+   "sha256": "12c01dc731ed7b5a999e28120b45bf58a002ba3435a4ba2cfbc1e084a27c9c04",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libaom/build.sh"
   },
   "libass": {
    "version": "0.17.5",
@@ -405,7 +405,7 @@
    "homepage": "https://github.com/libass/libass",
    "srcurl": "https://github.com/libass/libass/releases/download/$TERMUX_PKG_VERSION/libass-$TERMUX_PKG_VERSION.tar.xz",
    "sha256": "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libass/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libass/build.sh"
   },
   "libassuan": {
    "version": "3.0.2",
@@ -413,7 +413,7 @@
    "homepage": "https://www.gnupg.org/related_software/libassuan/",
    "srcurl": "https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-${TERMUX_PKG_VERSION}.tar.bz2",
    "sha256": "d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libassuan/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libassuan/build.sh"
   },
   "libavif": {
    "version": "1.4.2",
@@ -421,15 +421,15 @@
    "homepage": "https://github.com/AOMediaCodec/libavif",
    "srcurl": "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libavif/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libavif/build.sh"
   },
   "libbluray": {
-   "version": "1.5.1",
+   "version": "1.5.2",
    "license": "LGPL-2.1",
    "homepage": "https://code.videolan.org/videolan/libbluray/",
    "srcurl": "https://code.videolan.org/videolan/libbluray/-/archive/${TERMUX_PKG_VERSION}/libbluray-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "ee46f99adc591d18a9485b404cb04be6ba6fcde5bd45590ea94d0c1432d448c9",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libbluray/build.sh"
+   "sha256": "71e9deaf29a208256ba70429fff003b37560a1d55f0ff5e6304573b239f13408",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libbluray/build.sh"
   },
   "libbs2b": {
    "version": "3.1.0",
@@ -437,7 +437,7 @@
    "homepage": "https://bs2b.sourceforge.net/",
    "srcurl": "https://downloads.sourceforge.net/bs2b/libbs2b-${TERMUX_PKG_VERSION}.tar.bz2",
    "sha256": "4799974becdeeedf0db00115bc63f60ea3fe4b25f1dfdb6903505839a720e46f",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libbs2b/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libbs2b/build.sh"
   },
   "libbz2": {
    "version": "1.0.8",
@@ -445,7 +445,7 @@
    "homepage": "http://www.bzip.org/",
    "srcurl": "https://fossies.org/linux/misc/bzip2-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "47fd74b2ff83effad0ddf62074e6fad1f6b4a77a96e121ab421c20a216371a1f",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libbz2/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libbz2/build.sh"
   },
   "libc++": {
    "version": "30",
@@ -453,7 +453,7 @@
    "homepage": "https://libcxx.llvm.org/",
    "srcurl": "https://dl.google.com/android/repository/android-ndk-r${TERMUX_PKG_VERSION}-linux.zip",
    "sha256": "753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libc++/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libc++/build.sh"
   },
   "libcairo": {
    "version": "1.18.6",
@@ -461,7 +461,7 @@
    "homepage": "https://cairographics.org",
    "srcurl": "https://gitlab.freedesktop.org/cairo/cairo/-/archive/${TERMUX_PKG_VERSION}/cairo-${TERMUX_PKG_VERSION}.tar.bz2",
    "sha256": "42b785e00ef97a687c9e32ad26dde55b4371215c0ee20b39cab63294a9fe8f0c",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libcairo/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libcairo/build.sh"
   },
   "libcrypt": {
    "version": "0.2",
@@ -469,23 +469,23 @@
    "homepage": "http://michael.dipperstein.com/crypt/",
    "srcurl": null,
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libcrypt/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libcrypt/build.sh"
   },
   "libcurl": {
-   "version": "8.23.0",
+   "version": "8.24.0",
    "license": "MIT",
    "homepage": "https://curl.se/",
    "srcurl": "https://github.com/curl/curl/releases/download/curl-${TERMUX_PKG_VERSION//./_}/curl-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libcurl/build.sh"
+   "sha256": "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libcurl/build.sh"
   },
   "libdav1d": {
-   "version": "1.5.4",
+   "version": "1.6.0",
    "license": "BSD 2-Clause",
    "homepage": "https://code.videolan.org/videolan/dav1d/",
-   "srcurl": "https://code.videolan.org/videolan/dav1d/-/archive/${TERMUX_PKG_VERSION}/dav1d-${TERMUX_PKG_VERSION}.tar.bz2",
-   "sha256": "2abfb0c89212e6e4733a54e0ae509ec00a5b845a6360946f918806e14aedb011",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libdav1d/build.sh"
+   "srcurl": "https://downloads.videolan.org/pub/videolan/dav1d/${TERMUX_PKG_VERSION}/dav1d-${TERMUX_PKG_VERSION}.tar.xz",
+   "sha256": "bf6e056c1260cd0de03bacc41a49c738809750c7c3544ec2629070dc512562b7",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libdav1d/build.sh"
   },
   "libde265": {
    "version": "1.1.3",
@@ -493,7 +493,7 @@
    "homepage": "https://github.com/strukturag/libde265",
    "srcurl": "https://github.com/strukturag/libde265/releases/download/v$TERMUX_PKG_VERSION/libde265-$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libde265/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libde265/build.sh"
   },
   "libdrm": {
    "version": "2.4.134",
@@ -501,39 +501,39 @@
    "homepage": "https://dri.freedesktop.org/wiki/",
    "srcurl": "https://dri.freedesktop.org/libdrm/libdrm-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libdrm/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libdrm/build.sh"
   },
   "libdvdnav": {
    "version": "7.0.0",
    "license": "GPL-2.0",
    "homepage": "https://www.videolan.org/developers/libdvdnav.html",
-   "srcurl": "https://code.videolan.org/videolan/libdvdnav/-/archive/${TERMUX_PKG_VERSION}/libdvdnav-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "15d28086937647a95c3d6b083f0a86678cd4dd428914e319c64adf52cadec786",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libdvdnav/build.sh"
+   "srcurl": "https://downloads.videolan.org/pub/videolan/libdvdnav/${TERMUX_PKG_VERSION}/libdvdnav-${TERMUX_PKG_VERSION}.tar.xz",
+   "sha256": "a2a18f5ad36d133c74bf9106b6445806fa253b09141a46392550394b647b221e",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libdvdnav/build.sh"
   },
   "libdvdread": {
    "version": "7.1.1",
    "license": "GPL-2.0",
    "homepage": "https://code.videolan.org/videolan/libdvdread",
-   "srcurl": "https://code.videolan.org/videolan/libdvdread/-/archive/${TERMUX_PKG_VERSION}/libdvdread-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "01a690d1b442dfbbf66e5bbe58604ddc42d5aba4334b7c9680d9d4dbd116c74d",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libdvdread/build.sh"
+   "srcurl": "https://downloads.videolan.org/pub/videolan/libdvdread/${TERMUX_PKG_VERSION}/libdvdread-${TERMUX_PKG_VERSION}.tar.xz",
+   "sha256": "a0d47876548bec806774bbf8dbf20bb19ba139464383156b32eb8e59915b90a9",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libdvdread/build.sh"
   },
   "libexpat": {
-   "version": "2.9.0",
+   "version": "2.11.0",
    "license": "MIT",
    "homepage": "https://libexpat.github.io/",
    "srcurl": "https://github.com/libexpat/libexpat/releases/download/R_${TERMUX_PKG_VERSION//./_}/expat-$TERMUX_PKG_VERSION.tar.bz2",
-   "sha256": "775e8a68f81a748a401dc3168318d4a39484eb4f954726f21517c8f42c0ba984",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libexpat/build.sh"
+   "sha256": "e4fad0deffe151dbb4ba23226211a4c607765bebfbe02772db3644a928482777",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libexpat/build.sh"
   },
   "libffi": {
-   "version": "3.8.0",
+   "version": "3.8.3",
    "license": "MIT",
    "homepage": "https://sourceware.org/libffi/",
    "srcurl": "https://github.com/libffi/libffi/releases/download/v${TERMUX_PKG_VERSION}/libffi-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libffi/build.sh"
+   "sha256": "ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libffi/build.sh"
   },
   "libflac": {
    "version": "1.5.0",
@@ -541,15 +541,15 @@
    "homepage": "https://xiph.org/flac/",
    "srcurl": "https://downloads.xiph.org/releases/flac/flac-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libflac/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libflac/build.sh"
   },
   "libgcrypt": {
-   "version": "1.12.4",
+   "version": "1.12.5",
    "license": "GPL-2.0, LGPL-2.1, BSD 3-Clause, MIT, Public Domain",
    "homepage": "https://www.gnu.org/software/libgcrypt/",
    "srcurl": "https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-${TERMUX_PKG_VERSION}.tar.bz2",
-   "sha256": "d77f68f48879510e79a2f65977ccc68981781ea0923e5bdffac2a193ea3d660e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libgcrypt/build.sh"
+   "sha256": "e44f3071bd66b6b06b7982af42bef28001984f7ea240f9fa74b575202686cbdd",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libgcrypt/build.sh"
   },
   "libgd": {
    "version": "1:2.3.3",
@@ -557,7 +557,7 @@
    "homepage": "https://libgd.github.io/",
    "srcurl": "https://github.com/libgd/libgd/releases/download/gd-${TERMUX_PKG_VERSION:2}/libgd-${TERMUX_PKG_VERSION:2}.tar.gz",
    "sha256": "dd3f1f0bb016edcc0b2d082e8229c822ad1d02223511997c80461481759b1ed2",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libgd/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libgd/build.sh"
   },
   "libgmp": {
    "version": "6.3.0",
@@ -565,7 +565,7 @@
    "homepage": "https://gmplib.org/",
    "srcurl": "https://mirrors.kernel.org/gnu/gmp/gmp-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libgmp/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libgmp/build.sh"
   },
   "libgpg-error": {
    "version": "1.61",
@@ -573,7 +573,7 @@
    "homepage": "https://www.gnupg.org/related_software/libgpg-error/",
    "srcurl": "https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-${TERMUX_PKG_VERSION}.tar.bz2",
    "sha256": "7a85413f2bc354f4f8aa832b718af122e48965e9e0eb9012ee659c13c6385c93",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libgpg-error/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libgpg-error/build.sh"
   },
   "libgraphite": {
    "version": "1.3.15",
@@ -581,7 +581,7 @@
    "homepage": "https://github.com/silnrsi/graphite",
    "srcurl": "https://github.com/silnrsi/graphite/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "ad47ac120d0fbd80dbc93669afd1074fbbf68af8d1bedf936cf1a433c170f565",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libgraphite/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libgraphite/build.sh"
   },
   "libgts": {
    "version": "0.7.6",
@@ -589,31 +589,31 @@
    "homepage": "https://gts.sourceforge.net/",
    "srcurl": "https://downloads.sourceforge.net/project/gts/gts/${TERMUX_PKG_VERSION}/gts-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "059c3e13e3e3b796d775ec9f96abdce8f2b3b5144df8514eda0cc12e13e8b81e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libgts/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libgts/build.sh"
   },
   "libheif": {
-   "version": "1.23.6",
+   "version": "1.23.7",
    "license": "LGPL-3.0, MIT",
    "homepage": "https://github.com/strukturag/libheif",
    "srcurl": "https://github.com/strukturag/libheif/releases/download/v${TERMUX_PKG_VERSION}/libheif-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "4484346dc5995319dbc11e3a1c35d0a2ec46511ce370900869337fd2c7033125",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libheif/build.sh"
+   "sha256": "f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libheif/build.sh"
   },
   "libiconv": {
-   "version": "1.19",
+   "version": "1.19.1",
    "license": "LGPL-2.1, GPL-3.0",
    "homepage": "https://www.gnu.org/software/libiconv/",
    "srcurl": "https://mirrors.kernel.org/gnu/libiconv/libiconv-$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "88dd96a8c0464eca144fc791ae60cd31cd8ee78321e67397e25fc095c4a19aa6",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libiconv/build.sh"
+   "sha256": "9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libiconv/build.sh"
   },
   "libicu": {
-   "version": "78.3",
+   "version": "79.1",
    "license": "custom",
    "homepage": "http://site.icu-project.org/home",
    "srcurl": "https://github.com/unicode-org/icu/releases/download/release-${TERMUX_PKG_VERSION}/icu4c-${TERMUX_PKG_VERSION}-sources.tgz",
-   "sha256": "3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libicu/build.sh"
+   "sha256": "06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libicu/build.sh"
   },
   "libidn": {
    "version": "1.44",
@@ -621,7 +621,7 @@
    "homepage": "https://www.gnu.org/software/libidn/",
    "srcurl": "https://mirrors.kernel.org/gnu/libidn/libidn-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "499608bab3a65650a0ea52888c13a8deebe3f71408e319acd9ec52e02eb13959",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libidn/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libidn/build.sh"
   },
   "libidn2": {
    "version": "2.3.8",
@@ -629,7 +629,7 @@
    "homepage": "https://www.gnu.org/software/libidn/#libidn2",
    "srcurl": "https://mirrors.kernel.org/gnu/libidn/libidn2-$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libidn2/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libidn2/build.sh"
   },
   "libimagequant": {
    "version": "4.4.1",
@@ -637,7 +637,7 @@
    "homepage": "https://pngquant.org/lib/",
    "srcurl": "https://github.com/ImageOptim/libimagequant/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "2464a3e922b5a220b633d674062b82f0670114f8f3dd30d1935a621c95965f1b",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libimagequant/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libimagequant/build.sh"
   },
   "libjasper": {
    "version": "4.2.9",
@@ -645,23 +645,23 @@
    "homepage": "http://www.ece.uvic.ca/~frodo/jasper/",
    "srcurl": "https://github.com/jasper-software/jasper/archive/refs/tags/version-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "b0e5af6b54c274b9670c7e32ddbf6c802d88c896062d760267695dd0aa7014ff",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libjasper/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libjasper/build.sh"
   },
   "libjpeg-turbo": {
-   "version": "3.2.0",
+   "version": "3.2.2",
    "license": "IJG, BSD 3-Clause, ZLIB",
    "homepage": "https://libjpeg-turbo.virtualgl.org",
    "srcurl": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${TERMUX_PKG_VERSION}/libjpeg-turbo-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "6f30092cef9fb839779646608f4ee14ae3cbac989c47fa05e841b0841f09878e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libjpeg-turbo/build.sh"
+   "sha256": "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libjpeg-turbo/build.sh"
   },
   "libjxl": {
-   "version": "0.12.0",
+   "version": "0.13.0",
    "license": "BSD 3-Clause",
    "homepage": "https://jpegxl.info/",
    "srcurl": "https://github.com/libjxl/libjxl/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "03e9be69a30be4011f559da75328b6d7cea8ad921fabfbd551ce10bf45cdc992",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libjxl/build.sh"
+   "sha256": "24d18c9af2d1f5a17730b3f8d3f70a5c16e5ac303f5d9d5fe9dc00cf7ca82af2",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libjxl/build.sh"
   },
   "libllvm": {
    "version": "21.1.8",
@@ -669,7 +669,7 @@
    "homepage": "https://clang.llvm.org/",
    "srcurl": "https://github.com/llvm/llvm-project/releases/download/llvmorg-${TERMUX_PKG_VERSION}/llvm-project-${TERMUX_PKG_VERSION}.src.tar.xz",
    "sha256": "4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libllvm/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libllvm/build.sh"
   },
   "liblqr": {
    "version": "0.4.3",
@@ -677,18 +677,18 @@
    "homepage": "https://github.com/carlobaldassi/liblqr",
    "srcurl": "https://github.com/carlobaldassi/liblqr/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "64b0c4ac76d39cca79501b3f53544af3fc5f72b536ac0f28d2928319bfab6def",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/liblqr/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/liblqr/build.sh"
   },
   "libltdl": {
    "missing": "HTTP Error 404: Not Found"
   },
   "liblzma": {
-   "version": "5.8.4",
+   "version": "5.8.5",
    "license": "LGPL-2.1, GPL-2.0, GPL-3.0",
    "homepage": "https://tukaani.org/xz/",
    "srcurl": "https://github.com/tukaani-project/xz/releases/download/v$TERMUX_PKG_VERSION/xz-$TERMUX_PKG_VERSION.tar.xz",
-   "sha256": "4ce24038fd4221e0d13bc1a2de7a4db56e90b92b3bf75321f6c14be73f65de4b",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/liblzma/build.sh"
+   "sha256": "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/liblzma/build.sh"
   },
   "liblzo": {
    "version": "2.10",
@@ -696,7 +696,7 @@
    "homepage": "http://www.oberhumer.com/opensource/lzo",
    "srcurl": "https://www.oberhumer.com/opensource/lzo/download/lzo-$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/liblzo/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/liblzo/build.sh"
   },
   "libmagic": {
    "version": "5.48",
@@ -704,15 +704,15 @@
    "homepage": "https://darwinsys.com/file/",
    "srcurl": "https://astron.com/pub/file/file-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "ed14656883b23a364b4057c05595d93252da9bc473d30106519519d0da141283",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libmagic/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libmagic/build.sh"
   },
   "libmp3lame": {
-   "version": "4.0",
+   "version": "4.1",
    "license": "LGPL-2.0",
    "homepage": "https://lame.sourceforge.io/",
    "srcurl": "https://downloads.sourceforge.net/project/lame/lame/${TERMUX_PKG_VERSION}/lame-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libmp3lame/build.sh"
+   "sha256": "9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libmp3lame/build.sh"
   },
   "libmpfr": {
    "version": "4.2.2",
@@ -720,7 +720,7 @@
    "homepage": "https://www.mpfr.org/",
    "srcurl": "https://mirrors.kernel.org/gnu/mpfr/mpfr-${_MAIN_VERSION}.tar.xz",
    "sha256": "b67ba0383ef7e8a8563734e2e889ef5ec3c3b898a01d00fa0a6869ad81c6ce01",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libmpfr/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libmpfr/build.sh"
   },
   "libmpg123": {
    "version": "1.33.7",
@@ -728,7 +728,7 @@
    "homepage": "https://mpg123.org/",
    "srcurl": "https://downloads.sourceforge.net/sourceforge/mpg123/mpg123-${TERMUX_PKG_VERSION}.tar.bz2",
    "sha256": "31d0e35a4ca567ec9b5ebda6c3062bb4435d6d3eacd6ef0d95cadd7854dc03ee",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libmpg123/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libmpg123/build.sh"
   },
   "libmysofa": {
    "version": "1.3.5",
@@ -736,47 +736,47 @@
    "homepage": "https://github.com/hoene/libmysofa",
    "srcurl": "https://github.com/hoene/libmysofa/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "f29508c335c83d8703f943ffc9ca783ac39aca84e851357f13a55af0f8143137",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libmysofa/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libmysofa/build.sh"
   },
   "libnghttp2": {
-   "version": "1.70.0",
+   "version": "1.72.0",
    "license": "MIT",
    "homepage": "https://nghttp2.org/",
    "srcurl": "https://github.com/nghttp2/nghttp2/releases/download/v${TERMUX_PKG_VERSION}/nghttp2-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "e05cb1388eaca3830aded4ccf20044b6e1ac1a61411dcca11b0437c4285c8bc2",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libnghttp2/build.sh"
+   "sha256": "19c0d906518f5bdd83d15a682380c5feada51af719ba80060d0d8b770ee7ef6e",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libnghttp2/build.sh"
   },
   "libnghttp3": {
-   "version": "1.18.0",
+   "version": "1.20.0",
    "license": "MIT",
    "homepage": "https://nghttp2.org/nghttp3/",
    "srcurl": "https://github.com/ngtcp2/nghttp3/releases/download/v${TERMUX_PKG_VERSION}/nghttp3-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "aad782c23d3f01bd4bb52c8bac7a553b631ef8115fd1612703df6183449fef19",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libnghttp3/build.sh"
+   "sha256": "f1a1e398cf4351e9f9949165cb8e5051888762e1c69dc0b0d47deb348d1d7864",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libnghttp3/build.sh"
   },
   "libngtcp2": {
-   "version": "1.25.0",
+   "version": "1.27.0",
    "license": "MIT",
    "homepage": "https://github.com/ngtcp2/ngtcp2",
    "srcurl": "https://github.com/ngtcp2/ngtcp2/releases/download/v$TERMUX_PKG_VERSION/ngtcp2-$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "1c0843076528a87b65e9a9d455100941f4cb65d44f96c5da6ae56df146043955",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libngtcp2/build.sh"
+   "sha256": "de9ca2a5b23715d465af6345272155a629fff0c4cd61e2cf4d60d1605dd22f77",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libngtcp2/build.sh"
   },
   "libnspr": {
-   "version": "4.40",
+   "version": "4.41",
    "license": "MPL-2.0",
    "homepage": "https://hg.mozilla.org/projects/nspr",
    "srcurl": "https://archive.mozilla.org/pub/nspr/releases/v${TERMUX_PKG_VERSION}/src/nspr-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "c0c1884c627f3db7a783f7c7314c695226b2043696791d15519e7e0578c19bdc",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libnspr/build.sh"
+   "sha256": "c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libnspr/build.sh"
   },
   "libnss": {
-   "version": "3.131",
+   "version": "3.135",
    "license": "MPL-2.0",
    "homepage": "https://firefox-source-docs.mozilla.org/security/nss/",
    "srcurl": "https://archive.mozilla.org/pub/security/nss/releases/NSS_${TERMUX_PKG_VERSION//./_}_RTM/src/nss-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "ca0005bc77e9255d9942103e6f9756cfe311a3df72afa99860709e386eb3c167",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libnss/build.sh"
+   "sha256": "47d7eee0f01d71180545ab3f20b55bbfafca7420ae764b2e0ef3cf5fbf93f819",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libnss/build.sh"
   },
   "libogg": {
    "version": "1.3.6",
@@ -784,7 +784,7 @@
    "homepage": "https://xiph.org/ogg/",
    "srcurl": "https://github.com/xiph/ogg/releases/download/v${TERMUX_PKG_VERSION}/libogg-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "5c8253428e181840cd20d41f3ca16557a9cc04bad4a3d04cce84808677fa1061",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libogg/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libogg/build.sh"
   },
   "libopenblas": {
    "version": "0.3.34",
@@ -792,7 +792,7 @@
    "homepage": "https://www.openblas.net",
    "srcurl": "https://github.com/xianyi/OpenBLAS/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libopenblas/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libopenblas/build.sh"
   },
   "libopencore-amr": {
    "version": "0.1.6",
@@ -800,15 +800,15 @@
    "homepage": "https://sourceforge.net/projects/opencore-amr/",
    "srcurl": "https://sourceforge.net/projects/opencore-amr/files/opencore-amr/opencore-amr-${TERMUX_PKG_VERSION}.tar.gz/download",
    "sha256": "483eb4061088e2b34b358e47540b5d495a96cd468e361050fae615b1809dc4a1",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libopencore-amr/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libopencore-amr/build.sh"
   },
   "libopenmpt": {
-   "version": "0.8.9",
+   "version": "0.8.11",
    "license": "BSD 3-Clause",
    "homepage": "https://lib.openmpt.org/libopenmpt/",
    "srcurl": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-${TERMUX_PKG_VERSION}+release.autotools.tar.gz",
-   "sha256": "d7ce84fd05d686c4bcf66af40eae857afa371442db60eeda3f874bd6cf6fc318",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libopenmpt/build.sh"
+   "sha256": "8cb9e1952fa7dc362a31cce97a6c4586de22edf042de427121a8d4919d77e724",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libopenmpt/build.sh"
   },
   "libopus": {
    "version": "1.6.1",
@@ -816,23 +816,23 @@
    "homepage": "https://www.opus-codec.org/",
    "srcurl": "https://downloads.xiph.org/releases/opus/opus-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libopus/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libopus/build.sh"
   },
   "libpixman": {
    "version": "0.46.4",
    "license": "MIT",
-   "homepage": "https://www.pixman.org/",
+   "homepage": "https://pixman.org/",
    "srcurl": "https://cairographics.org/releases/pixman-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libpixman/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libpixman/build.sh"
   },
   "libplacebo": {
-   "version": "7.360.1",
+   "version": "7.387.0",
    "license": "LGPL-2.1",
    "homepage": "http://libplacebo.org/",
-   "srcurl": "https://code.videolan.org/videolan/libplacebo/-/archive/v${TERMUX_PKG_VERSION}/libplacebo-v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "14c0a99f4b01557ec9826ce6b1d52f6de21be274ba03fd5aab7307f18766dc39",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libplacebo/build.sh"
+   "srcurl": "https://github.com/haasn/libplacebo/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
+   "sha256": "f9e62d3774a9c4cfd198ec3abaa88294aaade2e31c04d5ab02bcf4abc98b1df5",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libplacebo/build.sh"
   },
   "libpng": {
    "version": "1.6.59",
@@ -840,7 +840,7 @@
    "homepage": "http://www.libpng.org/pub/png/libpng.html",
    "srcurl": "https://github.com/pnggroup/libpng/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libpng/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libpng/build.sh"
   },
   "libraqm": {
    "version": "0.11.0",
@@ -848,7 +848,7 @@
    "homepage": "https://github.com/HOST-Oman/libraqm",
    "srcurl": "https://github.com/HOST-Oman/libraqm/releases/download/v$TERMUX_PKG_VERSION/raqm-$TERMUX_PKG_VERSION.tar.xz",
    "sha256": "3d0add115f7d4a9410d3377462ed3c05e86342193ef984183e4380e3787b2d4c",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libraqm/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libraqm/build.sh"
   },
   "librav1e": {
    "version": "0.8.1",
@@ -856,23 +856,23 @@
    "homepage": "https://github.com/xiph/rav1e/",
    "srcurl": "https://github.com/xiph/rav1e/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "06d1523955fb6ed9cf9992eace772121067cca7e8926988a1ee16492febbe01e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/librav1e/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/librav1e/build.sh"
   },
   "libraw": {
-   "version": "0.22.2",
+   "version": "0.22.3",
    "license": "CDDL-1.0, LGPL-2.1",
    "homepage": "https://www.libraw.org/",
    "srcurl": "https://www.libraw.org/data/LibRaw-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "de86b035655accff8d4010f1a221fdf50d353cb7b1422ba26f14a0db92612cfa",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libraw/build.sh"
+   "sha256": "789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libraw/build.sh"
   },
   "librsvg": {
-   "version": "2.63.2",
+   "version": "2.63.5",
    "license": "LGPL-2.1",
-   "homepage": "https://wiki.gnome.org/action/show/Projects/LibRsvg",
+   "homepage": "https://gitlab.gnome.org/GNOME/librsvg",
    "srcurl": "https://download.gnome.org/sources/librsvg/${TERMUX_PKG_VERSION%.*}/librsvg-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "852b18e1a00b8605528825a27dc7748bff2a5dd254028f59dc22a34ea57e81b6",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/librsvg/build.sh"
+   "sha256": "66c5f04477d5a7b12da2d14fc7d7f4773b43ad3db77746d97d5d4c53c9858b2d",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/librsvg/build.sh"
   },
   "libsamplerate": {
    "version": "0.2.2",
@@ -880,7 +880,7 @@
    "homepage": "https://libsndfile.github.io/libsamplerate/",
    "srcurl": "https://github.com/libsndfile/libsamplerate/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "16e881487f184250deb4fcb60432d7556ab12cb58caea71ef23960aec6c0405a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libsamplerate/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libsamplerate/build.sh"
   },
   "libsndfile": {
    "version": "1.2.2",
@@ -888,15 +888,15 @@
    "homepage": "http://www.mega-nerd.com/libsndfile",
    "srcurl": "https://github.com/libsndfile/libsndfile/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "ffe12ef8add3eaca876f04087734e6e8e029350082f3251f565fa9da55b52121",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libsndfile/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libsndfile/build.sh"
   },
   "libsodium": {
-   "version": "1.0.22",
+   "version": "1.0.23",
    "license": "ISC",
    "homepage": "https://libsodium.org/",
    "srcurl": "https://github.com/jedisct1/libsodium/archive/refs/tags/${TERMUX_PKG_VERSION}-RELEASE.tar.gz",
-   "sha256": "5838bb0c3da6148c24ebe531d1ed1297de9a87aea77d426bcd99f289e681631c",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libsodium/build.sh"
+   "sha256": "c0c33f431c74b54b02375168589293bacba0cfb17dd5b0e801e4b06d47829b53",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libsodium/build.sh"
   },
   "libsoxr": {
    "version": "0.1.3",
@@ -904,23 +904,23 @@
    "homepage": "https://sourceforge.net/projects/soxr/",
    "srcurl": "https://sourceforge.net/projects/soxr/files/soxr-$TERMUX_PKG_VERSION-Source.tar.xz",
    "sha256": "b111c15fdc8c029989330ff559184198c161100a59312f5dc19ddeb9b5a15889",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libsoxr/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libsoxr/build.sh"
   },
   "libsqlite": {
-   "version": "3.54.0",
+   "version": "3.55.0",
    "license": "Public Domain",
    "homepage": "https://www.sqlite.org",
    "srcurl": "https://www.sqlite.org/${_SQLITE_YEAR}/sqlite-src-$(sed 's/\\./''/; s/\\./0/' <<< \"$TERMUX_PKG_VERSION\")00.zip",
-   "sha256": "8847659821e0c5116bd14a94644c82ba932b2d9a05ac81af2e34af814aad7c58",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libsqlite/build.sh"
+   "sha256": "253298b330bb5c78035db3334610b7aad3f03f92f6079a667ab22d58e3c91a8f",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libsqlite/build.sh"
   },
   "libsrt": {
    "version": "1.5.7",
    "license": "MPL-2.0",
    "homepage": "https://github.com/Haivision/srt",
    "srcurl": "https://github.com/Haivision/srt/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "fee6aee6b4933f01ba8b7e18d5d9e4896ad604053fdad2ac55df4a4f1561f30a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libsrt/build.sh"
+   "sha256": "017cd1e437ef2073a4dd10ddf7b55e86bc3d6ebac0393d13bd22f6a57055d32b",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libsrt/build.sh"
   },
   "libssh": {
    "version": "0.12.2",
@@ -928,7 +928,7 @@
    "homepage": "https://www.libssh.org/",
    "srcurl": "https://www.libssh.org/files/${TERMUX_PKG_VERSION%.*}/libssh-$TERMUX_PKG_VERSION.tar.xz",
    "sha256": "49560f677d96e3706a904ac2de1116e25f3680937d51e5c92198fcba4a1c1e9f",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libssh/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libssh/build.sh"
   },
   "libssh2": {
    "version": "1.11.1",
@@ -936,7 +936,7 @@
    "homepage": "https://www.libssh2.org",
    "srcurl": "https://www.libssh2.org/download/libssh2-$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libssh2/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libssh2/build.sh"
   },
   "libtheora": {
    "version": "1.2.0",
@@ -944,7 +944,7 @@
    "homepage": "https://www.theora.org/",
    "srcurl": "https://downloads.xiph.org/releases/theora/libtheora-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "279327339903b544c28a92aeada7d0dcfd0397b59c2f368cc698ac56f515906e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libtheora/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libtheora/build.sh"
   },
   "libtiff": {
    "version": "4.7.2",
@@ -952,23 +952,23 @@
    "homepage": "http://www.simplesystems.org/libtiff/ # Note that http://libtiff.org/ is hijacked",
    "srcurl": "https://download.osgeo.org/libtiff/tiff-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "4996f0c4f93094719b1ca5c6279b20e588773ba8a247533e486416fb662ddb88",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libtiff/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libtiff/build.sh"
   },
   "libudfread": {
    "version": "1.2.0",
    "license": "LGPL-2.1",
    "homepage": "https://code.videolan.org/videolan/libudfread/",
-   "srcurl": "https://code.videolan.org/videolan/libudfread/-/archive/${TERMUX_PKG_VERSION}/libudfread-${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "adcce1190925f9d35a477757c5e3f0e221315d14d3d45b4ae62540ea0925f877",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libudfread/build.sh"
+   "srcurl": "https://downloads.videolan.org/pub/videolan/libudfread/libudfread-${TERMUX_PKG_VERSION}.tar.xz",
+   "sha256": "bb477cbd4cfbfc7787d9d05b71ee5e70430f5cfebf1297497f7e83547958050f",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libudfread/build.sh"
   },
   "libunistring": {
-   "version": "1.4.2",
+   "version": "1.5",
    "license": "LGPL-3.0, GPL-2.0",
    "homepage": "https://www.gnu.org/software/libunistring/",
    "srcurl": "https://mirrors.kernel.org/gnu/libunistring/libunistring-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "5b46e74377ed7409c5b75e7a96f95377b095623b689d8522620927964a41499c",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libunistring/build.sh"
+   "sha256": "fe89007a8a414ae4790b816b86859e877d3ab135db3c37f06541ff7e85ac344b",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libunistring/build.sh"
   },
   "libuuid": {
    "missing": "HTTP Error 404: Not Found"
@@ -979,7 +979,7 @@
    "homepage": "https://git.linuxtv.org/v4l-utils.git",
    "srcurl": "https://linuxtv.org/downloads/v4l-utils/v4l-utils-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "6828828a17775526eb93fb258a9294d1d1073d633c344dd71ecd4e7a1ffb7dfc",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libv4l/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libv4l/build.sh"
   },
   "libvidstab": {
    "version": "1.1.2",
@@ -987,7 +987,7 @@
    "homepage": "https://github.com/georgmartius/vid.stab",
    "srcurl": "https://github.com/georgmartius/vid.stab/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "96db34d48a9e3aa13736a48744b56dfb76731ac9bb5193c716de8534c9fd709d",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libvidstab/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libvidstab/build.sh"
   },
   "libvmaf": {
    "version": "3.2.1",
@@ -995,7 +995,7 @@
    "homepage": "https://github.com/Netflix/vmaf",
    "srcurl": "https://github.com/Netflix/vmaf/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libvmaf/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libvmaf/build.sh"
   },
   "libvo-amrwbenc": {
    "version": "0.1.3",
@@ -1003,7 +1003,7 @@
    "homepage": "https://sourceforge.net/projects/opencore-amr/",
    "srcurl": "https://sourceforge.net/projects/opencore-amr/files/vo-amrwbenc/vo-amrwbenc-${TERMUX_PKG_VERSION}.tar.gz/download",
    "sha256": "5652b391e0f0e296417b841b02987d3fd33e6c0af342c69542cbb016a71d9d4e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libvo-amrwbenc/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libvo-amrwbenc/build.sh"
   },
   "libvorbis": {
    "version": "1.3.7",
@@ -1011,7 +1011,7 @@
    "homepage": "https://xiph.org/vorbis/",
    "srcurl": "http://downloads.xiph.org/releases/vorbis/libvorbis-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libvorbis/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libvorbis/build.sh"
   },
   "libvpx": {
    "version": "1:1.17.0",
@@ -1019,7 +1019,7 @@
    "homepage": "https://www.webmproject.org",
    "srcurl": "https://github.com/webmproject/libvpx/archive/refs/tags/v${TERMUX_PKG_VERSION:2}.tar.gz",
    "sha256": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libvpx/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libvpx/build.sh"
   },
   "libwayland": {
    "version": "1.26.0",
@@ -1027,23 +1027,23 @@
    "homepage": "https://wayland.freedesktop.org/",
    "srcurl": "https://gitlab.freedesktop.org/wayland/wayland/-/releases/${TERMUX_PKG_VERSION}/downloads/wayland-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libwayland/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libwayland/build.sh"
   },
   "libwebp": {
-   "version": "1.6.0-rc1+really1.6.0",
+   "version": "1.6.0.0.0.1+really1.6.0",
    "license": "BSD 3-Clause",
    "homepage": "https://github.com/webmproject/libwebp",
    "srcurl": "https://github.com/webmproject/libwebp/archive/refs/tags/v${TERMUX_PKG_VERSION#*really}.tar.gz",
    "sha256": "93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libwebp/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libwebp/build.sh"
   },
   "libx11": {
-   "version": "1.8.13",
+   "version": "1.8.14",
    "license": "MIT, X11",
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/releases/individual/lib/libX11-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "69606f485c2c07c14ef64f75b7bb326d48587af33795d9ab3e607c0b5f94f11c",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libx11/build.sh"
+   "sha256": "bbc78c46217174655c2b32b138ad119f3ac15f50808b4d0b3a2677a4b1afc950",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libx11/build.sh"
   },
   "libx264": {
    "version": "1:0.164.3191",
@@ -1051,15 +1051,15 @@
    "homepage": "https://www.videolan.org/developers/x264.html",
    "srcurl": "https://code.videolan.org/videolan/x264/-/archive/$_COMMIT/x264-$_COMMIT.tar.bz2",
    "sha256": "2a1b197fd1fbc85045794f18c9353648a9ae3cbe194b7b92d523d096f9445464",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libx264/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libx264/build.sh"
   },
   "libx265": {
-   "version": "4.3",
+   "version": "4.4",
    "license": "GPL-2.0",
    "homepage": "https://www.x265.org/",
    "srcurl": "https://github.com/Multicorewareinc/x265/releases/download/${TERMUX_PKG_VERSION}/x265_${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libx265/build.sh"
+   "sha256": "b33b181351b004994cc02a92b4d24f389c2d666caf5edb8a96a43422e0989aee",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libx265/build.sh"
   },
   "libxau": {
    "version": "1.0.12",
@@ -1067,7 +1067,7 @@
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/releases/individual/lib/libXau-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxau/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxau/build.sh"
   },
   "libxcb": {
    "version": "1.17.0",
@@ -1075,7 +1075,7 @@
    "homepage": "https://xcb.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/archive/individual/lib/libxcb-$TERMUX_PKG_VERSION.tar.xz",
    "sha256": "599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxcb/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxcb/build.sh"
   },
   "libxdmcp": {
    "version": "1.1.5",
@@ -1083,7 +1083,7 @@
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/archive/individual/lib/libXdmcp-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxdmcp/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxdmcp/build.sh"
   },
   "libxext": {
    "version": "1.3.7",
@@ -1091,7 +1091,7 @@
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/releases/individual/lib/libXext-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "6c643c7035cdacf67afd68f25d01b90ef889d546c9fcd7c0adf7c2cf91e3a32d",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxext/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxext/build.sh"
   },
   "libxft": {
    "version": "2.3.9",
@@ -1099,7 +1099,7 @@
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/releases/individual/lib/libXft-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxft/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxft/build.sh"
   },
   "libxml2": {
    "version": "2.15.4",
@@ -1107,15 +1107,15 @@
    "homepage": "https://gitlab.gnome.org/GNOME/libxml2/-/wikis/home",
    "srcurl": "https://download.gnome.org/sources/libxml2/${TERMUX_PKG_VERSION%.*}/libxml2-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxml2/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxml2/build.sh"
   },
   "libxrender": {
-   "version": "0.9.12",
+   "version": "0.9.13",
    "license": "MIT",
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/releases/individual/lib/libXrender-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "b832128da48b39c8d608224481743403ad1691bf4e554e4be9c174df171d1b97",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxrender/build.sh"
+   "sha256": "3fe88c609df6782e1e7af2e4de36b2563d70cd70ff7dcb1cda561ad64912bb64",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxrender/build.sh"
   },
   "libxshmfence": {
    "version": "1.3.3",
@@ -1123,7 +1123,7 @@
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/releases/individual/lib/libxshmfence-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "d4a4df096aba96fea02c029ee3a44e11a47eb7f7213c1a729be83e85ec3fde10",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxshmfence/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxshmfence/build.sh"
   },
   "libxslt": {
    "version": "1.1.45",
@@ -1131,7 +1131,7 @@
    "homepage": "http://xmlsoft.org/libxslt/",
    "srcurl": "https://gitlab.gnome.org/GNOME/libxslt/-/archive/v${TERMUX_PKG_VERSION}/libxslt-v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "4298285dfe7220ddfc1908e97b0cf3a67134e6d2d0f1af17c38220eba57477ab",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libxslt/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libxslt/build.sh"
   },
   "libzimg": {
    "version": "3.0.6",
@@ -1139,7 +1139,7 @@
    "homepage": "https://github.com/sekrit-twc/zimg",
    "srcurl": "https://github.com/sekrit-twc/zimg/archive/refs/tags/release-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "be89390f13a5c9b2388ce0f44a5e89364a20c1c57ce46d382b1fcc3967057577",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libzimg/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libzimg/build.sh"
   },
   "libzip": {
    "version": "1.12.1",
@@ -1147,7 +1147,7 @@
    "homepage": "https://libzip.org/",
    "srcurl": "https://github.com/nih-at/libzip/releases/download/v$TERMUX_PKG_VERSION/libzip-$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "3b66fe92cbc768d8d4d16e1427bfb7399e15d9c2795c2fc482e7b30a6332a422",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libzip/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libzip/build.sh"
   },
   "libzmq": {
    "version": "4.3.5",
@@ -1155,15 +1155,15 @@
    "homepage": "https://zeromq.org/",
    "srcurl": "https://github.com/zeromq/libzmq/releases/download/v${TERMUX_PKG_VERSION}/zeromq-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "6653ef5910f17954861fe72332e68b03ca6e4d9c7160eb3a8de5a5a913bfab43",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/libzmq/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/libzmq/build.sh"
   },
   "littlecms": {
-   "version": "2.19.1",
+   "version": "2.20",
    "license": "MIT",
    "homepage": "http://www.littlecms.com/",
    "srcurl": "https://github.com/mm2/Little-CMS/archive/refs/tags/lcms${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "267705e278e2f7c2fb886c259dadcbaeb2be52748bcbc71c79f08aacacb7a709",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/littlecms/build.sh"
+   "sha256": "49908a4492fe7fc886517d636474bd953ebe698d38ecd3ee5862dfa308dd43ae",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/littlecms/build.sh"
   },
   "lua54": {
    "version": "5.4.9",
@@ -1171,7 +1171,7 @@
    "homepage": "https://www.lua.org/",
    "srcurl": "https://www.lua.org/ftp/lua-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/lua54/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/lua54/build.sh"
   },
   "m4": {
    "version": "1.4.21",
@@ -1179,7 +1179,7 @@
    "homepage": "https://www.gnu.org/software/m4/m4.html",
    "srcurl": "https://mirrors.kernel.org/gnu/m4/m4-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/m4/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/m4/build.sh"
   },
   "mesa-vulkan-icd-swrast": {
    "missing": "HTTP Error 404: Not Found"
@@ -1190,18 +1190,18 @@
    "homepage": "https://invisible-island.net/ncurses/",
    "srcurl": "(\"https://github.com/ThomasDickey/ncurses-snapshots/archive/${_SNAPSHOT_COMMIT}.tar.gz\"",
    "sha256": "(28cd102efe6a2610e830cc79cf270da6ff0427b2022900a9a36d2761522f9576",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ncurses/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/ncurses/build.sh"
   },
   "ncurses-ui-libs": {
    "missing": "HTTP Error 404: Not Found"
   },
   "nodejs-lts": {
-   "version": "24.18.0",
+   "version": "24.24.0",
    "license": "MIT",
    "homepage": "https://nodejs.org/",
    "srcurl": "https://nodejs.org/dist/v${TERMUX_PKG_VERSION}/node-v${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "e94afde24db08e0c564ee7110a2d5aab51ee0059382c9fd8233c54eec47b28f9",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/nodejs-lts/build.sh"
+   "sha256": "8ee4652b61182ed3770d20d2d2e3ac9cdab571328ebd3f0289359ae2392fbbdd",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/nodejs-lts/build.sh"
   },
   "ocl-icd": {
    "version": "2.3.5",
@@ -1209,7 +1209,7 @@
    "homepage": "https://github.com/OCL-dev/ocl-icd",
    "srcurl": "https://github.com/OCL-dev/ocl-icd/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "cdd7984425fa92d37273eee4180b5f57b047eda6dd8fd623e58498f844b09b75",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ocl-icd/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/ocl-icd/build.sh"
   },
   "oniguruma": {
    "version": "6.9.10",
@@ -1217,15 +1217,15 @@
    "homepage": "https://github.com/kkos/oniguruma",
    "srcurl": "https://github.com/kkos/oniguruma/releases/download/v$TERMUX_PKG_VERSION/onig-$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "2a5cfc5ae259e4e97f86b68dfffc152cdaffe94e2060b770cb827238d769fc05",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/oniguruma/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/oniguruma/build.sh"
   },
   "openexr": {
-   "version": "3.5.2",
+   "version": "3.5.5",
    "license": "BSD 3-Clause",
    "homepage": "https://www.openexr.com/",
    "srcurl": "https://github.com/AcademySoftwareFoundation/openexr/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "85a291b9b8563fabef1aa3f6e912d744ce1d4b9fd5a8f978eda194cd51b15ae9",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/openexr/build.sh"
+   "sha256": "c31d62f76cec06f738d4521f4062b51977e3cf6fb2644a1d505de3d291d78e2d",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/openexr/build.sh"
   },
   "openjpeg": {
    "version": "2.5.4",
@@ -1233,63 +1233,71 @@
    "homepage": "https://www.openjpeg.org/",
    "srcurl": "https://github.com/uclouvain/openjpeg/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/openjpeg/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/openjpeg/build.sh"
   },
   "openssl": {
-   "version": "1:3.6.5",
+   "version": "1:4.1.1",
    "license": "Apache-2.0",
    "homepage": "https://www.openssl.org/",
    "srcurl": "https://github.com/openssl/openssl/releases/download/openssl-${TERMUX_PKG_VERSION:2}/openssl-${TERMUX_PKG_VERSION:2}.tar.gz",
+   "sha256": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/openssl/build.sh"
+  },
+  "openssl3": {
+   "version": "3.6.5",
+   "license": "Apache-2.0",
+   "homepage": "https://www.openssl.org/",
+   "srcurl": "https://github.com/openssl/openssl/releases/download/openssl-${TERMUX_PKG_VERSION}/openssl-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/openssl/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/openssl3/build.sh"
   },
   "pandoc": {
-   "version": "3.12.1",
+   "version": "3.15",
    "license": "GPL-2.0-or-later",
    "homepage": "https://pandoc.org/",
    "srcurl": "https://hackage.haskell.org/package/pandoc-cli-$TERMUX_PKG_VERSION/pandoc-cli-$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "0afd84326ea1bd1a6c08d903b8dd7eb021c97f1d9a2ce256cc294a2703b2121b",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/pandoc/build.sh"
+   "sha256": "ba9de6dbed52550dd270471f924d9b99d68cdefa7b7b3b563a03d65357d98c15",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/pandoc/build.sh"
   },
   "pango": {
-   "version": "1.58.2",
+   "version": "1.59.0",
    "license": "LGPL-2.0",
    "homepage": "https://www.gtk.org/docs/architecture/pango",
    "srcurl": "https://download.gnome.org/sources/pango/${TERMUX_PKG_VERSION%.*}/pango-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "342385b6ca3b7c73455d7c80a13b7dbe4489e00bc3bd4c5bd6ed4dce421e374a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/pango/build.sh"
+   "sha256": "83e24a8cb7fa42c7a679789bd9793179c9f1777524f25e301b77efd7d1f2bbc0",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/pango/build.sh"
   },
   "patch": {
-   "version": "2.8",
+   "version": "2.8.1",
    "license": "GPL-2.0",
    "homepage": "https://savannah.gnu.org/projects/patch/",
    "srcurl": "https://mirrors.kernel.org/gnu/patch/patch-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "f87cee69eec2b4fcbf60a396b030ad6aa3415f192aa5f7ee84cad5e11f7f5ae3",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/patch/build.sh"
+   "sha256": "3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/patch/build.sh"
   },
   "pcre2": {
-   "version": "10.49",
+   "version": "10.50",
    "license": "BSD 3-Clause",
    "homepage": "https://pcre2project.github.io/pcre2/",
    "srcurl": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${TERMUX_PKG_VERSION}/pcre2-${TERMUX_PKG_VERSION}.tar.bz2",
-   "sha256": "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/pcre2/build.sh"
+   "sha256": "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/pcre2/build.sh"
   },
   "poppler": {
-   "version": "26.02.0",
+   "version": "26.11.0",
    "license": "GPL-2.0",
    "homepage": "https://poppler.freedesktop.org/",
    "srcurl": "https://poppler.freedesktop.org/poppler-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "dded8621f7b2f695c91063aab1558691c8418374cd583501e89ed39487e7ab77",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/poppler/build.sh"
+   "sha256": "41c32680160addf5a8dd7a830e4869c01e9f6bee1abb91e44fabd1ba9d7828fb",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/poppler/build.sh"
   },
   "python": {
-   "version": "3.14.6",
+   "version": "(",
    "license": "custom",
    "homepage": "https://python.org/",
    "srcurl": "(",
    "sha256": "(",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python/build.sh"
   },
   "python-cffi": {
    "missing": "HTTP Error 404: Not Found"
@@ -1300,15 +1308,15 @@
    "homepage": "https://contourpy.readthedocs.io/",
    "srcurl": "git+https://github.com/contourpy/contourpy",
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python-contourpy/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-contourpy/build.sh"
   },
   "python-cryptography": {
-   "version": "50.0.2",
+   "version": "51.0.1",
    "license": "Apache-2.0, BSD 3-Clause",
    "homepage": "https://github.com/pyca/cryptography",
    "srcurl": "https://github.com/pyca/cryptography/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "dea608ac97229edf31dcf976e158182a4aa4f76dda40b4a9ffca84bdcb98d173",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python-cryptography/build.sh"
+   "sha256": "3fe395796769dbccd432fd17ef95c6771e2c089776359e21ade55243a85170d0",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-cryptography/build.sh"
   },
   "python-kiwisolver": {
    "version": "1.5.1",
@@ -1316,45 +1324,50 @@
    "homepage": "https://github.com/nucleic/kiwi",
    "srcurl": "https://files.pythonhosted.org/packages/source/k/kiwisolver/kiwisolver-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "f1303ef2eec81262a4b708c3e858afe58d7c75ad91c1c05266eda7673369859a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python-kiwisolver/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-kiwisolver/build.sh"
   },
   "python-lxml": {
-   "version": "6.1.3",
+   "version": "6.2.1",
    "license": "MIT",
    "homepage": "https://github.com/lxml/lxml",
    "srcurl": "https://github.com/lxml/lxml/archive/refs/tags/lxml-$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "33daa1ae6ec2410fb506befe36fd128ea53ade4dde145e1efdeebff69a76c1d5",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python-lxml/build.sh"
+   "sha256": "7c0d87906486a40014ebedb2600eac7fb079ad67e1236b41000f74a58e63598a",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-lxml/build.sh"
   },
   "python-matplotlib": {
    "missing": "HTTP Error 404: Not Found"
   },
   "python-numpy": {
-   "version": "2.5.4",
+   "version": "2.5.5",
    "license": "BSD 3-Clause",
    "homepage": "https://numpy.org/",
    "srcurl": "https://github.com/numpy/numpy/releases/download/v$TERMUX_PKG_VERSION/numpy-$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "9a94cf751c9ad8ebaa835bcd3d40dacf8534ad086b88c38029b65123c7999d2a",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python-numpy/build.sh"
+   "sha256": "5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-numpy/build.sh"
   },
   "python-pandas": {
-   "missing": "HTTP Error 404: Not Found"
+   "version": "3.1.2",
+   "license": "BSD 3-Clause",
+   "homepage": "https://pandas.pydata.org/",
+   "srcurl": "git+https://github.com/pandas-dev/pandas",
+   "sha256": null,
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-pandas/build.sh"
   },
   "python-pillow": {
-   "version": "12.3.0",
+   "version": "13.0.0",
    "license": "custom",
    "homepage": "https://python-pillow.org/",
    "srcurl": "https://github.com/python-pillow/Pillow/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "d7ce60fdf8b3d3b4370ea213834d7c852b1ca16396d4e75e5046be815b11b2fb",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python-pillow/build.sh"
+   "sha256": "edf59ba26a21ea6d7e6a3755fe139a57297704591c4113ad470dac9ac2ccaf5e",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-pillow/build.sh"
   },
   "python-pip": {
-   "version": "26.2.1",
+   "version": "26.3.1",
    "license": "MIT",
    "homepage": "https://pip.pypa.io/",
    "srcurl": "https://github.com/pypa/pip/archive/refs/tags/$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "65cac79de403d368cc8333f3d9981f293248dc336662338749693ff99659d5e3",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python-pip/build.sh"
+   "sha256": "473560fcf21033b6f9f5cf30429c1a3f9da3839bcc85bb3b7c2e15c819ea03fe",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-pip/build.sh"
   },
   "python-scipy": {
    "version": "1.18.1",
@@ -1362,7 +1375,7 @@
    "homepage": "https://scipy.org/",
    "srcurl": "git+https://github.com/scipy/scipy",
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/python-scipy/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/python-scipy/build.sh"
   },
   "qhull": {
    "version": "8.1-alpha3",
@@ -1370,15 +1383,15 @@
    "homepage": "http://www.qhull.org",
    "srcurl": "https://github.com/qhull/qhull/archive/refs/tags/v$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "55b9d34f85fd42e16e5a851e48d27c9f4e0db65ba1028953f935a7318f184511",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/qhull/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/qhull/build.sh"
   },
   "qpdf": {
-   "version": "12.4.2",
+   "version": "12.4.4",
    "license": "Apache-2.0",
    "homepage": "http://qpdf.sourceforge.net",
    "srcurl": "https://github.com/qpdf/qpdf/releases/download/v$TERMUX_PKG_VERSION/qpdf-$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "8a58af5b6141319287c1883bec8bd1bd545b7567b7fc5e6ce5d25a1c85f36397",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/qpdf/build.sh"
+   "sha256": "a01a144904e591f075ffb9e9e559efb52996279badd88ac46d662d3bbc5e36ef",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/qpdf/build.sh"
   },
   "readline": {
    "version": "8.3.6",
@@ -1386,7 +1399,7 @@
    "homepage": "https://tiswww.case.edu/php/chet/readline/rltop.html",
    "srcurl": "https://mirrors.kernel.org/gnu/readline/readline-${TERMUX_PKG_VERSION%.*}.tar.gz",
    "sha256": "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/readline/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/readline/build.sh"
   },
   "resolv-conf": {
    "version": "1.3",
@@ -1394,15 +1407,15 @@
    "homepage": "https://man7.org/linux/man-pages/man5/resolv.conf.5.html",
    "srcurl": null,
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/resolv-conf/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/resolv-conf/build.sh"
   },
   "ripgrep": {
-   "version": "15.2.0",
+   "version": "16.0.0",
    "license": "MIT",
    "homepage": "https://github.com/BurntSushi/ripgrep",
    "srcurl": "https://github.com/BurntSushi/ripgrep/archive/refs/tags/$TERMUX_PKG_VERSION.tar.gz",
-   "sha256": "7605249d3eb0d5f170e3414498e3344e26b1e7a147aec518b57090b80036a562",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ripgrep/build.sh"
+   "sha256": "17e7a1a0db80ed9618a0963c7ae4aecb8fce25c70cf7ebed514daf2b38a0d153",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/ripgrep/build.sh"
   },
   "rubberband": {
    "version": "4.0.0",
@@ -1410,7 +1423,7 @@
    "homepage": "https://breakfastquay.com/rubberband/",
    "srcurl": "https://breakfastquay.com/files/releases/rubberband-${TERMUX_PKG_VERSION}.tar.bz2",
    "sha256": "af050313ee63bc18b35b2e064e5dce05b276aaf6d1aa2b8a82ced1fe2f8028e9",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/rubberband/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/rubberband/build.sh"
   },
   "sed": {
    "version": "4.10",
@@ -1418,18 +1431,18 @@
    "homepage": "https://www.gnu.org/software/sed/",
    "srcurl": "https://mirrors.kernel.org/gnu/sed/sed-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/sed/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/sed/build.sh"
   },
   "sqlite": {
    "missing": "HTTP Error 404: Not Found"
   },
   "svt-av1": {
-   "version": "4.2.0",
+   "version": "4.3.0",
    "license": "custom",
    "homepage": "https://gitlab.com/AOMediaCodec/SVT-AV1",
    "srcurl": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v${TERMUX_PKG_VERSION}/SVT-AV1-v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "c7b13c4a84bd3751aa35fcc72be13e6875467e7c2216879251a486e5b1e4e740",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/svt-av1/build.sh"
+   "sha256": "95ce8fc2381ba707e65ac8b9b2e165915bfbe9cd4d2f7b0f58d64ce31bd98f6d",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/svt-av1/build.sh"
   },
   "tar": {
    "version": "1.35",
@@ -1437,15 +1450,15 @@
    "homepage": "https://www.gnu.org/software/tar/",
    "srcurl": "https://mirrors.kernel.org/gnu/tar/tar-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/tar/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/tar/build.sh"
   },
   "tree": {
    "version": "2.3.2",
    "license": "GPL-2.0",
-   "homepage": "http://mama.indstate.edu/users/ice/tree/",
+   "homepage": "https://gitlab.com/OldManProgrammer/unix-tree",
    "srcurl": "https://gitlab.com/OldManProgrammer/unix-tree/-/archive/${TERMUX_PKG_VERSION}/unix-tree-${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "513a53cbc42ca1f4ea06af2bab1f5283524a3848266b1d162416f8033afc4985",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/tree/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/tree/build.sh"
   },
   "ttf-dejavu": {
    "version": "2.37",
@@ -1453,7 +1466,7 @@
    "homepage": "https://dejavu-fonts.github.io/",
    "srcurl": "https://downloads.sourceforge.net/project/dejavu/dejavu/${TERMUX_PKG_VERSION}/dejavu-fonts-ttf-${TERMUX_PKG_VERSION}.tar.bz2",
    "sha256": "fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/ttf-dejavu/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/ttf-dejavu/build.sh"
   },
   "typst": {
    "version": "0.15.1",
@@ -1461,15 +1474,15 @@
    "homepage": "https://typst.app/",
    "srcurl": "https://github.com/typst/typst/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
    "sha256": "c07909e01a2a6941e52c9b616e48c209c755eed416d62bcf5583c37a4aca01a3",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/typst/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/typst/build.sh"
   },
   "unzip": {
    "version": "6.0",
    "license": "BSD",
    "homepage": "https://sourceforge.net/projects/infozip/",
-   "srcurl": "https://downloads.sourceforge.net/infozip/unzip60.tar.gz",
+   "srcurl": "https://downloads.sourceforge.net/infozip/unzip${TERMUX_PKG_VERSION/./}.tar.gz",
    "sha256": "036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/unzip/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/unzip/build.sh"
   },
   "vulkan-icd": {
    "version": "0.1",
@@ -1477,15 +1490,15 @@
    "homepage": "https://github.com/termux/termux-packages",
    "srcurl": null,
    "sha256": null,
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/vulkan-icd/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/vulkan-icd/build.sh"
   },
   "vulkan-loader-generic": {
-   "version": "1.4.365",
+   "version": "1.4.372",
    "license": "Apache-2.0",
    "homepage": "https://github.com/KhronosGroup/Vulkan-Loader",
    "srcurl": "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "df0358f57c1936e4abd262a7327ba1f80ffb424dbbdcbcb01bb9288511f31eef",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/vulkan-loader-generic/build.sh"
+   "sha256": "0a400b745d61499acf28d91094ecd6123bbc893df5dcee835284d9a9eea17880",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/vulkan-loader-generic/build.sh"
   },
   "wget": {
    "version": "1.25.0",
@@ -1493,7 +1506,7 @@
    "homepage": "https://www.gnu.org/software/wget/",
    "srcurl": "https://mirrors.kernel.org/gnu/wget/wget-${TERMUX_PKG_VERSION}.tar.lz",
    "sha256": "19225cc756b0a088fc81148dc6a40a0c8f329af7fd8483f1c7b2fe50f4e08a1f",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/wget/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/wget/build.sh"
   },
   "xorg-util-macros": {
    "version": "1.20.2",
@@ -1501,7 +1514,7 @@
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/releases/individual/util/util-macros-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "9ac269eba24f672d7d7b3574e4be5f333d13f04a7712303b1821b2a51ac82e8e",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/xorg-util-macros/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/xorg-util-macros/build.sh"
   },
   "xorgproto": {
    "version": "2026.1",
@@ -1509,7 +1522,7 @@
    "homepage": "https://xorg.freedesktop.org/",
    "srcurl": "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-${TERMUX_PKG_VERSION}.tar.xz",
    "sha256": "f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/xorgproto/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/xorgproto/build.sh"
   },
   "xvidcore": {
    "version": "1.3.7",
@@ -1517,18 +1530,18 @@
    "homepage": "https://www.xvid.com/",
    "srcurl": "https://downloads.xvid.com/downloads/xvidcore-$TERMUX_PKG_VERSION.tar.gz",
    "sha256": "abbdcbd39555691dd1c9b4d08f0a031376a3b211652c0d8b3b8aa9be1303ce2d",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/xvidcore/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/xvidcore/build.sh"
   },
   "xz-utils": {
    "missing": "HTTP Error 404: Not Found"
   },
   "yq": {
-   "version": "4.54.1",
+   "version": "4.55.1",
    "license": "MIT",
    "homepage": "https://mikefarah.gitbook.io/yq/",
    "srcurl": "https://github.com/mikefarah/yq/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "0cec36e7035dd56c508bda56245cbd71e4495d2317bc2528165c4162bce79335",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/yq/build.sh"
+   "sha256": "5b1d6a76c9e2f86dc7b8440605de6416701fcfcd0749ddf98aef5dbd9dd16678",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/yq/build.sh"
   },
   "zip": {
    "version": "3.0",
@@ -1536,23 +1549,23 @@
    "homepage": "https://sourceforge.net/projects/infozip/",
    "srcurl": "https://downloads.sourceforge.net/infozip/zip${TERMUX_PKG_VERSION/.}.tar.gz",
    "sha256": "f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/zip/build.sh"
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/zip/build.sh"
   },
   "zlib": {
-   "version": "1.3.2",
+   "version": "1.4",
    "license": "ZLIB",
    "homepage": "https://www.zlib.net/",
    "srcurl": "https://github.com/madler/zlib/releases/download/v${TERMUX_PKG_VERSION}/zlib-${TERMUX_PKG_VERSION}.tar.xz",
-   "sha256": "d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/zlib/build.sh"
+   "sha256": "4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/zlib/build.sh"
   },
   "zstd": {
-   "version": "1.5.7",
+   "version": "1.6.0",
    "license": "GPL-2.0",
    "homepage": "https://github.com/facebook/zstd",
    "srcurl": "https://github.com/facebook/zstd/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz",
-   "sha256": "37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3",
-   "url": "https://raw.githubusercontent.com/termux/termux-packages/e71e4cd408f82f53ff0063be22745f6495357f60/packages/zstd/build.sh"
+   "sha256": "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e",
+   "url": "https://raw.githubusercontent.com/termux/termux-packages/9caba6fcac08cbad4eed0d3a66902632a66fb37a/packages/zstd/build.sh"
   }
  }
 }

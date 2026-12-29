@@ -35,17 +35,18 @@ final class AcpPaths {
 
     private static final String SEG = "[^\\s/\"'`<>()\\[\\]{},;:|*?]+";
     private static final String TAIL = "(?:/[^\\s\"'`<>()\\[\\]{},;:|*?]*)?";
-    /** Anything under an Android app's private files folder: /data/user/0/<package>/files/... or /data/data/<package>/files/... */
-    private static final Pattern APP = Pattern.compile("(?:file://)?/data/(?:user/[0-9]+|data)/" + SEG + "/files" + TAIL);
-    /** A task's folder wherever the device keeps it: .../sessions/<id>/work/... (the app) or .../acp-work/<id>/... (Linux mode). */
-    private static final Pattern TASK = Pattern.compile("(?:file://)?(?:/" + SEG + ")*/(?:sessions/([A-Za-z0-9_-]+)/work|acp-work/([A-Za-z0-9_-]+))(/[^\\s\"'`<>()\\[\\]{},;:|*?]*)?");
+    private static final String END = "(?=$|[/\\s\"'`<>()\\[\\]{},;:|*?]|\\.(?:$|[\\s\"'`<>()\\[\\]{},;:|*?]))";
+    /** Anything under an Android app's private files folder: /data/user/0/<package>/files/... or /data/data/<package>/files/... (or parent-traversal ../... equivalents). */
+    private static final Pattern APP = Pattern.compile("(?:file://)?(?:/data/(?:user/[0-9]+|data)|(?:\\.\\./)+(?:data/(?:user/[0-9]+|data)|user/[0-9]+))/" + SEG + "/files" + END + TAIL);
+    /** A task's folder wherever the device keeps it: .../sessions/<id>/work/... (the app) or .../acp-work/<id>/... (Linux mode), including relative ../... paths. */
+    private static final Pattern TASK = Pattern.compile("(?:file://)?(?:(?:\\.\\./)+(?:" + SEG + "/)*|(?:/" + SEG + ")*/)(?:sessions/([A-Za-z0-9_-]+)/work|acp-work/([A-Za-z0-9_-]+))(/[^\\s\"'`<>()\\[\\]{},;:|*?]*)?");
 
     private AcpPaths() { }
 
     /** Cheap test before the patterns run: a text with none of these cannot hold a path this class knows. */
     private static boolean maybe(String text, String workDir) {
         if (text == null || text.indexOf('/') < 0) return false;
-        return text.contains("/data/") || text.contains("/sessions/") || text.contains("/acp-work/") || !workDir.isEmpty() && text.contains(workDir);
+        return text.contains("/data/") || text.contains("/sessions/") || text.contains("/acp-work/") || text.contains("../user/") || !workDir.isEmpty() && text.contains(workDir);
     }
 
     private static String clean(String workDir) {

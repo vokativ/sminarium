@@ -38,6 +38,7 @@ public final class HostSettingsActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout page;
     private LinearLayout linuxSlot;
+    private boolean changingRole;
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -249,9 +250,33 @@ public final class HostSettingsActivity extends Activity {
             .setMessage(HostWording.CHANGE_PURPOSE_ASK)
             .setPositiveButton(HostWording.CHANGE, new DialogInterface.OnClickListener() {
                 @Override public void onClick(DialogInterface dialog, int which) {
-                    Role.forget(HostSettingsActivity.this);
-                    startActivity(new Intent(HostSettingsActivity.this, FirstRunActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                    finish();
+                    if (changingRole) return;
+                    changingRole = true;
+                    final Context app = getApplicationContext();
+                    new Thread(new Runnable() {
+                        @Override public void run() {
+                            final boolean stopped = JobSessions.stop(app);
+                            if (stopped) Role.forget(app);
+                            main.post(new Runnable() {
+                                @Override public void run() {
+                                    changingRole = false;
+                                    if (!stopped) {
+                                        if (!isFinishing() && !isDestroyed()) {
+                                            new AlertDialog.Builder(HostSettingsActivity.this)
+                                                .setMessage(Wording.ALWAYS_ON_FAILED)
+                                                .setPositiveButton(android.R.string.ok, null)
+                                                .show();
+                                        }
+                                        return;
+                                    }
+                                    if (!isFinishing() && !isDestroyed()) {
+                                        startActivity(new Intent(app, FirstRunActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                                        finish();
+                                    }
+                                }
+                            });
+                        }
+                    }, "host-stop").start();
                 }
             })
             .setNegativeButton(Wording.CANCEL, null)

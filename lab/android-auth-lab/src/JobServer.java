@@ -265,6 +265,10 @@ final class JobServer {
     private volatile Logins logins;
     private volatile Acp acp;
     private ServerSocket socket;
+    private Thread acceptThread;
+    private Thread workerThread;
+    private volatile boolean stopped;
+    private final java.util.Set<Socket> openSockets = new java.util.HashSet<Socket>();
 
     JobServer(File root, Runner runner) throws IOException {
         tokenFile = new File(root, "token");
@@ -293,25 +297,54 @@ final class JobServer {
 
     /** Binds 127.0.0.1:port (0 picks one) and starts serving; returns the port. */
     synchronized int start(int port) throws IOException {
+        if (stopped) throw new IllegalStateException("job server is stopped");
         if (socket != null) return socket.getLocalPort();
-        ServerSocket bound = new ServerSocket();
+        final ServerSocket bound = new ServerSocket();
         bound.setReuseAddress(true);
         bound.bind(new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), port), 50);
         socket = bound;
-        daemon("job-api-accept").newThread(new Runnable() { @Override public void run() { accept(); } }).start();
-        daemon("job-api-worker").newThread(new Runnable() { @Override public void run() { work(); } }).start();
+        acceptThread = daemon("job-api-accept").newThread(new Runnable() { @Override public void run() { accept(bound); } });
+        acceptThread.start();
+        workerThread = daemon("job-api-worker").newThread(new Runnable() { @Override public void run() { work(); } });
+        workerThread.start();
         return bound.getLocalPort();
+    }
+
+    /** Number of currently tracked accepted sockets (for shutdown tests). */
+    synchronized int openSocketCount() { return openSockets.size(); }
+
+    /** True while the accept thread has not yet returned (for shutdown tests). */
+    synchronized boolean acceptAlive() { return acceptThread != null && acceptThread.isAlive(); }
+
+    /** Stops accepting requests, closes the listening socket and every accepted connection immediately, and shuts down the worker and pools. */
+    void stop() {
+        List<Socket> toClose;
+        synchronized (this) {
+            if (stopped) return;
+            stopped = true;
+            ServerSocket bound = socket;
+            socket = null;
+            if (bound != null) try { bound.close(); } catch (IOException ignored) { }
+            toClose = new ArrayList<Socket>(openSockets);
+            openSockets.clear();
+            notifyAll();
+            if (workerThread != null) workerThread.interrupt();
+            handlers.shutdownNow();
+            watchdog.shutdownNow();
+        }
+        for (Socket open : toClose) close(open);
     }
 
     // --- jobs ---------------------------------------------------------------------------------------------------
 
     private void work() {
-        while (true) {
+        while (!stopped) {
             Job job = null;
             try {
                 Run run;
                 synchronized (this) {
-                    while (queue.isEmpty()) wait();
+                    while (queue.isEmpty() && !stopped) wait();
+                    if (stopped) return;
                     job = queue.peekFirst(); // stays counted in health's queue while it waits for the device
                     if (!"queued".equals(job.state)) { queue.removeFirst(); continue; }
                     try {
@@ -331,6 +364,7 @@ final class JobServer {
                 double seconds = Math.round((System.nanoTime() - start) / 1e8) / 10.0;
                 synchronized (this) { finish(job, result, seconds); }
             } catch (InterruptedException ignored) {
+                if (stopped) return;
             } catch (Throwable error) { // a broken job, even an Error, must not stop the queue
                 System.err.println("job server worker: " + error);
                 if (job != null) synchronized (this) { crash(job, error); }
@@ -650,18 +684,32 @@ final class JobServer {
 
     // --- HTTP ---------------------------------------------------------------------------------------------------
 
-    private void accept() {
-        while (true) {
+    private void accept(ServerSocket bound) {
+        while (!stopped) {
             final Socket client;
             try {
-                client = socket.accept();
+                client = bound.accept();
             } catch (IOException error) {
-                if (socket.isClosed()) return;
+                if (stopped || bound.isClosed()) return;
                 continue;
             }
+            synchronized (this) {
+                if (stopped) { close(client); return; }
+                openSockets.add(client);
+            }
             try {
-                handlers.execute(new Runnable() { @Override public void run() { serve(client); } });
+                handlers.execute(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            serve(client);
+                        } finally {
+                            synchronized (JobServer.this) { openSockets.remove(client); }
+                            close(client);
+                        }
+                    }
+                });
             } catch (RejectedExecutionException busy) {
+                synchronized (this) { openSockets.remove(client); }
                 close(client);
             }
         }
@@ -743,7 +791,14 @@ final class JobServer {
 
     private void serve(Socket client) {
         // Every connection ends by a deadline, whatever the other side does; /files gets longer.
-        ScheduledFuture<?>[] deadline = {watchdog.schedule(closer(client), requestSeconds, TimeUnit.SECONDS)};
+        ScheduledFuture<?>[] deadline;
+        try {
+            if (stopped) { close(client); return; }
+            deadline = new ScheduledFuture<?>[] {watchdog.schedule(closer(client), requestSeconds, TimeUnit.SECONDS)};
+        } catch (RejectedExecutionException shuttingDown) {
+            close(client);
+            return;
+        }
         Debug.begin();
         try {
             client.setSoTimeout(30_000);

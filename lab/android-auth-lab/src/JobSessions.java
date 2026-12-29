@@ -33,7 +33,7 @@ final class JobSessions implements JobServer.Runner, JobServer.Logins {
     private static final String[][] HARNESSES = offered(new String[][] {
         {"codex", null, "gpt-6-luna"}, {"claude", null, "claude-haiku-5-5"}, {"agy", null, "gemini-3.8-flash"},
         {"pi", "openai", "gpt-6-luna"}, {"omp", null, "openai-codex/gpt-6-luna"},
-        {"vibe", null, "mistral-medium-3.5"},
+        {"vibe", null, "mistral-5-0-nano"},
     });
 
     /** The rows without the paused harnesses (HarnessModules.PAUSED). */
@@ -61,7 +61,7 @@ final class JobSessions implements JobServer.Runner, JobServer.Logins {
     private static final String[][] ACP_RECOMMENDED = offered(new String[][] {
         {"codex", "model", "gpt-6-luna"}, {"claude", "model", "haiku"}, {"claude", "mode", "default"},
         {"agy", "model", "gemini-3.8-flash"}, {"agy", "model", "gemini-4-hydrogen"},
-        {"pi", "model", "openai/gpt-6-luna"}, {"omp", "model", "openai-codex/gpt-6-luna"}, {"vibe", "model", "mistral-medium-3.5"},
+        {"pi", "model", "openai/gpt-6-luna"}, {"omp", "model", "openai-codex/gpt-6-luna"}, {"vibe", "model", "mistral-5-0-nano"},
     });
 
     /** The recommended config of one harness, {} for none: one value per option, the first of its rows. */
@@ -86,6 +86,9 @@ final class JobSessions implements JobServer.Runner, JobServer.Logins {
     }
 
     private static volatile JobServer server;
+    private static volatile java.util.concurrent.CountDownLatch retiringLatch;
+    private static volatile boolean brokerEverStopped;
+    private static volatile boolean retiredCleanly;
     /**
      * The ACP broker (docs/ACP.md section 9.2) and the device gate it holds, guarded by AuthLabActivity.LOCK like the one session
      * every job, sign-in and lab session shares. acpHolders are the ACP sessions (and probes) that have the device. The
@@ -134,9 +137,85 @@ final class JobSessions implements JobServer.Runner, JobServer.Logins {
      * in time; the caller may try again. Throws if the port cannot be bound. Called by AgentService's background thread.
      */
     static synchronized boolean ensureServer(Context context) throws Exception {
+        return ensureServer(context, false);
+    }
+
+    /**
+     * Same as {@link #ensureServer}, for {@link AgentService}'s retry loop: refuses to bind once Always on has been turned off
+     * or the device is saved as the phone role (backlog §61) so an in-flight start cannot reopen host ports.
+     * {@link PairActivity} and the lab route still call {@link #ensureServer} so pairing works before Always on is enabled.
+     */
+    static synchronized boolean ensureServerIfAlwaysOn(Context context) throws Exception {
+        return ensureServer(context, true);
+    }
+
+    private static boolean ensureServer(Context context, boolean requireAlwaysOn) throws Exception {
+        if (requireAlwaysOn && (!AlwaysOn.isEnabled() || Role.isPhone(context))) return false;
         if (server != null) return true;
         if (!AuthLabApplication.awaitStartupSweep()) return false;
+        if (requireAlwaysOn && (!AlwaysOn.isEnabled() || Role.isPhone(context))) return false;
+        if (!awaitRetiredBroker(30_000)) return false;
+        if (requireAlwaysOn && (!AlwaysOn.isEnabled() || Role.isPhone(context))) return false;
         bind(context);
+        return true;
+    }
+
+    /**
+     * Waits up to {@code timeoutMillis} for a previous ACP broker started in this process to finish stopping before a replacement
+     * broker may open the same session directory (PR #233 review). Returns false if still stopping or interrupted.
+     */
+    private static boolean awaitRetiredBroker(long timeoutMillis) throws InterruptedException {
+        java.util.concurrent.CountDownLatch pending = retiringLatch;
+        if (pending == null) return true;
+        if (!pending.await(timeoutMillis, java.util.concurrent.TimeUnit.MILLISECONDS)) return false;
+        if (retiringLatch == pending) retiringLatch = null;
+        return true;
+    }
+
+    /**
+     * Stops the host servers and foreground service when the device leaves the spare-device role (backlog §61).
+     * Returns false (leaving host services unchanged) if disabling Always on fails to persist, so the caller can keep the role UI
+     * consistent instead of completing the role switch with Always on still enabled. Sign-ins and pairings are kept.
+     */
+    static boolean stop(Context context) {
+        final Context app = context.getApplicationContext();
+        if (AlwaysOn.isEnabled() && !AlwaysOn.setEnabled(app, false)) return false;
+        final JobServer runningServer;
+        final AcpBroker runningAcp;
+        synchronized (JobSessions.class) {
+            runningServer = server;
+            runningAcp = acp;
+            server = null;
+            acp = null;
+            acpLauncher = null;
+            if (runningAcp != null) {
+                brokerEverStopped = true;
+                retiredCleanly = false;
+                final java.util.concurrent.CountDownLatch retired = new java.util.concurrent.CountDownLatch(1);
+                retiringLatch = retired;
+                Thread stopBroker = new Thread(new Runnable() {
+                    @Override public void run() {
+                        boolean done = false;
+                        try {
+                            runningAcp.stop();
+                            while (!runningAcp.awaitRetired(10_000)) {
+                                // Keep replacement broker gated until every old launch, stop, tick, and state writer has exited.
+                            }
+                            done = true;
+                            retiredCleanly = runningAcp.allGone();
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                        } finally {
+                            if (done || runningAcp.isRetired()) retired.countDown();
+                        }
+                    }
+                }, "acp-broker-stop");
+                stopBroker.setDaemon(true);
+                stopBroker.start();
+            }
+            PhoneGateway.stop();
+            if (runningServer != null) runningServer.stop();
+        }
         return true;
     }
 
@@ -147,6 +226,7 @@ final class JobSessions implements JobServer.Runner, JobServer.Logins {
     static synchronized void start(Context context, boolean testMode, boolean acpUnproven, String reviveFirst, String unstable) throws Exception {
         if (server == null) {
             if (!AuthLabApplication.awaitStartupSweep()) throw new IllegalStateException("startup sweep did not finish in 30 s");
+            if (!awaitRetiredBroker(30_000)) throw new IllegalStateException("previous ACP broker is still stopping");
             bind(context);
         }
         server.setTestMode(testMode);
@@ -211,9 +291,20 @@ final class JobSessions implements JobServer.Runner, JobServer.Logins {
 
                 @Override public void taskSucceeded(String harness) { accountsOwner.flows.jobSucceeded(harness, null); }
             }, acpConfig, null);
-            // The start sweep's verdict decides a quarantine saved on disk: with survivors or an error it stays quarantined (docs/ACP.md 9.7) and the retry timer runs the sweep again.
-            broker.start(AuthLabApplication.sweepContained(), new AcpBroker.Containment() {
-                @Override public boolean retry() { return AuthLabApplication.sweepAgain(); }
+            boolean contained;
+            if (!brokerEverStopped) {
+                contained = AuthLabApplication.sweepContained();
+            } else if (AuthLabApplication.sweepContained() && retiredCleanly) {
+                // The app-start sweep already confirmed no prior PID remained, and the retired broker stopped every adapter cleanly (all GONE):
+                // skip a UID-wide sweep so an active sign-in or local session is never disturbed, and clear any residual holder entries as defense-in-depth.
+                releaseStaleAcpHolders();
+                contained = true;
+            } else {
+                contained = sweepExclusively();
+                if (contained) releaseStaleAcpHolders();
+            }
+            broker.start(contained, new AcpBroker.Containment() {
+                @Override public boolean retry() { return sweepExclusively(); }
             });
             acp = broker;
             created.setAcp(broker);
@@ -452,6 +543,34 @@ final class JobSessions implements JobServer.Runner, JobServer.Logins {
     static void deviceFreed() {
         AcpBroker broker = acp;
         if (broker != null) broker.deviceFreed();
+    }
+
+    /**
+     * Runs the UID-wide containment sweep only while no local session (sign-in, job, lab run), Play download, or other sweep holds
+     * the device, reserving {@link AuthLabActivity#sweepReservation} across the signals so new work cannot start mid-sweep (PR #233 review).
+     */
+    private static boolean sweepExclusively() {
+        synchronized (AuthLabActivity.LOCK) {
+            if (AuthLabActivity.busyReason() != null) return false;
+            AuthLabActivity.sweepReservation = true;
+        }
+        try {
+            return AuthLabApplication.sweepAgain();
+        } finally {
+            synchronized (AuthLabActivity.LOCK) {
+                AuthLabActivity.sweepReservation = false;
+            }
+        }
+    }
+
+    /** Releases any quarantined gate entries left by a retired broker once a fresh exclusive sweep confirms no survivors remain. */
+    private static void releaseStaleAcpHolders() {
+        List<String> stale;
+        synchronized (AuthLabActivity.LOCK) {
+            stale = new ArrayList<String>(acpHolders);
+            acpHolders.clear();
+        }
+        for (String id : stale) AgentService.end("acp-" + id);
     }
 
     /** The broker's gate: the device is free if no SessionRunner is alive and no other ACP holder has it. */

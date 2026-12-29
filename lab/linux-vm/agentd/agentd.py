@@ -68,7 +68,7 @@ GUARD = os.environ.get("AGENTD_LAN_GUARD", "/usr/local/sbin/agent-lan-guard")
 # decision, 18 October 2026; the same models as run_suite.py and vm_suite.py, checked by tests/test_agentd.py). Before
 # real users the default becomes the user's choice or the harness's own (HARDENING_BACKLOG.md §22).
 TEST_MODELS = {"chatgpt": "gpt-6-luna", "claude": "claude-haiku-5-5", "google": "gemini-3.8-flash",
-               "mistral": "mistral-medium-3.5"}
+               "mistral": "mistral-medium-3.5"}  # VM stays on Vibe 3.0.4 (D91 paused), whose built-in alias is mistral-medium-3.5
 # The model an ACP session starts on unless its create body names one (docs/ACP.md section 4 `recommended_config`; D10, ends with
 # the cheap-test-model rule): the same cheap models as above, spelled as each adapter offers them. OMP's and Pi's own defaults are
 # Anthropic models (D11). Claude Code's alias `haiku` is its cheapest model. Checked against run_suite.py by tests/test_agentd.py.

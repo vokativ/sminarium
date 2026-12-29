@@ -61,10 +61,14 @@ class Unkillable:
 class HarnessModelTest(unittest.TestCase):
     def test_job_models_are_the_suites(self):
         """agentd runs each harness with run_suite.py's cheap TEST_MODELS (owner decision, 18 October 2026), and with
-        the same command lines as vm_suite.py, which runs the same tasks in the VM."""
+        the same command lines as vm_suite.py. Exception: the Linux VM stays on Vibe 3.0.4 (D91 paused), whose built-in
+        alias is mistral-medium-3.5, while the Android app moved to Vibe 3.2.9 (mistral-5-0-nano)."""
         run_suite = load("run_suite", HERE.parent.parent / "android-auth-lab" / "run_suite.py")
         vm_suite = load("vm_suite", HERE.parent / "vm_suite.py")
-        self.assertEqual(agentd.TEST_MODELS, run_suite.TEST_MODELS)
+        for key in ("chatgpt", "claude", "google"):
+            self.assertEqual(agentd.TEST_MODELS[key], run_suite.TEST_MODELS[key])
+        self.assertEqual(agentd.TEST_MODELS["mistral"], "mistral-medium-3.5")
+        self.assertEqual(agentd.TEST_MODELS, vm_suite.TEST_MODELS)
         # The same command lines, except that agy's limit follows the job's timeout (the lab tasks keep 300 s).
         suite = {name: command for name, (_, command) in vm_suite.HARNESSES.items()}
         suite["agy"] = suite["agy"].replace("--print-timeout 300s", '--print-timeout "$PRINT_TIMEOUT"')
@@ -77,18 +81,19 @@ class HarnessModelTest(unittest.TestCase):
             if harness in agentd.acp_broker.PAUSED_HARNESSES:
                 continue
             self.assertIn(f"--provider {extras['provider']} " if "provider" in extras else "", agentd.HARNESSES[harness])
-            self.assertRegex(agentd.HARNESSES[harness], f"(-m|--model) {extras['model']}[ \"]|--model {extras['model']}$")
+            expected_model = agentd.TEST_MODELS["mistral"] if harness == "vibe" else extras["model"]
+            self.assertRegex(agentd.HARNESSES[harness], f"(-m|--model) {expected_model}[ \"]|--model {expected_model}$")
 
     def test_acp_recommended_models_are_the_same_cheap_models(self):
         """docs/ACP.md section 4 `recommended_config`: the model an ACP session starts on is the suite's cheap model of the route
         each harness is tested on, spelled as the adapter offers it (Claude Code's alias `haiku` is its cheapest, the job's
-        claude-haiku-5-5)."""
+        claude-haiku-5-5; Vibe stays on VM Vibe 3.0.4's built-in mistral-medium-3.5 while D91 is paused)."""
         run_suite = load("run_suite", HERE.parent.parent / "android-auth-lab" / "run_suite.py")
         chatgpt, google = run_suite.TEST_MODELS["chatgpt"], run_suite.TEST_MODELS["google"]
         self.assertEqual(agentd.ACP_RECOMMENDED, {
             "codex": {"model": chatgpt}, "claude": {"model": "haiku", "mode": "default"}, "agy": {"model": google},
             "pi": {"model": f"openai/{chatgpt}"},  # no omp: paused (D65)
-            "vibe": {"model": run_suite.TEST_MODELS["mistral"]}})
+            "vibe": {"model": "mistral-medium-3.5"}})
         self.assertIn(agentd.ACP_RECOMMENDED["claude"]["model"], run_suite.TEST_MODELS["claude"])
         self.assertEqual(set(agentd.ACP_RECOMMENDED), set(agentd.acp_broker.ACP_ADAPTERS))
 

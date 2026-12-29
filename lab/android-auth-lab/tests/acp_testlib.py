@@ -25,7 +25,7 @@ RULES_FILE = REPO / "lab/shared/acp_redaction_rules.json"  # the credential key 
 PACKAGE = "com.vokativ.phoneagent.authlab"
 TOKEN = "t" * 64
 BROKER_SOURCES = ("AcpBroker", "AcpLimits", "AcpTable", "AcpImportable", "AcpUploads", "AcpUri", "AcpWorkFiles", "AcpSession", "AcpNative", "AcpAsks", "AcpLifecycle", "AcpLog", "AcpTranscript", "AcpFrames", "AcpOutputImages", "AcpJson", "AcpValues", "AcpElicit", "AcpAdapters", "JobServer", "HarnessModules", "Json", "Wire",
-                  "LoginFlows", "LoginLinkChannel", "AgyLogin", "PasteShape", "Redactor", "WakeOwner", "AcpPreview", "AcpPreviewFiles", "AcpBrowserLive", "BrowserRules")
+                  "LoginFlows", "LoginLinkChannel", "AgyLogin", "PasteShape", "Redactor", "WakeOwner", "AcpPreview", "AcpPreviewFiles", "AcpBrowserLive", "BrowserRules", "BrowserHold")
 
 
 def java_bin():

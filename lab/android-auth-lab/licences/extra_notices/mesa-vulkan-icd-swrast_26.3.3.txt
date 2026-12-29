@@ -1,4 +1,4 @@
-=== docs/license.rst (Mesa 26.2.5) ===
+=== docs/license.rst (Mesa 26.3.3; byte-identical to 26.2.5, sha256 0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615) ===
 License and Copyright
 =====================
 
@@ -49,6 +49,8 @@ Mesa Component Licenses
 -----------------------
 
 In general, consult each source file SPDX identifier for license terms.
+
+=== Component headers retained from the 5 November 2026 scan of Mesa 26.2.5 (not re-scanned on 26.3.3) ===
 
 === src/gallium/frontends/lavapipe/lvp_device.c, header ===
 /*

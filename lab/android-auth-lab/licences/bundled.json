@@ -9,11 +9,12 @@
    "licence": "AGPL-3.0-only WITH AdditionRef-Play-library-exception",
    "licence_evidence": "Owner decision D98, 10 December 2026 (docs/DECISIONS.md): AGPL-3.0 for the project, MIT for the shims, a written exception for Google's Play delivery library. LICENSE, PLAY-LIBRARY-EXCEPTION.txt and LICENSES/MIT.txt at the repository root.",
    "source": {
+    "url": "https://github.com/vokativ/sminarium",
     "homepage": "https://sminarium.com"
    },
    "notice_file": "sminarium.txt",
    "notes": [
-    "No source address yet: https://sminarium.com/source is planned (D98) and named only in the notice, as planned. Until it serves each released build's source, the written offer is the way to get it.",
+    "Complete source of each released build is published at https://github.com/vokativ/sminarium (tagged per release) and listed at https://sminarium.com/source/.",
     "The four shims loaded into the agents' processes (exec-compat, exe-override, omp-compat, glibc-compat) are MIT; the notice says so."
    ]
   },
@@ -25,11 +26,12 @@
    "licence": "MIT",
    "licence_evidence": "Owner decision D98, 10 December 2026: the shims loaded into the agents' processes are MIT. LICENSES/MIT.txt at the repository root; the notice below is the same text.",
    "source": {
+    "url": "https://github.com/vokativ/sminarium",
     "homepage": "https://sminarium.com"
    },
    "notice_file": "sminarium-shims.txt",
    "notes": [
-    "No source address yet: https://sminarium.com/source is planned (D98) and named only in the notice, as planned. Until it serves each released build's source, the written offer is the way to get it.",
+    "Complete source of each released build is published at https://github.com/vokativ/sminarium (tagged per release) and listed at https://sminarium.com/source/.",
     "Loaded into the agents' own processes (LD_PRELOAD and the musl and glibc --preload options); the MIT notice travels with the APK here."
    ]
   },

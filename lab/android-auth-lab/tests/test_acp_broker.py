@@ -1632,6 +1632,157 @@ class VibeModeTest(unittest.TestCase):
 
 
 @unittest.skipUnless(READY, "needs JDK 17 and the SDK's android-36 android.jar")
+class VibeLegacyModeMigrationTest(unittest.TestCase):
+    """PR #232 Fix Check 1 (P1): pre-3.2.9 Vibe sessions (no vibe_mode_schema) migrate once on load without
+    breaking old wide tasks ('sandboxed' -> 'accept-edits') or broadening old edit-only grants ('accept-edits' -> 'ask')."""
+
+    @classmethod
+    def setUpClass(cls):
+        args = tuple(Server.DEFAULT) + ("--wired", "vibe", "--proven", "vibe", "--agent-arg", "--profile", "--agent-arg", "vibe")
+        cls.server = Server(CLASSES, args=args)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.close()
+
+    def state_path(self, sid):
+        return self.server.dir / "acp" / "sessions" / sid / "state.json"
+
+    def write_legacy_and_restart(self, sid, mutate):
+        path = self.state_path(sid)
+        state = json.loads(path.read_text())
+        state.pop("vibe_mode_schema", None)
+        mutate(state)
+        path.write_text(json.dumps(state))
+        self.server.restart()
+        return json.loads(path.read_text())
+
+    def make_parked_vibe(self):
+        handle = new_session(self.server, harness="vibe")
+        self.addCleanup(lambda: handle.delete())
+        seq = handle.say("init")
+        handle.wait_host("turn_ended", seq)
+        handle.close()
+        handle.wait_state("parked")
+        return handle
+
+    def test_legacy_sandboxed_migrates_once_to_accept_edits_and_revives(self):
+        handle = self.make_parked_vibe()
+
+        def mutate(state):
+            state["config"]["mode"] = "sandboxed"
+            state["desired_config"]["mode"] = "sandboxed"
+            state["modes"]["currentModeId"] = "sandboxed"
+            state["modes"]["availableModes"] = [
+                {"id": "ask", "name": "Ask", "description": "Ask before every tool call"},
+                {"id": "accept-edits", "name": "Accept Edits", "description": "Auto-approves file edits only"},
+                {"id": "sandboxed", "name": "Work in this task", "description": "Runs tools without asking"},
+                {"id": "auto-approve", "name": "Auto Approve", "description": "Auto-approves all tool executions"},
+            ]
+
+        migrated = self.write_legacy_and_restart(handle.id, mutate)
+        self.assertEqual(migrated["vibe_mode_schema"], 2)
+        self.assertEqual(migrated["modes"]["currentModeId"], "accept-edits")
+        self.assertEqual(migrated["desired_config"]["mode"], "accept-edits")
+        mode_ids = [m["id"] for m in migrated["modes"]["availableModes"]]
+        self.assertNotIn("sandboxed", mode_ids)
+        self.assertEqual(mode_ids.count("accept-edits"), 1)
+        # Second restart must NOT downgrade schema-2 accept-edits to ask.
+        self.server.restart()
+        after_second = json.loads(self.state_path(handle.id).read_text())
+        self.assertEqual(after_second["vibe_mode_schema"], 2)
+        self.assertEqual(after_second["modes"]["currentModeId"], "accept-edits")
+        seq = handle.say("after migrate")
+        handle.wait_host("turn_ended", seq)
+        self.assertEqual(handle.snapshot()["modes"]["currentModeId"], "accept-edits")
+
+    def test_legacy_stock_accept_edits_migrates_to_ask_with_or_without_desired_config(self):
+        for with_desired in (True, False):
+            with self.subTest(with_desired=with_desired):
+                handle = self.make_parked_vibe()
+
+                def mutate(state):
+                    if with_desired:
+                        state["config"]["mode"] = "accept-edits"
+                        state["desired_config"]["mode"] = "accept-edits"
+                    else:
+                        state["config"].pop("mode", None)
+                        state["desired_config"].pop("mode", None)
+                    state["modes"]["currentModeId"] = "accept-edits"
+                    state["modes"]["availableModes"] = [
+                        {"id": "ask", "name": "Ask", "description": "Ask before every tool call"},
+                        {"id": "accept-edits", "name": "Accept Edits", "description": "Auto-approves file edits only"},
+                        {"id": "auto-approve", "name": "Auto Approve", "description": "Auto-approves all tool executions"},
+                    ]
+
+                migrated = self.write_legacy_and_restart(handle.id, mutate)
+                self.assertEqual(migrated["vibe_mode_schema"], 2)
+                self.assertEqual(migrated["modes"]["currentModeId"], "ask")
+                self.assertEqual(migrated["desired_config"]["mode"], "ask")
+                self.server.restart()
+                seq = handle.say("after downgrade")
+                handle.wait_host("turn_ended", seq)
+                self.assertEqual(handle.snapshot()["modes"]["currentModeId"], "ask")
+
+    def test_schema_2_accept_edits_stays_accept_edits_across_restart(self):
+        handle = self.make_parked_vibe()
+        raw = json.loads(self.state_path(handle.id).read_text())
+        self.assertEqual(raw["vibe_mode_schema"], 2)
+        raw["modes"]["currentModeId"] = "accept-edits"
+        raw["desired_config"]["mode"] = "accept-edits"
+        self.state_path(handle.id).write_text(json.dumps(raw))
+        self.server.restart()
+        self.assertEqual(handle.snapshot()["modes"]["currentModeId"], "accept-edits")
+
+    def test_legacy_parked_mode_wishes_preserve_user_intent(self):
+        for saved_wish, saved_from, expected_mode in (("ask", "sandboxed", "ask"), ("sandboxed", "accept-edits", "accept-edits")):
+            with self.subTest(saved_wish=saved_wish, saved_from=saved_from):
+                handle = self.make_parked_vibe()
+
+                def mutate(state):
+                    state["modes"]["currentModeId"] = saved_wish
+                    state["parked_mode"] = saved_wish
+                    state["parked_mode_from"] = saved_from
+                    state["desired_config"]["mode"] = saved_wish
+
+                migrated = self.write_legacy_and_restart(handle.id, mutate)
+                self.assertEqual(migrated["parked_mode"], expected_mode)
+                seq = handle.say("after parked wish")
+                handle.wait_host("turn_ended", seq)
+                self.assertEqual(handle.snapshot()["modes"]["currentModeId"], expected_mode)
+
+    def test_legacy_migration_defers_save_until_pending_work_is_recovered(self):
+        handle = self.make_parked_vibe()
+        next_seq = json.loads(self.state_path(handle.id).read_text())["head"] + 1
+        # Append a fake in-flight prompt, queued send-next prompt, and settings request before shutting down.
+        def mutate(state):
+            state["state"] = "running"
+            state["config"]["mode"] = "sandboxed"
+            state["desired_config"]["mode"] = "sandboxed"
+            state["modes"]["currentModeId"] = "sandboxed"
+            state["turn"] = {"seq": next_seq, "started": 1.0, "request_id": "turn-rec-1"}
+            state["pending"] = ["perm-rec-1"]
+            state["settings_pending"] = [{"id": "set-rec-1", "seq": next_seq}]
+            state["send_next"] = [{"request_id": "queue-rec-1", "seq": next_seq}]
+
+        migrated = self.write_legacy_and_restart(handle.id, mutate)
+        self.assertEqual(migrated["vibe_mode_schema"], 2)
+        self.assertEqual(migrated["modes"]["currentModeId"], "accept-edits")
+        self.assertEqual(migrated["state"], "parked")
+        self.assertIsNone(migrated.get("turn"))
+        self.assertFalse(migrated.get("pending"))
+        self.assertFalse(migrated.get("settings_pending"))
+        self.assertFalse(migrated.get("send_next"))
+        events = handle.all_events()
+        host_types = [(e["event"]["type"], e["event"].get("request_id")) for e in events if e["kind"] == "host"]
+        self.assertIn(("host_restarted", None), host_types)
+        self.assertIn(("request_lost", "perm-rec-1"), host_types)
+        self.assertIn(("turn_ended", "turn-rec-1"), host_types)
+        answered_ids = {e["msg"].get("id") for e in events if e["kind"] == "response"}
+        self.assertTrue({"turn-rec-1", "set-rec-1", "queue-rec-1"}.issubset(answered_ids), answered_ids)
+
+
+@unittest.skipUnless(READY, "needs JDK 17 and the SDK's android-36 android.jar")
 class ParkedWishRefusedTest(unittest.TestCase):
     """Review of #204: a config option chosen while parked is shown as pending; if the revival cannot apply it, the snapshot goes back to the last confirmed value."""
 

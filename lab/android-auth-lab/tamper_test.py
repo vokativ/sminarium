@@ -70,7 +70,7 @@ CREDENTIAL_PATHS = {
     "agy": ["harness/agy/home/.gemini/antigravity-cli/antigravity-oauth-token", "harness/agy/home/.gemini/antigravity-cli/credentials.enc"],
     "pi": ["harness/pi/home/.pi/agent/auth.json"],
     "omp": ["harness/omp/home/.omp/agent/agent.db", "harness/omp/home/.omp/agent/agent.db-wal", "harness/omp/home/.omp/agent/agent.db-shm"],
-    "vibe": ["harness/vibe/home/.vibe/.env"],
+    "vibe": ["harness/vibe/home/.vibe/.env", "harness/vibe/home/.vibe/oidc_tokens.json"],
 }
 ALL_CREDENTIAL_PATHS = [path for paths in CREDENTIAL_PATHS.values() for path in paths]
 # Vault.CONFIG (claude, first path) and Vault.TREES (pi): tests/test_tamper_test.py checks them against Vault.java.

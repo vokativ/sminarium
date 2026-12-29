@@ -1,4 +1,4 @@
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pillow-12.3.0.dist-info/licenses/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pillow-13.0.0.dist-info/licenses/LICENSE ===
 The Python Imaging Library (PIL) is
 
     Copyright © 1997-2011 by Secret Labs AB

@@ -78,6 +78,15 @@ class ReportIntentWiringTest(unittest.TestCase):
             self.assertNotIn("reportDraft(", src, f"{name}: the draft is built only by ReportSheet's fallback")
             self.assertNotIn("ReportForm.", src, f"{name}: the form is used only through ReportSheet")
 
+    def test_acp_views_sanitizes_agent_paths_in_accessibility_descriptions(self):
+        views = (self.SRC / "AcpViews.java").read_text(encoding="utf-8")
+        self.assertIn("AcpWording.toolSummary(kindWord, AcpWording.toolStatus(tool.status), plain(tool.title))", views)
+        self.assertIn("AcpWording.diffSummary(shorten(content.path), counts[0], counts[1])", views)
+        self.assertIn("AcpWording.planEntry(entry.status, text)", views)
+        self.assertNotIn("AcpWording.toolSummary(kindWord, AcpWording.toolStatus(tool.status), tool.title)", views)
+        self.assertNotIn("AcpWording.diffSummary(content.path,", views)
+        self.assertNotIn("AcpWording.planEntry(entry.status, entry.content)", views)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -405,9 +405,12 @@ def harnesses_listed(ctx):
 def recommended_config_listed(ctx):
     """docs/ACP.md section 4: every harness entry carries `recommended_config` (an object of strings/booleans; {} for the test harnesses).
     The real harnesses recommend the D10 test model of the route the owner tests (Pi never an Anthropic one: D11; Oh My Pi is paused, D65, and is not listed)."""
+    listed = ctx.harnesses()
+    # App upgraded to Vibe 3.2.9 (mistral-5-0-nano); Linux VM stays on Vibe 3.0.4 (D91 paused, built-in alias mistral-medium-3.5).
+    vibe_model = "mistral-medium-3.5" if listed.get("backend") == "vm" else "mistral-5-0-nano"
     expected = {"codex": "gpt-6-luna", "claude": "haiku", "agy": "gemini-3.8-flash", "pi": "openai/gpt-6-luna",
-                "vibe": "mistral-medium-3.5"}
-    for entry in ctx.harnesses()["harnesses"]:
+                "vibe": vibe_model}
+    for entry in listed["harnesses"]:
         recommended = entry.get("recommended_config")
         expect(isinstance(recommended, dict), f"{entry['name']}: no recommended_config object", entry)
         expect(all(isinstance(k, str) and isinstance(v, (str, bool)) for k, v in recommended.items()), f"{entry['name']}: values", recommended)

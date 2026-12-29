@@ -1,4 +1,4 @@
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/LICENSE.txt ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/LICENSE.txt ===
 Copyright (c) 2008-present The pip developers (see AUTHORS.txt file)
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -20,7 +20,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt ===
 Copyright 2012-2021  Eric Larson
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -35,7 +35,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/certifi/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/certifi/LICENSE ===
 This package contains a modified version of ca-bundle.crt:
 
 ca-bundle.crt -- Bundle of CA Root Certificates
@@ -57,7 +57,7 @@ one at http://mozilla.org/MPL/2.0/.
 ***** END LICENSE BLOCK *****
 @(#) $RCSfile: certdata.txt,v $ $Revision: 1.80 $ $Date: 2011/11/03 15:11:58 $
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt ===
 A. HISTORY OF THE SOFTWARE
 ==========================
 
@@ -343,7 +343,7 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/distro/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/distro/LICENSE ===
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -547,7 +547,7 @@ Apache License
    limitations under the License.
 
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md ===
 BSD 3-Clause License
 
 Copyright (c) 2013-2026, Kim Davies and contributors.
@@ -580,7 +580,7 @@ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/msgpack/COPYING ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/msgpack/COPYING ===
 Copyright (C) 2008-2011 INADA Naoki <songofacandy@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -596,12 +596,12 @@ Copyright (C) 2008-2011 INADA Naoki <songofacandy@gmail.com>
    limitations under the License.
 
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE ===
 This software is made available under the terms of *either* of the licenses
 found in LICENSE.APACHE or LICENSE.BSD. Contributions to this software is made
 under the terms of *both* these licenses.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE ===
 
                                  Apache License
                            Version 2.0, January 2004
@@ -780,7 +780,7 @@ under the terms of *both* these licenses.
 
    END OF TERMS AND CONDITIONS
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD ===
 Copyright (c) Donald Stufft and individual contributors.
 All rights reserved.
 
@@ -805,7 +805,7 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE ===
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to
 deal in the Software without restriction, including without limitation the
@@ -824,7 +824,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE ===
 MIT License
 
 Copyright (c) 2010-202x The platformdirs developers
@@ -847,7 +847,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pygments/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/pygments/LICENSE ===
 Copyright (c) 2006-2022 by the respective authors (see AUTHORS file).
 All rights reserved.
 
@@ -874,7 +874,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE ===
 The MIT License (MIT)
 
 Copyright (c) 2017 Thomas Kluyver
@@ -897,7 +897,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/requests/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/requests/LICENSE ===
 
                                  Apache License
                            Version 2.0, January 2004
@@ -1074,7 +1074,7 @@ THE SOFTWARE.
       incurred by, or claims asserted against, such Contributor by reason
       of your accepting any such warranty or additional liability.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE ===
 Copyright (c) 2018, Tzu-ping Chung <uranusjr@gmail.com>
 
 Permission to use, copy, modify, and distribute this software for any
@@ -1089,7 +1089,7 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/rich/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/rich/LICENSE ===
 Copyright (c) 2020 Will McGugan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -1110,7 +1110,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/tomli/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/tomli/LICENSE ===
 MIT License
 
 Copyright (c) 2021 Taneli Hukkinen
@@ -1133,7 +1133,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE ===
 MIT License
 
 Copyright (c) 2021 Taneli Hukkinen
@@ -1156,7 +1156,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/truststore/LICENSE ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/truststore/LICENSE ===
 The MIT License (MIT)
 
 Copyright (c) 2022 Seth Michael Larson
@@ -1179,7 +1179,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.2.1.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt ===
+=== data/data/com.termux/files/usr/lib/python3.14/site-packages/pip-26.3.1.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt ===
 MIT License
 
 Copyright (c) 2008-2020 Andrey Petrov and contributors.

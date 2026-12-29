@@ -525,6 +525,55 @@ class JobServerTest(unittest.TestCase):
                 server.stop()
             first.close()
 
+    def test_stop_releases_port_immediately_and_allows_rebind(self):
+        """backlog §61: JobServer.stop() closes its listening socket immediately so the port can be bound again."""
+        probe_src = pathlib.Path(tempfile.mkdtemp(prefix="jobserver-stop-"))
+        self.addCleanup(lambda: shutil.rmtree(probe_src, ignore_errors=True))
+        probe_java = probe_src / "StopCheck.java"
+        probe_java.write_text(
+            "package com.vokativ.phoneagent.authlab;\n"
+            "import java.io.*; import java.net.*; import java.nio.file.*; import java.util.*;\n"
+            "public class StopCheck {\n"
+            "  public static void main(String[] args) throws Exception {\n"
+            "    File root = new File(args[0]);\n"
+            "    JobServer.Runner noop = new JobServer.Runner() {\n"
+            "      public Map<String, String> versions() { return Collections.emptyMap(); }\n"
+            "      public JobServer.Run prepare(String i, String h, String p, File w, int t) { return null; }\n"
+            "    };\n"
+            "    JobServer a = new JobServer(root, noop);\n"
+            "    int port = a.start(0);\n"
+            "    Socket held = new Socket(\"127.0.0.1\", port);\n"
+            "    held.setSoTimeout(3000);\n"
+            "    long acceptDeadline = System.currentTimeMillis() + 2000;\n"
+            "    while (a.openSocketCount() != 1 && System.currentTimeMillis() < acceptDeadline) Thread.sleep(10);\n"
+            "    if (a.openSocketCount() != 1) throw new AssertionError(\"held socket was not accepted before stop()\");\n"
+            "    a.stop();\n"
+            "    if (held.getInputStream().read() != -1) throw new AssertionError(\"accepted socket stayed open after stop()\");\n"
+            "    held.close();\n"
+            "    long exitDeadline = System.currentTimeMillis() + 2000;\n"
+            "    while (a.acceptAlive() && System.currentTimeMillis() < exitDeadline) Thread.sleep(10);\n"
+            "    if (a.acceptAlive()) throw new AssertionError(\"accept thread still alive after stop()\");\n"
+            "    boolean refused = false;\n"
+            "    try (Socket s = new Socket(\"127.0.0.1\", port)) { } catch (ConnectException e) { refused = true; }\n"
+            "    if (!refused) throw new AssertionError(\"port still open after stop()\");\n"
+            "    JobServer b = new JobServer(root, noop);\n"
+            "    int rebound = b.start(port);\n"
+            "    if (rebound != port) throw new AssertionError(\"expected rebound port \" + port + \", got \" + rebound);\n"
+            "    try (Socket s = new Socket(\"127.0.0.1\", rebound)) { }\n"
+            "    b.stop();\n"
+            "    System.out.println(\"STOP_OK\");\n"
+            "  }\n"
+            "}\n"
+        )
+        root = probe_src / "state"
+        root.mkdir()
+        (root / "token").write_text("t" * 64)
+        subprocess.run([str(BIN / "javac"), "-cp", str(self.build), "-d", str(probe_src), str(probe_java)], check=True)
+        run = subprocess.run([str(BIN / "java"), "-cp", f"{self.build}{os.pathsep}{probe_src}", "com.vokativ.phoneagent.authlab.StopCheck", str(root)],
+                             capture_output=True, text=True, timeout=15)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("STOP_OK", run.stdout)
+
     def finish_on(self, client, job_id, limit=60):
         return client.wait(job_id, limit=limit)
 

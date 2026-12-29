@@ -106,7 +106,7 @@ class JavaChecksTest(unittest.TestCase):
         result = RESULTS["AcpLifecycleCheck"]
         self.assertEqual(result["returncode"], 0, result["output"])
         self.assertIn("ALL PASS", result["output"])
-        self.assertEqual(len(result["checks"]), 32, result["output"])
+        self.assertEqual(len(result["checks"]), 33, result["output"])
         for name, (passed, detail) in result["checks"].items():
             with self.subTest(name):
                 self.assertTrue(passed, detail)

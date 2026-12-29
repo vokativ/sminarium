@@ -1208,21 +1208,28 @@ public final class AcpCoreCheck {
         final File root;
         final AtomicLong clock;
         final Launcher launcher = new Launcher();
-        final CountingGate gate = new CountingGate();
+        final CountingGate gate;
         final AcpBroker broker;
         final AcpBroker.Config config = new AcpBroker.Config();
 
-        Rig(int maxLive) throws Exception { this(temp("acprig"), new AtomicLong(1_000_000_000_000L), maxLive, true, AcpBroker.CONTAINED); }
+        Rig(int maxLive) throws Exception { this(temp("acprig"), new AtomicLong(1_000_000_000_000L), maxLive, new CountingGate(), true, AcpBroker.CONTAINED); }
 
         /** The host restarted: the same files and clock, a new broker with new launcher and gate. The old broker is stopped first by the caller. */
-        Rig(Rig before) throws Exception { this(before.root, before.clock, before.config.maxLive, true, AcpBroker.CONTAINED); }
+        Rig(Rig before) throws Exception { this(before.root, before.clock, before.config.maxLive, new CountingGate(), true, AcpBroker.CONTAINED); }
 
         /** The host restarted with the start sweep's verdict (docs/ACP.md 9.7) and the containment that retries it. */
-        Rig(Rig before, boolean startupContained, AcpBroker.Containment containment) throws Exception { this(before.root, before.clock, before.config.maxLive, startupContained, containment); }
+        Rig(Rig before, boolean startupContained, AcpBroker.Containment containment) throws Exception { this(before.root, before.clock, before.config.maxLive, new CountingGate(), startupContained, containment); }
+
+        /** The host restarted sharing the previous broker's device gate (same-process restart tests). */
+        Rig(Rig before, CountingGate sharedGate, boolean startupContained, AcpBroker.Containment containment) throws Exception { this(before.root, before.clock, before.config.maxLive, sharedGate, startupContained, containment); }
 
         /** A host started on the files of another (a copy of a crashed host's directory) with its own clock. */
         Rig(File root, AtomicLong clock, int maxLive, boolean startupContained, AcpBroker.Containment containment) throws Exception {
-            this.root = root; this.clock = clock;
+            this(root, clock, maxLive, new CountingGate(), startupContained, containment);
+        }
+
+        Rig(File root, AtomicLong clock, int maxLive, CountingGate gate, boolean startupContained, AcpBroker.Containment containment) throws Exception {
+            this.root = root; this.clock = clock; this.gate = gate;
             config.maxLive = maxLive;
             config.idleParkMillis = 10_000; config.pendingTtlMillis = 30_000; config.cancelGraceMillis = 5_000; config.stallMillis = 20_000;
             config.startTimeoutMillis = 8_000; config.termGraceMillis = 1234; config.maxPending = 3; config.maxFrameBytes = 100_000; config.tickMillis = 20;

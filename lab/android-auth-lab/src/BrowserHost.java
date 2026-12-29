@@ -144,10 +144,14 @@ final class BrowserHost {
     private static final AtomicLong version = new AtomicLong(System.currentTimeMillis());
     /** The gate a phone's hold puts before every agent call. */
     private final BrowserHold hold = new BrowserHold(BrowserHold.REAL, AcpBrowserLive.LEASE_MILLIS, AcpBrowserLive.HOLD_MAX_MILLIS, new BrowserHold.Listener() {
-        @Override public void released(String sessionId, String client, String name, String why) { onReleased(sessionId, client, why); }
+        @Override public Runnable prepareRelease(String sessionId, String client, String why) {
+            AcpBrowserLive.Released listener = externalListener;
+            final Runnable delivery = listener == null ? null : listener.prepareRelease(sessionId, client, why);
+            return new Runnable() { @Override public void run() { onReleased(delivery); } };
+        }
     });
     /** Releases the gate reported while the reporting thread held {@link #busy}, for {@link #liveInput} to tell the broker once it has let go: the broker's listener takes the session's monitor, and nothing that holds the browser's lock may wait for that. Only touched under busy. */
-    private final List<String[]> deferredReleases = new ArrayList<String[]>();
+    private final List<Runnable> deferredReleases = new ArrayList<Runnable>();
     /** A page has started in the current web view (set on the main thread; cleared when the view goes). */
     private volatile boolean pageOpen;
     /** The page's address and title for the state without drawing the WebView, as one immutable value tagged with the session that owns the page (BrowserRules.PageMeta: only the owner is ever told it). Written on the main thread only. */
@@ -1995,7 +1999,7 @@ final class BrowserHost {
     private static final long KEEPALIVE_MILLIS = 20_000;
     private static final String IDLE_CALLER = "\0idle";
     private static final java.util.List<String> KEYS = java.util.Arrays.asList("Enter", "Backspace", "Tab", "Escape", "Back", "Reload");
-    /** The broker's ear for holds that end on their own; set once at wiring ({@link Live#listen}), kept across a restart of the host. */
+    /** The current broker's ear for holds that end; captured by the gate when a hold is cleared. */
     private static volatile AcpBrowserLive.Released externalListener;
     private static AcpBrowserLive liveInstance;
 
@@ -2006,19 +2010,18 @@ final class BrowserHost {
     }
 
     /**
-     * Called by the gate when a hold ends, on the thread that ended it and after the gate's own lock is let go: a different picture to show, the idle time starts again, and the broker hears of it before the call that ended the
-     * hold returns, so its log reads in the order the transitions happened. What is reported under {@link #busy} (an input's lease renewal) waits until {@link #liveInput} has let go of it. The main thread never ends a hold ({@link #leaseTick}).
+     * Runs after the gate's lock is let go. The idle time starts again, and delivery under {@link #busy} waits until {@link #liveInput} unlocks.
+     * The main thread never ends a hold ({@link #leaseTick}).
      */
-    private void onReleased(String sessionId, String client, String why) {
-        afterCall();
-        if (busy.isHeldByCurrentThread()) deferredReleases.add(new String[] {sessionId, client, why});
-        else tell(sessionId, client, why);
+    private void onReleased(Runnable delivery) {
+        try { afterCall(); } catch (RuntimeException error) { Log.w(TAG, "release idle timer: " + error); }
+        if (delivery == null) return;
+        if (busy.isHeldByCurrentThread()) deferredReleases.add(delivery);
+        else tell(delivery);
     }
 
-    private void tell(String sessionId, String client, String why) {
-        AcpBrowserLive.Released listener = externalListener;
-        if (listener == null) return;
-        try { listener.released(sessionId, client, why); } catch (RuntimeException error) { Log.w(TAG, "release listener: " + error); }
+    private void tell(Runnable delivery) {
+        try { delivery.run(); } catch (RuntimeException error) { Log.w(TAG, "release listener: " + error); }
     }
 
     /** Looks for a hold that lapsed with nobody asking, and again when the next lapse is due. It runs on the main thread only to hand the look to the keep-alive thread: the broker's listener must not run on the UI thread. */
@@ -2536,10 +2539,10 @@ final class BrowserHost {
             throw new AcpBrowserLive.Failed(504, "page_timeout", "The page did not answer in time; the browser closed it.");
         } finally {
             deadline = 0;
-            List<String[]> late = deferredReleases.isEmpty() ? Collections.<String[]>emptyList() : new ArrayList<String[]>(deferredReleases);
+            List<Runnable> late = deferredReleases.isEmpty() ? Collections.<Runnable>emptyList() : new ArrayList<Runnable>(deferredReleases);
             deferredReleases.clear();
             busy.unlock();
-            for (String[] release : late) tell(release[0], release[1], release[2]); // after the browser's lock is let go, before the call returns or throws
+            for (Runnable delivery : late) tell(delivery); // after the browser's lock is let go, before the call returns or throws
         }
         hold.renew(id, client);
         return now;

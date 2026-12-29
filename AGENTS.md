@@ -15,7 +15,7 @@ Development happens in a private repository. Each version arrives here as one co
 - `lab/android-tools-lab`: the command-line tools the app ships, built from Termux recipes.
 - `lab/client`: a Python client for the phone link, and its tests.
 - `lab/linux-vm`: the optional Linux mode. Testing is paused.
-- [docs/ACP.md](docs/ACP.md) (sessions), [docs/PHONE_CLIENT.md](docs/PHONE_CLIENT.md) (pairing and the phone link), [docs/JOB_API.md](docs/JOB_API.md) (one-shot jobs), [docs/BROWSER.md](docs/BROWSER.md) (the agents' browser).
+- [docs/LINUX_ENVIRONMENT.md](docs/LINUX_ENVIRONMENT.md) (the bundled Linux environment, shims, and comparison with desktop Linux), [docs/ACP.md](docs/ACP.md) (sessions), [docs/PHONE_CLIENT.md](docs/PHONE_CLIENT.md) (pairing and the phone link), [docs/JOB_API.md](docs/JOB_API.md) (one-shot jobs), [docs/BROWSER.md](docs/BROWSER.md) (the agents' browser).
 
 ## Rules for a change
 
@@ -35,7 +35,7 @@ Tools: Linux on x86-64, JDK 17, Zig 0.15, Go, Python 3.11 or newer, Node with np
 Get the inputs (about 3 GB, plus the Docker image):
 
 ```sh
-python3 lab/android-auth-lab/stage_harnesses.py --python-release 20261110   # the agents, from their official sources
+python3 lab/android-auth-lab/stage_harnesses.py                              # the agents, from their official sources
 python3 lab/android-auth-lab/stage_base.py --current                        # Node, the musl loader, the QR library
 lab/android-tools-lab/recipes/build.sh --current-deps python-cffi python-matplotlib libwebp libandroid-utimes libandroid-complex-math   # in Docker
 python3 lab/android-tools-lab/stage.py                                      # the other tools, from Termux
@@ -43,7 +43,7 @@ python3 lab/android-tools-lab/build.py --update-lock                        # th
 python3 lab/android-auth-lab/build.py --update-lock
 ```
 
-`--python-release` picks the Python that Mistral Vibe runs on; the build does not take the newer 3.14.11 packages yet. These are new versions of other people's programs, so an update of theirs can break a step at any time: please open an issue if one does.
+These are new versions of other people's programs, so an update of theirs can break a step at any time: please open an issue if one does.
 
 Build and install:
 

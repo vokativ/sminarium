@@ -60,6 +60,7 @@ public final class FirstRunActivity extends BackStepActivity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout content;
     private boolean introSeen; // step 1: the user is past the intro, on the screen with the switch
+    private boolean switchingRole;
     private LinearLayout out; // where title(), paragraph(), note(), button() and steps() add: content, or a landscape pane
     private SharedPreferences prefs;
 
@@ -217,10 +218,39 @@ public final class FirstRunActivity extends BackStepActivity {
         final boolean upright = !landscape();
         final int gap = Ui.dp(this, upright ? 8 : 12);
         View.OnClickListener device = new View.OnClickListener() {
-            @Override public void onClick(View view) { prefs.edit().putString(Role.ROLE, Role.ROLE_DEVICE).apply(); introSeen = false; go(ModuleStore.needsDownload(FirstRunActivity.this) ? STEP_AGENTS : STEP_ALWAYS_ON); }
+            @Override public void onClick(View view) {
+                if (switchingRole) return;
+                prefs.edit().putString(Role.ROLE, Role.ROLE_DEVICE).apply(); introSeen = false; go(ModuleStore.needsDownload(FirstRunActivity.this) ? STEP_AGENTS : STEP_ALWAYS_ON);
+            }
         };
         View.OnClickListener phone = new View.OnClickListener() {
-            @Override public void onClick(View view) { prefs.edit().putString(Role.ROLE, Role.ROLE_PHONE).apply(); startPhone(); }
+            @Override public void onClick(View view) {
+                if (switchingRole) return;
+                switchingRole = true;
+                final Context app = getApplicationContext();
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        final boolean stopped = JobSessions.stop(app);
+                        if (stopped) app.getSharedPreferences(Role.PREFS, Context.MODE_PRIVATE).edit().putString(Role.ROLE, Role.ROLE_PHONE).commit();
+                        main.post(new Runnable() {
+                            @Override public void run() {
+                                switchingRole = false;
+                                if (!stopped) {
+                                    if (!isFinishing() && !isDestroyed()) {
+                                        new android.app.AlertDialog.Builder(FirstRunActivity.this)
+                                            .setMessage(Wording.ALWAYS_ON_FAILED)
+                                            .setPositiveButton(android.R.string.ok, null)
+                                            .show();
+                                    }
+                                    return;
+                                }
+                                if (isFinishing() || isDestroyed()) return;
+                                startPhone();
+                            }
+                        });
+                    }
+                }, "host-stop").start();
+            }
         };
         LinearLayout first = roleHalf(true, Wording.ROLE_ART_DEVICE,
             ModuleStore.needsDownload(this) ? PartsWording.roleCaption(Wording.ROLE_DEVICE_CAPTION) : Wording.ROLE_DEVICE_CAPTION, Wording.ROLE_DEVICE, device);

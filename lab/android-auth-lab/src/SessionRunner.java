@@ -483,7 +483,7 @@ final class SessionRunner extends ContextWrapper {
             if (!notes.isEmpty()) vaultLog("seal_notes", new JSONArray(notes));
             // A sign-out: the newest sealed copy must hold no credential file, else the old copy would come back at the next unseal.
             if ("signout".equals(action)) for (String path : Vault.CREDENTIALS.get(vaultHarness))
-                if (SignOutFiles.holds(harness, vault.sealedCopy(vaultHarness, path))) store.put("signout_residue", true);
+                if (SignOutFiles.holds(harness, path, vault.sealedCopy(vaultHarness, path))) store.put("signout_residue", true);
             List<String> blocking = Vault.unresolved(notes);
             if (!blocking.isEmpty()) return "Vault: " + String.join("; ", blocking) + ". Move or delete the file, then try again";
             vaultLog("vault_bytes", vault.size());

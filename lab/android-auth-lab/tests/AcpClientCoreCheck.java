@@ -1324,6 +1324,22 @@ public final class AcpClientCoreCheck extends AcpKit {
             expect(AcpPaths.find("", app, "x", true).isEmpty() && AcpPaths.find("a/b/c", app, "x", true).isEmpty(), "empty and relative text have none");
             // a Linux-mode folder is found by the reported folder, whatever the layout
             eq(1, AcpPaths.find("wrote /var/agentd/acp-work/abc123/n.md ok", "/var/agentd/acp-work/abc123", "abc123", false).size(), "reported folder");
+            // backlog §56: agy's parent-traversal relative path becomes fib.py, never ..fib.py, and non-app relative paths stay untouched
+            String arrow = AcpPaths.ARROW;
+            String agyRel = "../../../../../../../../user/0/com.vulcanusholdings.phoneisenough/files/jobserver/acp/sessions/2842ef1762cf337f/work/fib.py";
+            eq("fib.py", AcpPaths.inTask(agyRel, app, "2842ef1762cf337f"), "agy relative path short form");
+            eq(AcpPaths.WORKSPACE + arrow + AcpPaths.THIS_TASK + arrow + "fib.py", AcpPaths.describe(agyRel, app, "2842ef1762cf337f"), "agy relative path full form");
+            eq("File fib.py", AcpPaths.rewrite("File " + agyRel, app, "2842ef1762cf337f", false), "agy tool title rewritten without .. prefix");
+            eq("Edit, Finished: File fib.py. Show details.", AcpWording.toolFoldDescription(false, AcpWording.toolSummary("Edit", "Finished", AcpPaths.rewrite("File " + agyRel, app, "2842ef1762cf337f", false))), "spoken tool description hides raw relative path");
+            eq("Change to fib.py: 2 lines added, 1 removed", AcpWording.diffSummary(AcpPaths.inTask(agyRel, app, "2842ef1762cf337f"), 2, 1), "spoken diff description hides raw relative path");
+            eq("fib.py", AcpPaths.rewrite("../sessions/2842ef1762cf337f/work/fib.py", "", "2842ef1762cf337f", false), "single ../ sessions path");
+            eq(AcpPaths.WORKSPACE + arrow + AcpPaths.APP_FILES + arrow + "tmp/x", AcpPaths.describe("../../user/0/com.vulcanusholdings.phoneisenough/files/tmp/x", app, "2842ef1762cf337f"), "relative ../user app files path");
+            eq("../foo/bar.txt", AcpPaths.rewrite("../foo/bar.txt", app, "2842ef1762cf337f", false), "ordinary relative path unchanged");
+            eq(null, AcpPaths.describe("../../other/file.py", app, "2842ef1762cf337f"), "ordinary traversal outside app unchanged");
+            eq("../user/0/com.example/files_backup/report.txt", AcpPaths.rewrite("../user/0/com.example/files_backup/report.txt", app, "2842ef1762cf337f", false), "files_backup look-alike left intact");
+            eq("Read ../user/0/com.example/files_backup/report.txt now", AcpPaths.rewrite("Read ../user/0/com.example/files_backup/report.txt now", app, "2842ef1762cf337f", false), "embedded files_backup look-alike left intact");
+            eq("../user/0/com.example/files.bak/report.txt", AcpPaths.rewrite("../user/0/com.example/files.bak/report.txt", app, "2842ef1762cf337f", false), "files.bak look-alike left intact");
+            eq("See " + AcpPaths.WORKSPACE + arrow + AcpPaths.APP_FILES + ".", AcpPaths.rewrite("See ../user/0/com.example/files.", app, "2842ef1762cf337f", true), "sentence dot after files still matches");
         });
 
         check("thinking (R4-13): the level option of each agent is found by its category or by the suite's words; model, mode, booleans and one-level options are not", () -> {
@@ -1447,21 +1463,22 @@ public final class AcpClientCoreCheck extends AcpKit {
             eq("Last turn: 5.8k in, 657 out, 28.0k from cache", AcpWording.turnUsage(AcpUsage.turn(AcpKit.j("{'inputTokens':5800,'outputTokens':657,'totalTokens':6457,'cachedReadTokens':28000}"))), "the owner's example");
         });
 
-        check("Vibe mode (owner, 21 November 2026): wide permission is the bounded profile, the switch goes to ask and back, auto-approve is never offered, a list without either has no switch", () -> {
+        check("Vibe mode (owner, 21 November 2026; updated for Vibe 3.2.9): wide permission overrides accept-edits, the switch goes to ask and back, legacy sandboxed and auto-approve stay wide and switch to ask, auto-approve is never offered", () -> {
             List<AcpModes.Choice> vibe = AcpModes.modes(AcpValues.maps(list(o("id", "ask", "name", "Ask", "description", "Ask before every tool call"),
-                o("id", "accept-edits", "name", "Accept edits", "description", "Auto-approves file edits only"),
-                o("id", "auto-approve", "name", "Auto approve", "description", "Auto-approves all tool executions"),
-                o("id", "sandboxed", "name", "Work in this task", "description", "Runs tools without asking; refuses anything outside the task folder"))));
-            expect(AcpVibeMode.isWide("auto-approve", vibe) && AcpVibeMode.isWide("sandboxed", vibe), "auto-approve (an old task) and the bounded mode do not ask");
-            expect(!AcpVibeMode.isWide("ask", vibe) && !AcpVibeMode.isWide("accept-edits", vibe), "ask and accept-edits ask (some or all)");
-            eq("ask", AcpVibeMode.other("sandboxed", vibe), "from wide permission to asking");
+                o("id", "accept-edits", "name", "Work in this task", "description", "Runs tools without asking; refuses anything outside the task folder"),
+                o("id", "smart-approve", "name", "Smart Approve", "description", "Classifies each tool call and auto-runs safe ones"),
+                o("id", "auto-approve", "name", "Auto approve", "description", "Auto-approves all tool executions"))));
+            expect(AcpVibeMode.isWide("auto-approve", vibe) && AcpVibeMode.isWide("accept-edits", vibe) && AcpVibeMode.isWide("sandboxed", vibe), "auto-approve, accept-edits, and legacy sandboxed are wide");
+            expect(!AcpVibeMode.isWide("ask", vibe) && !AcpVibeMode.isWide("smart-approve", vibe), "ask and smart-approve ask (some or all)");
+            eq("ask", AcpVibeMode.other("accept-edits", vibe), "from wide permission to asking");
+            eq("ask", AcpVibeMode.other("sandboxed", vibe), "legacy sandboxed also goes to asking");
             eq("ask", AcpVibeMode.other("auto-approve", vibe), "an old auto-approve task also goes to asking");
-            eq("sandboxed", AcpVibeMode.other("ask", vibe), "and back to the bounded mode, never to auto-approve");
-            eq("sandboxed", AcpVibeMode.other("accept-edits", vibe), "Vibe's own middle way switches to wide permission");
+            eq("accept-edits", AcpVibeMode.other("ask", vibe), "and back to the bounded mode, never to auto-approve");
+            eq("accept-edits", AcpVibeMode.other("smart-approve", vibe), "smart-approve switches to wide permission");
             List<AcpModes.Choice> plan = AcpModes.modes(AcpValues.maps(list(o("id", "plan", "name", "Plan"))));
             eq(null, AcpVibeMode.other("plan", plan), "nothing to switch to: no switch");
             expect(AcpVibeMode.applies("vibe") && !AcpVibeMode.applies("claude") && !AcpVibeMode.applies("codex"), "only Mistral Vibe");
-            expect(AcpVibeMode.hidden("vibe", "auto-approve") && !AcpVibeMode.hidden("vibe", "sandboxed") && !AcpVibeMode.hidden("vibe", "ask")
+            expect(AcpVibeMode.hidden("vibe", "auto-approve") && !AcpVibeMode.hidden("vibe", "accept-edits") && !AcpVibeMode.hidden("vibe", "ask")
                 && !AcpVibeMode.hidden("claude", "auto-approve"), "the pickers never offer Vibe's auto-approve; other agents keep their own modes");
             expect(!AcpWording.VIBE_WIDE.toLowerCase(java.util.Locale.ROOT).contains("without asking") && !AcpWording.VIBE_NOTE_WIDE.toLowerCase(java.util.Locale.ROOT).contains("without asking"), "no 'works without asking' (owner, 21 November 2026)");
         });

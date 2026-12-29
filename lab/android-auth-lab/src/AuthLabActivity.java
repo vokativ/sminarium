@@ -59,6 +59,8 @@ public final class AuthLabActivity extends Activity {
     static SessionRunner active;
     /** The marker of a lab `browsertest` shell that has the device reserved, or null; guarded by LOCK. */
     static String labReservation;
+    /** True while a host containment sweep runs after role restart; guarded by LOCK. */
+    static boolean sweepReservation;
     private static final Object LIVE_LAB_LOCK = new Object();
     private static String liveLabSession; // under LIVE_LAB_LOCK
 
@@ -67,6 +69,7 @@ public final class AuthLabActivity extends Activity {
         if (active != null && active.alive()) return "Session " + active.id + " still running";
         if (labReservation != null) return "Lab run " + labReservation + " has the device";
         if (ModuleStore.holdsDevice()) return "An agent is being added from Google Play";
+        if (sweepReservation) return "Host containment sweep is running";
         return null;
     }
 

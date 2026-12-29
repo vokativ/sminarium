@@ -42,6 +42,8 @@ public final class SignOutFilesCheck {
             for (String path : entry.getValue()) {
                 String value = "pi".equals(entry.getKey())
                     ? "{\"openai\": {\"type\": \"oauth\", \"refresh\": \"FAKE-pi-" + Long.toHexString(random.nextLong()) + "\"}}\n"
+                    : "vibe".equals(entry.getKey()) && SignOutFiles.VIBE_OIDC.equals(path)
+                        ? "{\"entries\":{\"cli-oidc:v1:tokens\":\"{\\\"access_token\\\":\\\"FAKE-vibe-oidc-" + Long.toHexString(random.nextLong()) + "\\\",\\\"refresh_token\\\":\\\"FAKE-vibe-ref-" + Long.toHexString(random.nextLong()) + "\\\"}\"},\"version\":1}\n"
                     : "vibe".equals(entry.getKey()) ? "OTHER_SETTING=kept\nMISTRAL_API_KEY=FAKE-vibe-" + Long.toHexString(random.nextLong()) + "\n"
                     : "FAKE-" + entry.getKey() + "-" + Long.toHexString(random.nextLong()) + "\n";
                 put(path, value.getBytes(StandardCharsets.UTF_8));
@@ -280,9 +282,69 @@ public final class SignOutFilesCheck {
             expect(SignOutFiles.remove(root, "vibe"), "remove said no key was there");
             String env = new String(Files.readAllBytes(new File(root, "harness/vibe/home/.vibe/.env").toPath()), StandardCharsets.UTF_8);
             expect(env.contains("OTHER_SETTING=kept") && !env.contains("MISTRAL_API_KEY"), "the .env is not as expected");
+            expect(!new File(root, SignOutFiles.VIBE_OIDC).exists(), "oidc_tokens.json stayed");
             expect(!SignOutFiles.left(root, "vibe"), "left() still sees a key");
             expect(!SignOutFiles.remove(root, "vibe"), "a repeat found a key");
             othersUnchanged("vibe");
+        } });
+
+        check("vibe: OIDC-only removes oidc_tokens.json and auth_mechanism.json, keeps .env untouched", new Body() { @Override public void run() throws Exception {
+            byte[] envOnly = "OTHER_SETTING=kept\n".getBytes(StandardCharsets.UTF_8);
+            put(SignOutFiles.VIBE_ENV, envOnly);
+            leave(SignOutFiles.VIBE_AUTH_MECHANISM, "{\"version\":1,\"mechanism\":\"oidc\",\"source\":\"explicit\"}\n".getBytes(StandardCharsets.UTF_8));
+            expect(SignOutFiles.left(root, "vibe"), "left() missed oidc_tokens.json");
+            expect(SignOutFiles.remove(root, "vibe"), "remove said nothing was there");
+            expect(!new File(root, SignOutFiles.VIBE_OIDC).exists(), "oidc_tokens.json stayed");
+            expect(!new File(root, SignOutFiles.VIBE_AUTH_MECHANISM).exists(), "auth_mechanism.json stayed");
+            expect(java.util.Arrays.equals(Files.readAllBytes(new File(root, SignOutFiles.VIBE_ENV).toPath()), envOnly), ".env changed");
+            expect(!SignOutFiles.left(root, "vibe") && !SignOutFiles.remove(root, "vibe"), "repeat not clean");
+            othersUnchanged("vibe");
+        } });
+
+        check("vibe: dual (.env key + OIDC + auth_mechanism.json) removes all credentials and keeps OTHER_SETTING", new Body() { @Override public void run() throws Exception {
+            leave(SignOutFiles.VIBE_AUTH_MECHANISM, "{\"version\":1,\"mechanism\":\"oidc\",\"source\":\"explicit\"}\n".getBytes(StandardCharsets.UTF_8));
+            expect(SignOutFiles.remove(root, "vibe"), "remove said nothing was there");
+            String env = new String(Files.readAllBytes(new File(root, SignOutFiles.VIBE_ENV).toPath()), StandardCharsets.UTF_8);
+            expect(env.equals("OTHER_SETTING=kept\n"), "unexpected .env");
+            expect(!new File(root, SignOutFiles.VIBE_OIDC).exists() && !new File(root, SignOutFiles.VIBE_AUTH_MECHANISM).exists(), "OIDC files stayed");
+            expect(!SignOutFiles.left(root, "vibe"), "left() still true");
+            othersUnchanged("vibe");
+        } });
+
+        check("vibe: symlink or directory at oidc_tokens.json is refused and left() stays true", new Body() { @Override public void run() throws Exception {
+            File target = new File(root, "oidc-keep.json");
+            Files.write(target.toPath(), "keep\n".getBytes(StandardCharsets.UTF_8));
+            File oidc = new File(root, SignOutFiles.VIBE_OIDC);
+            oidc.delete();
+            Files.createSymbolicLink(oidc.toPath(), target.toPath());
+            boolean linkRefused = false;
+            try { SignOutFiles.remove(root, "vibe"); } catch (java.io.IOException expected) { linkRefused = true; }
+            expect(linkRefused && SignOutFiles.left(root, "vibe") && target.isFile(), "symlink oidc_tokens.json was not refused");
+            oidc.delete();
+            expect(new File(oidc, "inner").mkdirs(), "setup dir");
+            boolean dirRefused = false;
+            try { SignOutFiles.remove(root, "vibe"); } catch (java.io.IOException expected) { dirRefused = true; }
+            expect(dirRefused && SignOutFiles.left(root, "vibe"), "directory oidc_tokens.json was not refused");
+        } });
+
+        check("vibe: .vibe-*.tmp with OIDC or truncated JSON keeps left() true; harmless JSON does not", new Body() { @Override public void run() throws Exception {
+            put(SignOutFiles.VIBE_ENV, "OTHER_SETTING=kept\n".getBytes(StandardCharsets.UTF_8));
+            new File(root, SignOutFiles.VIBE_OIDC).delete();
+            File temp = new File(root, "harness/vibe/home/.vibe/.vibe-0123456789abcdef.tmp");
+            Files.write(temp.toPath(), "{\"version\":1,\"mechanism\":\"oidc\"}\n".getBytes(StandardCharsets.UTF_8));
+            expect(!SignOutFiles.left(root, "vibe"), "harmless auth_mechanism temp false-positived");
+            Files.write(temp.toPath(), "{\"entries\":{\"cli-oidc:v1:tokens\":\"{}\"},\"version\":1}".getBytes(StandardCharsets.UTF_8));
+            expect(SignOutFiles.left(root, "vibe"), "OIDC temp missed");
+            Files.write(temp.toPath(), "{\"entries\":{\"cli-oid".getBytes(StandardCharsets.UTF_8));
+            expect(SignOutFiles.left(root, "vibe"), "truncated temp missed");
+            temp.delete();
+        } });
+
+        check("vibe: path-aware holds() treats oidc_tokens.json as a whole-file credential and checks .env bindings", new Body() { @Override public void run() throws Exception {
+            expect(SignOutFiles.holds("vibe", SignOutFiles.VIBE_OIDC, new byte[] {1}), "oidc blob not treated as credential");
+            expect(!SignOutFiles.holds("vibe", SignOutFiles.VIBE_OIDC, null), "null oidc blob");
+            expect(!SignOutFiles.holds("vibe", SignOutFiles.VIBE_ENV, "A=1\n".getBytes(StandardCharsets.UTF_8)), "env without key");
+            expect(SignOutFiles.holds("vibe", SignOutFiles.VIBE_ENV, "MISTRAL_API_KEY=x\n".getBytes(StandardCharsets.UTF_8)), "env with key");
         } });
 
         check("vibe: a CRLF .env line is removed and seen in a sealed copy", new Body() { @Override public void run() throws Exception {

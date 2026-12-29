@@ -216,6 +216,7 @@ class OfficeParityWithJava(unittest.TestCase):
             # The auth lab's own javac flags (build.py), plus the plain-JVM driver. Tasks.java's tamper task uses Vault, which
             # uses SessionStore and the shared lab classes, so those compile with it.
             sources = [LAB / "android-auth-lab/src/Tasks.java", LAB / "android-auth-lab/src/Vault.java",
+                       LAB / "android-auth-lab/src/SignOutFiles.java", LAB / "android-auth-lab/src/Json.java",
                        LAB / "android-auth-lab/src/SessionStore.java", LAB / "android-auth-lab/src/DotenvResidue.java", *sorted((LAB / "android-lab-common/src/com/vokativ/phoneagent/lab").glob("*.java")),
                        LAB / "android-auth-lab/tests/OfficeCheck.java"]
             subprocess.run([javac, "-encoding", "UTF-8", "-source", "8", "-target", "8", "-nowarn", "-bootclasspath", android_jar,
@@ -279,7 +280,7 @@ class VibeSetup(unittest.TestCase):
     def test_config_is_checked_not_written(self):
         self.assertIsNone(self.problem(self.GOOD))
         self.assertIn("enable_telemetry = false", self.problem(self.GOOD.replace("= false", "= true")))
-        self.assertIsNone(self.problem(self.GOOD + '[[models]]\nname = "mistral-vibe-cli-latest"\nprovider = "mistral"\nalias = "mistral-medium-3.5"\n'))
+        self.assertIsNone(self.problem(self.GOOD + '[[models]]\nname = "mistral-medium-3.5"\nprovider = "mistral"\nalias = "mistral-medium-3.5"\n'))
         self.assertIn("enable_telemetry = false", self.problem(""))  # the alias is Vibe's built-in one: no entry is required
 
     def test_oh_my_pi_is_paused_not_a_default_run_and_not_a_choice(self):

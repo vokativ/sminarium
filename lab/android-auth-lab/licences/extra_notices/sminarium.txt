@@ -18,9 +18,10 @@ The four compatibility libraries the app loads into the agents' processes
 licence instead, so loading them puts no condition on the agents. Their MIT
 notice is listed with them on this screen.
 
-Source code: the complete source of each released build is planned to be
-at https://sminarium.com/source. That page is not live yet; until it is, the
-written source offer on this screen is the way to get the source.
+Source code: the complete source of each released build is published at
+https://github.com/vokativ/sminarium (tagged per release) and listed at
+https://sminarium.com/source/. The written source offer on this screen also
+applies.
 
 The name Sminarium and the app's icon artwork are not covered by this licence. A
 changed copy that is published needs its own name and icon (TRADEMARKS.md in

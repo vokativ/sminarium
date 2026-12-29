@@ -45,7 +45,7 @@ OUT = HERE / "assets" / "licences"
 TOOLS_LOCK = HERE.parent / "android-tools-lab" / "inputs.lock.json"
 AUTH_LOCK = HERE / "inputs.lock.json"
 CACHE = pathlib.Path(os.path.expanduser("~/.phone-agent-harness-cache"))
-RECIPE_COMMIT = "e71e4cd408f82f53ff0063be22745f6495357f60"  # termux-packages commit the tools lab's recipes were built with
+RECIPE_COMMIT = "9caba6fcac08cbad4eed0d3a66902632a66fb37a"  # termux-packages commit read for the 28 December 2026 re-stage (parent of fontconfig 2.19.0 bump, so fontconfig matches shipped 2.18.4; local debs stay pinned at e71e4cd4 in lab/android-tools-lab/recipes/build.sh)
 RECIPE_RAW = "https://raw.githubusercontent.com/termux/termux-packages/" + RECIPE_COMMIT + "/packages/{name}/build.sh"
 RECIPE_TREE = "https://github.com/termux/termux-packages/tree/" + RECIPE_COMMIT + "/packages/{name}"
 COPYLEFT = re.compile(r"GPL|LGPL|AGPL|MPL|EPL|CDDL")
@@ -55,9 +55,9 @@ NOTICE_FILE = re.compile(r"(copyright|COPYING|COPYRIGHT|LICEN[CS]E|LICENCE|NOTIC
 MANIFEST_KEYS = {
     "harnesses/harnesses.json",
     "harnesses/vibe.json",
-    "harnesses/vibe-3.1.2/uv.lock",
-    "harnesses/pi-1.10.0/package-lock.json",
-    "harnesses/acp-runtime-9b5445ac19cd/package-lock.json",
+    "harnesses/vibe-3.2.9/uv.lock",
+    "harnesses/pi-1.12.0/package-lock.json",
+    "harnesses/acp-runtime-652c1f1111b6/package-lock.json",
     "termux-aarch64-toolslab/inputs.json",
 }
 NOTICE_LIMIT = 300_000
@@ -287,13 +287,14 @@ class Build:
         base = filename[:-4]
         name, version = base.split("-")[0], base.split("-")[1]
         cid = "pypi:" + name.lower().replace("_", "-") + "-" + version
-        path = CACHE / "harnesses" / "vibe-3.1.2" / "wheels" / filename
+        vibe_dir = f"vibe-{self.vibe['version']}"
+        path = CACHE / "harnesses" / vibe_dir / "wheels" / filename
         with zipfile.ZipFile(path) as archive:
             meta = next((n for n in archive.namelist() if n.endswith(".dist-info/METADATA")), None)
             metadata = archive.read(meta).decode("utf8", "replace") if meta else None
         licence = (metadata and metadata_licence(metadata)) or "UNVERIFIED"
         self.add(cid, name=name, version=version, kind="python-wheel", licence=licence,
-                 licence_evidence="METADATA of the wheel (harnesses/vibe-3.1.2/wheels)",
+                 licence_evidence=f"METADATA of the wheel (harnesses/{vibe_dir}/wheels)",
                  source={"url": "https://pypi.org/project/" + name + "/" + version + "/", "binary_url": None, "template": None,
                          "sha256": None, "recipe": None, "homepage": None})
         self.packages.append("\t".join(["vibe-wheel", name, version, licence]))
@@ -312,7 +313,8 @@ class Build:
 
     def vibe_part(self, name, pattern):
         cid = "vibe:" + name
-        path = sorted((CACHE / "harnesses" / "vibe-3.1.2").glob(pattern))[0]
+        vibe_dir = f"vibe-{self.vibe['version']}"
+        path = sorted((CACHE / "harnesses" / vibe_dir).glob(pattern))[0]
         info = subprocess.run(["tar", "-xJOf", str(path), ".PKGINFO"], capture_output=True, text=True, check=True).stdout
         version = re.search(r"^pkgver = (.+)$", info, re.M).group(1)
         lics = [x.strip() for x in re.findall(r"^license = (.+)$", info, re.M)]

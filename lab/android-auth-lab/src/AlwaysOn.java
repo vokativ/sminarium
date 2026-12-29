@@ -123,7 +123,7 @@ final class AlwaysOn {
      * "Sminarium is stopped" notice, whose tap starts the service. Never throws.
      */
     static void startIfEnabled(Context context, String reason) {
-        if (!enabled) return;
+        if (!enabled || Role.isPhone(context)) return;
         try {
             context.startForegroundService(new Intent(context, AgentService.class).putExtra("reason", reason));
         } catch (Throwable error) {

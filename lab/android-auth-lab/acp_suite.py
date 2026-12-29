@@ -211,7 +211,7 @@ BAD_HOST_EVENTS = ("host_restarted", "adapter_exited", "stalled", "protocol_erro
 # D10 (docs/DECISIONS.md): while everything is testing, every harness runs its provider's cheapest model (the values of JobSessions
 # and agentd's TEST_MODELS). A session picks it through the adapter's `model` config option; `--model` is `auto` or that exact model.
 TEST_MODELS = {"codex": "gpt-6-luna", "claude": "claude-haiku-5-5", "agy": "gemini-3.8-flash", "pi": "openai/gpt-6-luna",
-               "omp": "openai-codex/gpt-6-luna", "vibe": "mistral-medium-3.5"}
+               "omp": "openai-codex/gpt-6-luna", "vibe": "mistral-5-0-nano"}
 # Values an adapter may offer instead of the exact test model: Claude Code names its models by alias (`haiku` = the cheapest, D10).
 MODEL_ALIASES = {"claude-haiku-5-5": ("haiku",)}
 # D11 (18 October 2026): OMP with Claude is not tested, and Pi with Claude was removed (Anthropic bills third-party use as extra usage,

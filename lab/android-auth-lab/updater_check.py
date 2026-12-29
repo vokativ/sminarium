@@ -73,15 +73,17 @@ line is appended to --output (use a new file each run).
 import argparse
 import datetime
 import fnmatch
+import hashlib
 import json
+import pathlib
 import re
 import shlex
 import subprocess
 import sys
 import time
-from typing import NamedTuple, Optional
+from typing import Callable, NamedTuple, Optional
 
-from run_suite import HARNESSES, OPT_IN, PACKAGE, first_row_context, keep_awake, restore, run_task
+from run_suite import HARNESSES, OPT_IN, PACKAGE, RUN_MODELS, first_row_context, keep_awake, restore, run_task
 from tamper_test import ALL_CREDENTIAL_PATHS
 
 TASK = "script"
@@ -125,8 +127,9 @@ SCRIPT_END = r'rm -f "$err"; if [ -n "$bad" ]; then printf "END:findfail\0"; els
 # READ_SCRIPT, in order: the files (READ_LOOP); BLIND/BLINDNEW records for directories the owner cannot read or enter
 # (`! -perm -500`; BLINDNEW when the directory itself changed after the marker, a check that works on an unreadable
 # directory); one WRAPPER record, the hex of the only file whose exact content is allowlisted (AGENTAPI_PATH, read with cat,
-# only if it is a regular file of at most 128 bytes); the end record. $1 root, $2 marker, $3 never-read patterns, $4 tree
-# patterns, $5 the wrapper's path, $6 Vibe's bash-env.sh (one VIBEENV record, same rule).
+# only if it is a regular file of at most 128 bytes); VIBEENV (same rule); PBABIN (BrowserHost's launcher, at most 512 bytes);
+# PBAPY (SHA-256 of pba_browser.py via sha256sum, stderr captured into the variable so END/stderr stays clean); the end record.
+# $1 root, $2 marker, $3 never-read patterns, $4 tree patterns, $5 agentapi, $6 bash-env.sh, $7 pba-browser, $8 pba_browser.py.
 READ_SCRIPT = (SCRIPT_PRELUDE +
                'clr; find "$1" -type f ! -path "$1/.updater-check-err" -newercm "$2" -exec sh -c \'' + READ_LOOP + '\' sh "$3" "$4" {} + 2>"$err"; chk $? || bad=1; '
                'clr; find "$1" -type d ! -perm -500 -exec sh -c \'for d; do printf "%s:%s\\0" "$0" "$d"; done\' BLIND {} + 2>"$err"; chk $? || bad=1; '
@@ -134,7 +137,29 @@ READ_SCRIPT = (SCRIPT_PRELUDE +
                'w=$5; if [ -f "$w" ] && [ ! -L "$w" ] && [ $(wc -c < "$w") -le 128 ]; then '
                'printf "WRAPPER:%s\\0" "$(cat "$w" | od -An -tx1 | tr -d "\\n ")"; fi; '
                'w=$6; if [ -f "$w" ] && [ ! -L "$w" ] && [ $(wc -c < "$w") -le 128 ]; then '
-               'printf "VIBEENV:%s\\0" "$(cat "$w" | od -An -tx1 | tr -d "\\n ")"; fi; ' + SCRIPT_END)
+               'printf "VIBEENV:%s\\0" "$(cat "$w" | od -An -tx1 | tr -d "\\n ")"; fi; '
+               'd=${7%/*}; if [ -L "$d" ]; then printf "PBABINERR:symlink\\0PBAPYERR:symlink\\0"; '
+               'elif [ ! -e "$d" ]; then printf "PBABINERR:missing\\0PBAPYERR:missing\\0"; '
+               'elif [ ! -d "$d" ]; then printf "PBABINERR:type\\0PBAPYERR:type\\0"; '
+               'elif [ ! -r "$d" ] || [ ! -x "$d" ]; then printf "PBABINERR:unreadable\\0PBAPYERR:unreadable\\0"; '
+               'else '
+               'w=$7; if [ -L "$w" ]; then printf "PBABINERR:symlink\\0"; '
+               'elif [ ! -e "$w" ]; then printf "PBABINERR:missing\\0"; '
+               'elif [ ! -f "$w" ]; then printf "PBABINERR:type\\0"; '
+               'elif [ ! -r "$w" ]; then printf "PBABINERR:unreadable\\0"; '
+               'else sz=$(wc -c < "$w" 2>&1 | tr -d " \\n"); '
+               'case "$sz" in ""|*[!0-9]*) printf "PBABINERR:unreadable\\0";; '
+               '*) if [ "$sz" -gt 512 ]; then printf "PBABINERR:size\\0"; '
+               'else h=$(cat "$w" | od -An -tx1 | tr -d "\\n "); e=$((sz * 2)); '
+               'case "$h" in *[!0-9a-f]*) printf "PBABINERR:unreadable\\0";; '
+               '*) if [ "${#h}" -eq "$e" ]; then printf "PBABIN:%s\\0" "$h"; else printf "PBABINERR:unreadable\\0"; fi;; esac; fi;; esac; fi; '
+               'w=$8; if [ -L "$w" ]; then printf "PBAPYERR:symlink\\0"; '
+               'elif [ ! -e "$w" ]; then printf "PBAPYERR:missing\\0"; '
+               'elif [ ! -f "$w" ]; then printf "PBAPYERR:type\\0"; '
+               'elif [ ! -r "$w" ]; then printf "PBAPYERR:unreadable\\0"; '
+               'else h=$(sha256sum "$w" 2>&1); h=${h%% *}; '
+               'case "$h" in ""|*[!0-9a-f]*) printf "PBAPYERR:unreadable\\0";; '
+               '*) if [ "${#h}" -eq 64 ]; then printf "PBAPY:%s\\0" "$h"; else printf "PBAPYERR:unreadable\\0"; fi;; esac; fi; fi; ' + SCRIPT_END)
 # The one listing of names (only to find the extraction markers): NUL-terminated names, then the end record.
 LIST_SCRIPT = (SCRIPT_PRELUDE + 'clr; find "$1" -type f ! -path "$1/.updater-check-err" -newercm "$2" -print0 2>"$err"; chk $? || bad=1; '
                + SCRIPT_END)
@@ -148,6 +173,16 @@ AGENTAPI_CONTENT = b'#!/bin/sh\nexec "/usr/local/bin/language_server_shim" agent
 # clean of Vibe's own Python variables. Allowed only at this path with exactly these bytes.
 VIBE_BASH_ENV_PATH = "files/harness/vibe/home/.vibe/bash-env.sh"
 VIBE_BASH_ENV_CONTENT = b"unset PYTHONHOME PYTHONPATH PYTHONNOUSERSITE BASH_ENV\n"
+PBA_BROWSER_PATH = "files/pba-bin/pba-browser"
+PBA_BROWSER_PY_PATH = "files/pba-bin/pba_browser.py"
+PBA_BROWSER_LAUNCHER_RE = re.compile(
+    (
+        r"^#!/system/bin/sh\n"
+        r"# pba-browser: the app's browser for agents \(docs/BROWSER\.md\)\. Rewritten at every session start\.\n"
+        r"exec (?P<root>/data/(?:user/[0-9]+|data)/" + re.escape(PACKAGE) + r'/files)/usr/bin/python3 -I (?P=root)/pba-bin/pba_browser\.py "\$@"\n$'
+    ).encode("ascii")
+)
+PBA_BROWSER_PY_SHA256 = hashlib.sha256((pathlib.Path(__file__).resolve().parent / "assets" / "pba-browser.py").read_bytes()).hexdigest()
 
 
 class Allow(NamedTuple):
@@ -155,6 +190,7 @@ class Allow(NamedTuple):
     pattern: re.Pattern
     reason: str
     content: Optional[bytes] = None  # if set, the file is allowed only with exactly these bytes (the device reads them)
+    verify: Optional[Callable[[Optional[bytes]], bool]] = None  # if set, the device-supplied value in wrappers[path] must satisfy verify(value)
 
 
 # ALLOWLIST: exact files an executable-looking name is expected for, and why. The first row that matches decides; a file
@@ -176,6 +212,12 @@ ALLOWLIST = (
           "the app rewrites it at every Vibe session (HarnessLaunch.vibeEnvironment) so Vibe's bash tool starts without Vibe's own "
           "Python variables; content must match exactly",
           VIBE_BASH_ENV_CONTENT),
+    Allow("pba-browser", re.compile(re.escape(PBA_BROWSER_PATH) + "$"),
+          "the app rewrites this launcher script at every session start (BrowserHost.addTo); exact launcher format must match",
+          verify=lambda raw: raw is not None and bool(PBA_BROWSER_LAUNCHER_RE.fullmatch(raw))),
+    Allow("pba-browser-py", re.compile(re.escape(PBA_BROWSER_PY_PATH) + "$"),
+          "the app rewrites this copy of its own APK asset (assets/pba-browser.py) at every session start (BrowserHost.addTo); SHA-256 must match",
+          verify=lambda raw: raw is not None and raw == PBA_BROWSER_PY_SHA256.encode("ascii")),
 )
 
 # EXTRACTION_TREES: (name, the marker the app writes when it has extracted the tree, the tree's root). A marker newer than
@@ -234,7 +276,8 @@ def command_line(words):
 
 def read_command(roots):
     """The words of the read command, unquoted (run_as_line quotes them): one sh -c script with its arguments."""
-    return ["sh", "-c", READ_SCRIPT, "sh", LIST_ROOT, MARKER, " ".join(NEVER_READ_PATTERNS), " ".join(tree_patterns(roots)), AGENTAPI_PATH, VIBE_BASH_ENV_PATH]
+    return ["sh", "-c", READ_SCRIPT, "sh", LIST_ROOT, MARKER, " ".join(NEVER_READ_PATTERNS), " ".join(tree_patterns(roots)),
+            AGENTAPI_PATH, VIBE_BASH_ENV_PATH, PBA_BROWSER_PATH, PBA_BROWSER_PY_PATH]
 
 
 class Answer(NamedTuple):
@@ -243,6 +286,7 @@ class Answer(NamedTuple):
     wrappers: dict   # {path: the bytes of the one file whose exact content is allowlisted}
     complete: bool   # the end record was exactly END:ok
     end: str = ""    # the payload of the end record ("ok", "nomarker", "findfail"), "" if there was none
+    helper_errors: Optional[dict] = None  # {path: reason} when PBABIN/PBAPY probe failed (symlink/missing/type/unreadable/size)
 
 
 HEX_TAG = re.compile(r"(?:[0-9a-fA-F]{2}){0,4}")
@@ -254,7 +298,7 @@ def parse_answer(data):
     up to 4 bytes of hex with a name, BLIND or BLINDNEW with a directory, WRAPPER with hex, END:ok. A record without a
     valid tag (a stray error text, anything else) is never merged into a name: it is an ERR record for that exact text.
     The answer is complete only if its end record is exactly END:ok."""
-    records, blind, wrappers, end = {}, {}, {}, ""
+    records, blind, wrappers, helper_errors, end = {}, {}, {}, {}, ""
     for raw in data.split(b"\0"):
         if not raw:
             continue
@@ -268,21 +312,30 @@ def parse_answer(data):
             wrappers[AGENTAPI_PATH] = bytes.fromhex(rest)
         elif found and tag == "VIBEENV" and HEX_ANY.fullmatch(rest):
             wrappers[VIBE_BASH_ENV_PATH] = bytes.fromhex(rest)
+        elif found and tag == "PBABIN" and HEX_ANY.fullmatch(rest):
+            wrappers[PBA_BROWSER_PATH] = bytes.fromhex(rest)
+        elif found and tag == "PBAPY" and re.fullmatch(r"[0-9a-fA-F]{64}", rest):
+            wrappers[PBA_BROWSER_PY_PATH] = rest.lower().encode("ascii")
+        elif found and tag == "PBABINERR":
+            helper_errors[PBA_BROWSER_PATH] = rest
+        elif found and tag == "PBAPYERR":
+            helper_errors[PBA_BROWSER_PY_PATH] = rest
         elif found and tag == "END":
             end = rest
         elif found and HEX_TAG.fullmatch(tag):
             records[rest] = bytes.fromhex(tag)
         else:
             records[text] = "ERR"
-    return Answer(records, blind, wrappers, end == "ok", end)
+    return Answer(records, blind, wrappers, end == "ok", end, helper_errors or None)
 
 
-def classify(records, blind=None, wrappers=None):
+def classify(records, blind=None, wrappers=None, helper_errors=None, require_helpers=False):
     """Classifies the files of a listing. `records` is {name: first 4 bytes, or "SKIP" (never read), "TREE" (below a tree
     extracted this run, not read) or "ERR" (not readable)}, `blind` {directory that cannot be read: changed after the
     marker}, `wrappers` {path: bytes} for an allowlist row that needs an exact content, all as parse_answer returns them.
-    Names decide first (allowlist, extension), then the record."""
-    blind, wrappers = blind or {}, wrappers or {}
+    Names decide first (allowlist, extension), then the record. When `require_helpers` is True (release scan mode), both
+    browser helpers must be present and verified even if find skipped them (e.g. missing or replaced with a symlink)."""
+    blind, wrappers, helper_errors = blind or {}, wrappers or {}, helper_errors or {}
     newer = set(records)
     roots = extraction_roots(newer)
     outside = {"flagged": [], "unreadable": []}
@@ -294,11 +347,19 @@ def classify(records, blind=None, wrappers=None):
         where = inside if in_tree else outside
         if in_tree:
             inside["files"] += 1
-        rule = None if in_tree else allowed_by(path)  # nothing below a tree extracted this run is ever allowlisted
+        unreadable_non_tree = not isinstance(record, bytes) and not (never_read(path) or record == "SKIP") and not (record == "TREE" and in_tree)
+        rule = None if (in_tree or unreadable_non_tree) else allowed_by(path)  # nothing below a tree extracted this run or unreadable is ever allowlisted
+        mismatch = False
         if rule and rule.content is not None and wrappers.get(path) != rule.content:
             rule = None  # the exact-content row does not cover this file: it is judged like any other
+            mismatch = True
+        elif rule and rule.verify is not None and not rule.verify(wrappers.get(path)):
+            rule = None  # failed launcher or asset SHA-256 verification: never allowlisted
+            mismatch = True
         if rule:
             allowlisted[rule.name] = allowlisted.get(rule.name, 0) + 1
+        elif record == "ERR":
+            where["unreadable"].append(path)  # unreadable is never allowlisted or misclassified as extension
         elif EXECUTABLE_NAME.search(path):
             where["flagged"].append({"path": path, "why": "extension"})
         elif never_read(path) or record == "SKIP":
@@ -311,8 +372,22 @@ def classify(records, blind=None, wrappers=None):
             where["flagged"].append({"path": path, "why": "elf"})
         elif record.startswith(SHEBANG):
             where["flagged"].append({"path": path, "why": "shebang"})
+        elif mismatch:
+            where["flagged"].append({"path": path, "why": "content"})
         else:
             clean += 1
+    if require_helpers:
+        seen_flagged = {item["path"] for part in (outside, inside) for item in part["flagged"]}
+        seen_unreadable = {path for part in (outside, inside) for path in part["unreadable"]}
+        for path in (PBA_BROWSER_PATH, PBA_BROWSER_PY_PATH):
+            if path in seen_flagged or path in seen_unreadable:
+                continue
+            err = helper_errors.get(path)
+            if err == "unreadable":
+                outside["unreadable"].append(path)
+            elif err or not allowed_by(path).verify(wrappers.get(path)):
+                outside["flagged"].append({"path": path, "why": "content"})
+        outside["unreadable"].sort()
     for part in (outside, inside):
         part["flagged"].sort(key=lambda item: item["path"])
     blind_dirs = [{"path": path, "newer": blind[path], "in_extracted_tree": (path + "/").startswith(tuple(roots))} for path in sorted(blind)]
@@ -350,7 +425,7 @@ def utc_now():
 
 
 def build_row(harnesses, sessions, wait_seconds, marker_time, classification, marker_removed, error, marker_changed=False):
-    counts = {"newer_files": 0, "allowlisted": 0, "flagged_extension": 0, "flagged_elf": 0, "flagged_shebang": 0, "never_read": 0,
+    counts = {"newer_files": 0, "allowlisted": 0, "flagged_extension": 0, "flagged_elf": 0, "flagged_shebang": 0, "flagged_content": 0, "never_read": 0,
               "unreadable": 0, "other": 0, "extracted_files": 0, "blind_dirs": 0}
     flagged, unreadable, allowlisted, reasons, blind_dirs = [], [], {}, [], []
     extracted = {"markers": [], "files": 0, "not_read": 0, "flagged_count": 0, "flagged_sample": [], "unreadable_count": 0}
@@ -358,7 +433,7 @@ def build_row(harnesses, sessions, wait_seconds, marker_time, classification, ma
         flagged, unreadable, allowlisted = classification["flagged"], classification["unreadable"], classification["allowlisted"]
         inside = classification["extracted_this_run"]
         counts = {"newer_files": classification["newer_files"], "allowlisted": sum(allowlisted.values()),
-                  **{f"flagged_{why}": sum(1 for item in flagged if item["why"] == why) for why in ("extension", "elf", "shebang")},
+                  **{f"flagged_{why}": sum(1 for item in flagged if item["why"] == why) for why in ("extension", "elf", "shebang", "content")},
                   "never_read": classification["never_read"], "unreadable": len(unreadable), "other": classification["other"],
                   "extracted_files": inside["files"], "blind_dirs": len(classification["blind_dirs"])}
         blind_dirs = classification["blind_dirs"]
@@ -375,12 +450,13 @@ def build_row(harnesses, sessions, wait_seconds, marker_time, classification, ma
             "installed_apk_sha256": None, **first_row_context()}
 
 
-def classify_device(device):
+def classify_device(device, require_helpers=False):
     """The listing in two steps: the names first (to see which trees the app extracted), then the answer of one device
     command that lists and reads at once, with those trees left unread."""
     roots = extraction_roots({path for path in device.list_newer() if path != MARKER})
     answer = device.read_records(sorted(roots))
-    return classify({path: record for path, record in answer.records.items() if path != MARKER}, answer.blind, answer.wrappers)
+    return classify({path: record for path, record in answer.records.items() if path != MARKER},
+                    answer.blind, answer.wrappers, answer.helper_errors, require_helpers=require_helpers)
 
 
 def run_check(device, harnesses, timeout, wait_seconds, sleep=time.sleep):
@@ -400,7 +476,7 @@ def run_check(device, harnesses, timeout, wait_seconds, sleep=time.sleep):
         if wait_seconds:
             sleep(wait_seconds)
         changed = device.marker_mtime() != started  # a missing marker is a change too
-        classification = classify_device(device)
+        classification = classify_device(device, require_helpers=True)
     except (Exception, SystemExit) as problem:
         error = f"{type(problem).__name__}: {problem}"
     finally:
@@ -505,6 +581,8 @@ class AdbDevice:
 
     def run_session(self, key, timeout):
         _, harness, extras = {**HARNESSES, **OPT_IN}[key]
+        if key in RUN_MODELS:
+            extras = {**extras, "model": RUN_MODELS[key]}
         return run_task(harness, extras, TASK, timeout)
 
     def list_newer(self):
@@ -567,7 +645,7 @@ def report(row):
     results = ", ".join("{}={}".format(session["harness"], session["result"]) for session in row["sessions"]) or "none"
     print(f"updater_check: {row['verdict']}  harnesses {','.join(row['harnesses'])}  sessions {results}")
     print("  newer files {newer_files}: allowlisted {allowlisted}, flagged {flagged_extension} by extension + {flagged_elf} by ELF magic "
-          "+ {flagged_shebang} by shebang, other {other}, never read {never_read}, unreadable {unreadable}".format(**counts))
+          "+ {flagged_shebang} by shebang + {flagged_content} by content, other {other}, never read {never_read}, unreadable {unreadable}".format(**counts))
     for name, count in sorted(row["allowlisted"].items()):
         print(f"  allowlisted {name}: {count}")
     for item in row["flagged"]:

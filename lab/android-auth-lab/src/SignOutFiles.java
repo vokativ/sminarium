@@ -26,7 +26,7 @@ import java.util.Map;
  *  - Pi: the "openai" entry of auth.json is removed and the other entries are kept (Pi's own logout rewrote the file in place, so a kill
  *    halfway could lose them).
  *  - Mistral Vibe: the MISTRAL_API_KEY binding of .vibe/.env is removed, found with python-dotenv's grammar (quoted keys, quoted values over
- *    several lines); every other byte is kept.
+ *    several lines); every other byte is kept. Vibe 3.2.9's OIDC bundle (oidc_tokens.json) and persisted auth mechanism (auth_mechanism.json) are deleted.
  *
  * A rewrite goes to one fixed staging path next to its own credentials file (<file>.pba-signout-tmp), created exclusively without following
  * links, and deleted in a finally whether the rewrite worked or not; app start deletes only those known paths (stagingPaths). It is synced, renamed over the old file, and the directory is synced; a delete syncs its directory too.
@@ -40,6 +40,11 @@ final class SignOutFiles {
     /** The only provider the phone signs Pi in with (R2-11), and so the only entry its sign-out removes (LoginFlows.PI_SIGN_OUT_PROVIDER). */
     static final String PI_PROVIDER = "openai";
     static final String VIBE_KEY = "MISTRAL_API_KEY";
+    static final String VIBE_ENV = "harness/vibe/home/.vibe/.env";
+    static final String VIBE_OIDC = "harness/vibe/home/.vibe/oidc_tokens.json";
+    static final String VIBE_AUTH_MECHANISM = "harness/vibe/home/.vibe/auth_mechanism.json";
+    private static final String VIBE_TEMP_PREFIX = ".vibe-";
+    private static final String VIBE_TEMP_SUFFIX = ".tmp";
     /** Appended to a credentials file's name: the one staging path of its rewrite (Vault owns it, so its seal removes exactly these). */
     static final String STAGING_SUFFIX = Vault.SIGNOUT_STAGING_SUFFIX;
 
@@ -53,7 +58,10 @@ final class SignOutFiles {
         if (paths == null || "omp".equals(harness)) throw new IOException("unknown agent");
         for (String path : paths) checkPath(filesDir, path);
         if ("pi".equals(harness)) return removePi(new File(filesDir, paths.get(0)));
-        if ("vibe".equals(harness)) return removeVibe(new File(filesDir, paths.get(0)));
+        if ("vibe".equals(harness)) {
+            checkPath(filesDir, VIBE_AUTH_MECHANISM);
+            return removeVibe(filesDir);
+        }
         boolean any = false;
         for (String path : paths) {
             File target = new File(filesDir, path);
@@ -151,16 +159,22 @@ final class SignOutFiles {
             for (String path : paths) checkPath(filesDir, path);
             if ("pi".equals(harness)) return holds("pi", read(new File(filesDir, paths.get(0))));
             if ("vibe".equals(harness)) {
-                File env = new File(filesDir, paths.get(0));
-                if (holds("vibe", read(env))) return true;
-                // An interrupted Vibe write leaves the key in a ".tmp_*" sibling, which the vault may later promote over .env.
+                File env = new File(filesDir, VIBE_ENV);
+                File oidc = new File(filesDir, VIBE_OIDC);
+                if (holds("vibe", VIBE_ENV, read(env)) || present(oidc)) return true;
+                // Interrupted Vibe writes leave API keys in ".tmp_*" siblings (which the vault may later promote over .env) or OIDC bundles in ".vibe-*.tmp".
                 File[] siblings = env.getParentFile().listFiles();
                 if (siblings == null && present(env.getParentFile())) return true; // the directory cannot be listed: not proven
                 if (siblings != null) for (File sibling : siblings) {
-                    String name = sibling.getName(); // the vault's dotenv and staging writes too: an interrupted one can hold the key
-                    if (!name.startsWith(".tmp_") && !name.startsWith(Vault.STAGING) && !name.equals(env.getName() + STAGING_SUFFIX)) continue;
+                    String name = sibling.getName(); // the vault's dotenv and staging writes too: an interrupted one can hold credentials
+                    boolean dotenvTemp = name.startsWith(".tmp_") || name.equals(env.getName() + STAGING_SUFFIX);
+                    boolean vaultStaging = name.startsWith(Vault.STAGING);
+                    boolean vibeAtomicTemp = name.startsWith(VIBE_TEMP_PREFIX) && name.endsWith(VIBE_TEMP_SUFFIX);
+                    if (!dotenvTemp && !vaultStaging && !vibeAtomicTemp) continue;
                     if (Files.isSymbolicLink(sibling.toPath()) || !sibling.isFile()) return true;
-                    if (holds("vibe", Files.readAllBytes(sibling.toPath()))) return true;
+                    byte[] bytes = Files.readAllBytes(sibling.toPath());
+                    if ((dotenvTemp || vaultStaging) && holds("vibe", VIBE_ENV, bytes)) return true;
+                    if ((vaultStaging || vibeAtomicTemp) && holdsVibeOidcTemp(bytes)) return true;
                 }
                 return false;
             }
@@ -169,6 +183,35 @@ final class SignOutFiles {
         } catch (IOException | RuntimeException unproven) {
             return true;
         }
+    }
+
+    /** Path-aware proof on bytes (a sealed copy of the vault); null: no file. Vibe's oidc_tokens.json is a whole-file credential; .env holds MISTRAL_API_KEY. */
+    static boolean holds(String harness, String path, byte[] bytes) {
+        if (bytes == null) return false;
+        if ("vibe".equals(harness) && VIBE_OIDC.equals(path)) return true;
+        return holds(harness, bytes);
+    }
+
+    /** True when a Vibe atomic-write temp (".vibe-*.tmp") may hold OIDC token data (truncated/unparseable JSON fails closed). */
+    static boolean holdsVibeOidcTemp(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) return false;
+        String text = new String(bytes, StandardCharsets.UTF_8);
+        Object parsed;
+        try {
+            parsed = Json.parse(text);
+        } catch (RuntimeException unparseable) {
+            return true;
+        }
+        if (!(parsed instanceof Map)) return true;
+        Object entries = ((Map<?, ?>) parsed).get("entries");
+        if (entries instanceof Map) {
+            for (Object key : ((Map<?, ?>) entries).keySet()) {
+                String name = String.valueOf(key).toLowerCase(java.util.Locale.ROOT);
+                if (name.contains("cli-oidc") || name.contains("oidc")) return true;
+            }
+        }
+        String lower = text.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("access_token") || lower.contains("refresh_token") || lower.contains("id_token") || lower.contains("cli-oidc");
     }
 
     /** The same proof on bytes (a sealed copy of the vault); null: no file. For the file agents any file is a sign-in. Unparseable: holds. */
@@ -259,7 +302,22 @@ final class SignOutFiles {
         return out;
     }
 
-    private static boolean removeVibe(File env) throws IOException {
+    private static boolean removeVibe(File filesDir) throws IOException {
+        boolean removedEnv = removeVibeEnv(new File(filesDir, VIBE_ENV));
+        boolean removedOidc = deleteIfPresent(new File(filesDir, VIBE_OIDC), "vibe");
+        deleteIfPresent(new File(filesDir, VIBE_AUTH_MECHANISM), "vibe");
+        return removedEnv || removedOidc;
+    }
+
+    private static boolean deleteIfPresent(File target, String harness) throws IOException {
+        if (!present(target)) return false;
+        Files.delete(target.toPath());
+        syncDirectory(target.getParentFile());
+        if (present(target)) throw new IOException("could not delete a sign-in file of " + harness);
+        return true;
+    }
+
+    private static boolean removeVibeEnv(File env) throws IOException {
         byte[] bytes = read(env);
         if (bytes == null) return false;
         String text = new String(bytes, StandardCharsets.UTF_8);

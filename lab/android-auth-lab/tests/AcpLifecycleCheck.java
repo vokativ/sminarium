@@ -64,6 +64,7 @@ public final class AcpLifecycleCheck {
         check("lifecycle: a delayed handshake success of a retired epoch publishes nothing over its replacement (R2-APP-02)", AcpLifecycleCheck::delayedHandshakeSuccess);
         check("lifecycle: a prompt accepted while a launch failure is published is answered at once and the session stays usable (R2-APP-03)", AcpLifecycleCheck::launchFailureWindow);
         check("lifecycle: a stop that fails during shutdown, or ends after its bounded wait, is quarantined on disk (R2-APP-04)", AcpLifecycleCheck::shutdownPersistsQuarantine);
+        check("lifecycle: awaitRetired waits past shutdownWaitMillis for delayed launches/stops and fences late exits before same-process restart (PR #233)", AcpLifecycleCheck::shutdownAwaitRetiredForSameProcessRestart);
         check("lifecycle: a failed start sweep quarantines every session that could have owned a process (R2-APP-04)", AcpLifecycleCheck::failedSweepQuarantinesLiveSessions);
         check("lifecycle: shutdown closes create, registration and launch for good (R2-APP-05)", AcpLifecycleCheck::shutdownClosesAdmission);
         check("lifecycle: a probe whose stop is unconfirmed keeps its slot and gate until a retry confirms (R2-APP-06)", AcpLifecycleCheck::probeFailedStop);
@@ -425,7 +426,7 @@ public final class AcpLifecycleCheck {
         stopper.join(ceiling(10_000));
         ok(!stopper.isAlive(), "shutdown finished");
         eq(1, rig.launcher.started.size(), "the retry completed after shutdown began and the queued session started nothing");
-        eq("queued", rig.state(other), "it is still queued");
+        eq("queued", rig.broker.session(other).state(), "it is still queued");
     }
 
     // --- A-F08 ---------------------------------------------------------------------------------------------------------------
@@ -657,6 +658,441 @@ public final class AcpLifecycleCheck {
         Rig b = new Rig(second, false, unconfirmed);
         eq("failed", b.state(id2), "quarantined after the restart too");
         ok(b.gate.holds(id2), "with its reservation");
+    }
+
+    private static void shutdownAwaitRetiredForSameProcessRestart() throws Exception {
+        // 1. delayed launch: awaitRetired stays false past shutdownWaitMillis until the launch returns and is stopped, then same-process restart succeeds
+        Rig first = new Rig(1);
+        first.config.shutdownWaitMillis = 150;
+        Fake adapter = new Fake(true);
+        first.launcher.prepare(adapter);
+        first.launcher.startEntered = new CountDownLatch(1);
+        first.launcher.startLatch = new CountDownLatch(1);
+        Map<String, Object> made = first.call("POST", "/v1/acp/sessions", AcpJson.object("harness", "test-acp"));
+        eq(201L, status(made), "create");
+        String id = (String) made.get("id");
+        ok(first.launcher.startEntered.await(ceiling(5000), TimeUnit.MILLISECONDS), "delayed launch entered");
+        first.broker.stop();
+        ok(!first.broker.awaitRetired(80), "awaitRetired stays false while delayed launch is still running");
+        first.launcher.startLatch.countDown();
+        ok(first.broker.awaitRetired(5000), "awaitRetired turns true once delayed launch and stop finish");
+        ok(first.broker.allGone(), "allGone true when delayed launch is stopped cleanly");
+        eq(1, adapter.stops, "delayed launch adapter stopped");
+        ok(!first.gate.holds(id) && first.gate.held.isEmpty(), "shared gate released after late clean stop: " + first.gate.held);
+        eq(0, first.broker.liveSlots(), "slots released after late clean stop");
+        ok(first.gate.tryAcquire("job-0000000000000000", "codex"), "shared gate free for new job after late clean stop");
+        first.gate.release("job-0000000000000000");
+        Rig after = new Rig(first, first.gate, true, AcpBroker.CONTAINED);
+        Fake fresh = new Fake(true);
+        after.launcher.prepare(fresh);
+        eq(202L, status(after.rpc(id, promptFrame("p-restart", "hi"))), "prompt after same-process restart");
+        Map<String, Object> promptReq = fresh.expect("session/prompt", 5000);
+        fresh.reply(promptReq.get("id"), AcpJson.object("stopReason", "end_turn"));
+        after.waitState(id, "idle");
+        after.broker.stop();
+
+        // 2. delayed unconfirmed stop: late exit after shutdown cannot rewrite quarantined state
+        Rig second = new Rig(1);
+        second.config.shutdownWaitMillis = 150;
+        Fake slow = new Fake(true);
+        slow.survivors.add(99);
+        slow.stopLatch = new CountDownLatch(1);
+        String id2 = second.create(slow);
+        second.waitState(id2, "idle");
+        second.broker.stop();
+        ok(!second.broker.awaitRetired(80), "awaitRetired stays false while delayed stop is still running");
+        slow.stopLatch.countDown();
+        ok(second.broker.awaitRetired(5000), "awaitRetired turns true after delayed stop settles");
+        ok(!second.broker.allGone(), "allGone false when delayed stop left survivors");
+        second.broker.lifecycle(id2).stop(AcpLifecycle.Reason.exit(null));
+        eq(AcpLifecycle.State.QUARANTINED, second.broker.lifecycle(id2).state(), "late exit after shutdown fenced");
+        ok(second.broker.isRetired(), "retired broker stays retired after fenced late exit");
+        AcpBroker.Containment unconfirmed = new AcpBroker.Containment() { @Override public boolean retry() { return false; } };
+        Rig b = new Rig(second, false, unconfirmed);
+        eq("failed", b.state(id2), "quarantined after same-process restart");
+        ok(b.gate.holds(id2), "holds gate after same-process restart");
+        b.broker.stop();
+
+        // 3. in-flight POST .../attach paused before route()/attach() drains before retirement and cannot overwrite state.json after restart
+        final Rig third = new Rig(1);
+        String id3 = third.create(new Fake(true));
+        third.waitState(id3, "idle");
+        eq(200L, status(third.call("POST", "/v1/acp/sessions/" + id3 + "/attach", AcpJson.object("client", "client-0000000000000001", "name", "A"))), "initial attach");
+        final CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
+        third.broker.beforeRoute = new Runnable() {
+            @Override public void run() {
+                third.broker.beforeRoute = null;
+                entered.countDown();
+                await(release);
+            }
+        };
+        final AtomicReference<Map<String, Object>> lateAttach = new AtomicReference<>();
+        Thread attacher = new Thread(new Runnable() {
+            @Override public void run() {
+                lateAttach.set(third.call("POST", "/v1/acp/sessions/" + id3 + "/attach", AcpJson.object("client", "client-0000000000000002", "name", "B")));
+            }
+        });
+        attacher.start();
+        ok(entered.await(ceiling(5000), TimeUnit.MILLISECONDS), "attach handler paused before route()");
+        third.broker.stop();
+        ok(!third.broker.awaitRetired(80), "awaitRetired stays false while admitted attach handler is in flight");
+        release.countDown();
+        attacher.join(ceiling(5000));
+        ok(lateAttach.get() != null && status(lateAttach.get()) == 503, "in-flight attach refused with 503 after stop: " + lateAttach.get());
+        ok(third.broker.awaitRetired(5000), "awaitRetired turns true once admitted attach handler drains");
+        ok(third.gate.held.isEmpty(), "gate empty after attach drain");
+        Map<String, Object> postStop = third.call("POST", "/v1/acp/sessions/" + id3 + "/attach", AcpJson.object("client", "client-0000000000000003", "name", "C"));
+        eq(503L, status(postStop), "post-stop attach refused with 503");
+        Rig after3 = new Rig(third, third.gate, true, AcpBroker.CONTAINED);
+        eq("client-0000000000000001", AcpJson.str(AcpJson.map(after3.snapshot(id3).get("controller")), "client"), "controller stayed client-1 after drained attach and restart");
+        after3.broker.stop();
+
+        // 4. snapshot overlap and irreversible retirement: GET snapshots are closed after stop() and never call BrowserHold.holder()
+        final Rig fourth = new Rig(1);
+        final FakeBrowserLive browser4 = new FakeBrowserLive("client-0000000000000001");
+        fourth.config.browser = browser4;
+        String id4 = fourth.create(new Fake(true));
+        fourth.waitState(id4, "idle");
+        final CountDownLatch getEntered = new CountDownLatch(1), getRelease = new CountDownLatch(1);
+        fourth.broker.beforeRoute = new Runnable() {
+            @Override public void run() {
+                fourth.broker.beforeRoute = null;
+                getEntered.countDown();
+                await(getRelease);
+            }
+        };
+        final AtomicReference<Map<String, Object>> overlappingGet = new AtomicReference<>();
+        Thread getter = new Thread(new Runnable() {
+            @Override public void run() {
+                overlappingGet.set(fourth.call("GET", "/v1/acp/sessions/" + id4, null));
+            }
+        });
+        getter.start();
+        ok(getEntered.await(ceiling(5000), TimeUnit.MILLISECONDS), "snapshot GET paused before route()");
+        fourth.broker.stop();
+        ok(!fourth.broker.awaitRetired(80), "awaitRetired stays false while overlapping snapshot GET is in flight");
+        getRelease.countDown();
+        getter.join(ceiling(5000));
+        ok(overlappingGet.get() != null && status(overlappingGet.get()) == 200, "admitted overlapping snapshot GET completed: " + overlappingGet.get());
+        ok(fourth.broker.awaitRetired(5000), "awaitRetired turns true once overlapping snapshot GET finishes");
+        ok(fourth.broker.isRetired(), "broker retired irreversibly");
+        int statesAfterRetire = browser4.stateCalls.get();
+        Map<String, Object> postGetOne = fourth.call("GET", "/v1/acp/sessions/" + id4, null);
+        Map<String, Object> postGetAll = fourth.call("GET", "/v1/acp/sessions", null);
+        eq(503L, status(postGetOne), "post-retirement GET session refused with 503");
+        eq("shutting_down", postGetOne.get("code"), "post-retirement GET session code");
+        eq(503L, status(postGetAll), "post-retirement GET sessions refused with 503");
+        eq("shutting_down", postGetAll.get("code"), "post-retirement GET sessions code");
+        eq(statesAfterRetire, browser4.stateCalls.get(), "post-retirement GETs never touch BrowserHold.holder()");
+        ok(fourth.broker.isRetired(), "broker stays retired after refused GETs");
+
+        // 5. refused attach after stop leaves client-1's browser hold untouched
+        final Rig fifth = new Rig(1);
+        final FakeBrowserLive browser5 = new FakeBrowserLive("client-0000000000000001");
+        fifth.config.browser = browser5;
+        String id5 = fifth.create(new Fake(true));
+        fifth.waitState(id5, "idle");
+        eq(200L, status(fifth.call("POST", "/v1/acp/sessions/" + id5 + "/attach", AcpJson.object("client", "client-0000000000000001", "name", "A"))), "attach client-1");
+        final CountDownLatch att5Entered = new CountDownLatch(1), att5Release = new CountDownLatch(1);
+        fifth.broker.beforeRoute = new Runnable() {
+            @Override public void run() {
+                fifth.broker.beforeRoute = null;
+                att5Entered.countDown();
+                await(att5Release);
+            }
+        };
+        final AtomicReference<Map<String, Object>> refusedAttach = new AtomicReference<>();
+        Thread attacher5 = new Thread(new Runnable() {
+            @Override public void run() {
+                refusedAttach.set(fifth.call("POST", "/v1/acp/sessions/" + id5 + "/attach", AcpJson.object("client", "client-0000000000000002", "name", "B")));
+            }
+        });
+        attacher5.start();
+        ok(att5Entered.await(ceiling(5000), TimeUnit.MILLISECONDS), "attach paused before route()");
+        fifth.broker.stop();
+        att5Release.countDown();
+        attacher5.join(ceiling(5000));
+        eq(503L, status(refusedAttach.get()), "refused attach returns 503");
+        eq("shutting_down", refusedAttach.get().get("code"), "refused attach code");
+        eq(0, browser5.releaseCalls.get(), "refused attach never releases client-1's browser hold");
+        eq("client-0000000000000001", browser5.holderClient, "client-1 still holds the browser");
+        ok(fifth.broker.awaitRetired(5000), "fifth broker retires cleanly");
+        Rig after5 = new Rig(fifth, fifth.gate, true, AcpBroker.CONTAINED);
+        eq("client-0000000000000001", AcpJson.str(AcpJson.map(after5.snapshot(id5).get("controller")), "client"), "controller stayed client-1 after refused attach");
+        after5.broker.stop();
+
+        // 6. committed attach racing shutdown completes atomically with browser_release + controller_changed while retirement waits
+        final File root6 = Files.createTempDirectory("acprig6").toFile();
+        final AtomicLong clock6 = new AtomicLong(1_000_000_000_000L);
+        final AcpCoreCheck.Launcher launcher6 = new AcpCoreCheck.Launcher();
+        final AcpCoreCheck.CountingGate gate6 = new AcpCoreCheck.CountingGate();
+        final FakeBrowserLive browser6 = new FakeBrowserLive("client-0000000000000001");
+        browser6.releaseEntered = new CountDownLatch(1);
+        browser6.releaseProceed = new CountDownLatch(1);
+        final AcpBroker.Config cfg6 = new AcpBroker.Config();
+        cfg6.maxLive = 1;
+        cfg6.idleParkMillis = 10_000; cfg6.pendingTtlMillis = 30_000; cfg6.cancelGraceMillis = 5_000; cfg6.stallMillis = 20_000;
+        cfg6.startTimeoutMillis = 8_000; cfg6.termGraceMillis = 1234; cfg6.maxPending = 3; cfg6.maxFrameBytes = 100_000; cfg6.tickMillis = 20;
+        cfg6.shutdownWaitMillis = 150;
+        cfg6.browser = browser6;
+        final AcpBroker broker6 = new AcpBroker(root6, launcher6, gate6, null, cfg6, new AcpBroker.Clock() { @Override public long millis() { return clock6.get(); } });
+        broker6.start(true, AcpBroker.CONTAINED);
+        try {
+            launcher6.prepare(new Fake(true));
+            Map<String, Object> made6 = callBroker(broker6, "POST", "/v1/acp/sessions", AcpJson.object("harness", "test-acp"));
+            eq(201L, status(made6), "create 6: " + made6);
+            String id6 = (String) made6.get("id");
+            waitFor(() -> "idle".equals(broker6.session(id6).state()), 5000, "session 6 idle");
+            eq(200L, status(callBroker(broker6, "POST", "/v1/acp/sessions/" + id6 + "/attach", AcpJson.object("client", "client-0000000000000001", "name", "A"))), "attach client-1");
+            final AtomicReference<Map<String, Object>> committedAttach = new AtomicReference<>();
+            Thread attacher6 = new Thread(new Runnable() {
+                @Override public void run() {
+                    committedAttach.set(callBroker(broker6, "POST", "/v1/acp/sessions/" + id6 + "/attach", AcpJson.object("client", "client-0000000000000002", "name", "B")));
+                }
+            });
+            attacher6.start();
+            ok(browser6.releaseEntered.await(ceiling(5000), TimeUnit.MILLISECONDS), "committed attach entered browser.release()");
+            broker6.stop();
+            ok(!broker6.awaitRetired(80), "awaitRetired stays false while committed attach holds browser takeover");
+            browser6.releaseProceed.countDown();
+            attacher6.join(ceiling(5000));
+            eq(200L, status(committedAttach.get()), "committed attach finished with 200: " + committedAttach.get());
+            ok(broker6.awaitRetired(5000), "sixth broker retires after committed attach finishes");
+            ok(broker6.isRetired(), "sixth broker retired irreversibly");
+            Rig after6 = new Rig(root6, clock6, 1, gate6, true, AcpBroker.CONTAINED);
+            eq("client-0000000000000002", AcpJson.str(AcpJson.map(after6.snapshot(id6).get("controller")), "client"), "controller became client-2 after committed takeover");
+            List<Map<String, Object>> releases6 = hostEvents(after6, id6, "browser_release");
+            eq(1, releases6.size(), "one browser_release logged: " + releases6);
+            eq("user", releases6.get(0).get("why"), "browser_release why=user");
+            List<Map<String, Object>> changes6 = hostEvents(after6, id6, "controller_changed");
+            ok(!changes6.isEmpty() && "client-0000000000000002".equals(changes6.get(changes6.size() - 1).get("client")), "controller_changed ends with client-2: " + changes6);
+            after6.broker.stop();
+        } finally {
+            broker6.stop();
+            deleteDir(root6);
+        }
+
+        // 7. async lease-expiry browserReleased() admitted while committed attach holds activeTakeovers keeps log open after attach exits
+        final File root7 = Files.createTempDirectory("acprig7").toFile();
+        final AtomicLong clock7 = new AtomicLong(1_000_000_000_000L);
+        final AcpCoreCheck.Launcher launcher7 = new AcpCoreCheck.Launcher();
+        final AcpCoreCheck.CountingGate gate7 = new AcpCoreCheck.CountingGate();
+        final FakeBrowserLive browser7 = new FakeBrowserLive("client-0000000000000001");
+        browser7.releaseEntered = new CountDownLatch(1);
+        browser7.releaseProceed = new CountDownLatch(1);
+        final AcpBroker.Config cfg7 = new AcpBroker.Config();
+        cfg7.maxLive = 1;
+        cfg7.idleParkMillis = 10_000; cfg7.pendingTtlMillis = 30_000; cfg7.cancelGraceMillis = 5_000; cfg7.stallMillis = 20_000;
+        cfg7.startTimeoutMillis = 8_000; cfg7.termGraceMillis = 1234; cfg7.maxPending = 3; cfg7.maxFrameBytes = 100_000; cfg7.tickMillis = 20;
+        cfg7.shutdownWaitMillis = 150;
+        cfg7.browser = browser7;
+        final AcpBroker broker7 = new AcpBroker(root7, launcher7, gate7, null, cfg7, new AcpBroker.Clock() { @Override public long millis() { return clock7.get(); } });
+        broker7.start(true, AcpBroker.CONTAINED);
+        try {
+            launcher7.prepare(new Fake(true));
+            Map<String, Object> made7 = callBroker(broker7, "POST", "/v1/acp/sessions", AcpJson.object("harness", "test-acp"));
+            eq(201L, status(made7), "create 7: " + made7);
+            final String id7 = (String) made7.get("id");
+            waitFor(() -> "idle".equals(broker7.session(id7).state()), 5000, "session 7 idle");
+            eq(200L, status(callBroker(broker7, "POST", "/v1/acp/sessions/" + id7 + "/attach", AcpJson.object("client", "client-0000000000000001", "name", "A"))), "attach 7 client-1");
+            final AtomicReference<Map<String, Object>> committedAttach7 = new AtomicReference<>();
+            Thread attacher7 = new Thread(new Runnable() {
+                @Override public void run() {
+                    committedAttach7.set(callBroker(broker7, "POST", "/v1/acp/sessions/" + id7 + "/attach", AcpJson.object("client", "client-0000000000000002", "name", "B")));
+                }
+            });
+            attacher7.start();
+            ok(browser7.releaseEntered.await(ceiling(5000), TimeUnit.MILLISECONDS), "committed attach 7 entered browser.release()");
+            broker7.stop();
+            final CountDownLatch relEntered = new CountDownLatch(1), relProceed = new CountDownLatch(1);
+            broker7.beforeBrowserRelease = new Runnable() {
+                @Override public void run() {
+                    broker7.beforeBrowserRelease = null;
+                    relEntered.countDown();
+                    await(relProceed);
+                }
+            };
+            Thread asyncLease = new Thread(new Runnable() {
+                @Override public void run() {
+                    browser7.holderClient = null;
+                    browser7.listener.released(id7, "client-0000000000000001", "lease");
+                }
+            });
+            asyncLease.start();
+            ok(relEntered.await(ceiling(5000), TimeUnit.MILLISECONDS), "async lease browserReleased admitted and paused before session lock");
+            browser7.releaseProceed.countDown();
+            attacher7.join(ceiling(5000));
+            eq(200L, status(committedAttach7.get()), "committed attach 7 finished with 200: " + committedAttach7.get());
+            ok(!broker7.awaitRetired(80), "awaitRetired stays false while admitted browserReleased holds activeLogWriters");
+            relProceed.countDown();
+            asyncLease.join(ceiling(5000));
+            ok(broker7.awaitRetired(5000), "seventh broker retires once browserReleased finishes");
+            ok(broker7.isRetired(), "seventh broker retired irreversibly");
+            Rig after7 = new Rig(root7, clock7, 1, gate7, true, AcpBroker.CONTAINED);
+            eq("client-0000000000000002", AcpJson.str(AcpJson.map(after7.snapshot(id7).get("controller")), "client"), "controller became client-2 after async lease overlap");
+            List<Map<String, Object>> releases7 = hostEvents(after7, id7, "browser_release");
+            eq(1, releases7.size(), "one async lease browser_release persisted: " + releases7);
+            eq("lease", releases7.get(0).get("why"), "browser_release why=lease");
+            List<Map<String, Object>> changes7 = hostEvents(after7, id7, "controller_changed");
+            ok(!changes7.isEmpty() && "client-0000000000000002".equals(changes7.get(changes7.size() - 1).get("client")), "controller_changed 7 ends with client-2: " + changes7);
+            after7.broker.stop();
+        } finally {
+            broker7.stop();
+            deleteDir(root7);
+        }
+
+        shutdownWithUndeliveredBrowserRelease();
+    }
+
+    // 8. The gate clears the holder during a committed attach, and the callback runs after attach and stop.
+    private static void shutdownWithUndeliveredBrowserRelease() throws Exception {
+        final String first = "client-0000000000000001", second = "client-0000000000000002";
+        File root = Files.createTempDirectory("acp-undelivered-release").toFile();
+        AtomicLong now = new AtomicLong(1_000_000_000_000L);
+        AcpCoreCheck.Launcher launcher = new AcpCoreCheck.Launcher();
+        AcpCoreCheck.CountingGate gate = new AcpCoreCheck.CountingGate();
+        CountDownLatch attachEntered = new CountDownLatch(1), readHolder = new CountDownLatch(1);
+        CountDownLatch releaseCleared = new CountDownLatch(1), deliverRelease = new CountDownLatch(1);
+        AtomicReference<AcpBrowserLive.Released> releaseListener = new AtomicReference<>();
+        AtomicBoolean pauseState = new AtomicBoolean();
+        BrowserHold hold = new BrowserHold(new BrowserHold.Clock() {
+            @Override public long now() { return now.get(); }
+            @Override public long wall() { return now.get(); }
+            @Override public void pause(Object monitor, long millis) { throw new AssertionError("unexpected wait at the gate"); }
+        }, 30L, 300L, new BrowserHold.Listener() {
+            @Override public Runnable prepareRelease(String id, String client, String why) {
+                Runnable delivery = releaseListener.get().prepareRelease(id, client, why);
+                return () -> {
+                    releaseCleared.countDown();
+                    await(deliverRelease);
+                    if (delivery != null) delivery.run();
+                };
+            }
+        });
+        FakeBrowserLive browser = new FakeBrowserLive(null) {
+            @Override public State state(String id) {
+                if (pauseState.getAndSet(false)) {
+                    attachEntered.countDown();
+                    await(readHolder);
+                }
+                BrowserHold.Holder holder = hold.holder();
+                State state = new State();
+                state.holderClient = holder == null ? null : holder.client;
+                return state;
+            }
+            @Override public void listen(Released released) { releaseListener.set(released); }
+        };
+        AcpBroker.Config cfg = new AcpBroker.Config();
+        cfg.shutdownWaitMillis = 150;
+        cfg.browser = browser;
+        AcpBroker broker = new AcpBroker(root, launcher, gate, null, cfg, now::get);
+        broker.start(true, AcpBroker.CONTAINED);
+        Thread attacher = null, expiry = new Thread(hold::tick, "test-lease-expiry");
+        try {
+            launcher.prepare(new Fake(true));
+            Map<String, Object> made = callBroker(broker, "POST", "/v1/acp/sessions", AcpJson.object("harness", "test-acp"));
+            eq(201L, status(made), "create session with real hold gate");
+            String id = (String) made.get("id"), path = "/v1/acp/sessions/" + id + "/attach";
+            waitFor(() -> "idle".equals(broker.session(id).state()), 5000, "session idle before browser takeover");
+            eq(200L, status(callBroker(broker, "POST", path, AcpJson.object("client", first))), "first phone takes control");
+            eq(BrowserHold.Took.TOOK, hold.take(id, first, "A", 0, () -> true), "first phone holds browser");
+
+            AtomicReference<Map<String, Object>> attached = new AtomicReference<>();
+            pauseState.set(true);
+            attacher = new Thread(() -> attached.set(callBroker(broker, "POST", path, AcpJson.object("client", second))), "test-browser-takeover");
+            attacher.start();
+            ok(attachEntered.await(ceiling(5000), TimeUnit.MILLISECONDS), "takeover committed before the holder is read");
+            now.addAndGet(30L);
+            expiry.start();
+            ok(releaseCleared.await(ceiling(5000), TimeUnit.MILLISECONDS), "lease cleared, callback paused before entering the broker");
+            readHolder.countDown();
+            attacher.join(ceiling(5000));
+            ok(!attacher.isAlive(), "attach saw the empty gate and returned while release delivery was paused");
+            eq(200L, status(attached.get()), "second phone takes control");
+            eq(0, browser.releaseCalls.get(), "attach found no holder to revoke");
+
+            broker.stop();
+            ok(!broker.awaitRetired(80), "broker must wait for the release still paused outside the broker");
+            deliverRelease.countDown();
+            expiry.join(ceiling(5000));
+            ok(!expiry.isAlive(), "lease callback finished");
+            ok(broker.awaitRetired(5000), "broker retires after the release reaches the log");
+
+            Rig restarted = new Rig(root, now, 1, gate, true, AcpBroker.CONTAINED);
+            try {
+                eq(second, AcpJson.str(AcpJson.map(restarted.snapshot(id).get("controller")), "client"), "takeover persisted");
+                List<Map<String, Object>> releases = hostEvents(restarted, id, "browser_release");
+                eq(1, releases.size(), "exactly one lease release persisted: " + releases);
+                eq("lease", releases.get(0).get("why"), "release reason persisted");
+            } finally {
+                restarted.broker.stop();
+            }
+        } finally {
+            readHolder.countDown();
+            deliverRelease.countDown();
+            if (attacher != null) attacher.join(ceiling(5000));
+            expiry.join(ceiling(5000));
+            broker.stop();
+            deleteDir(root);
+        }
+    }
+
+    private static void deleteDir(File file) {
+        if (file == null || !file.exists()) return;
+        File[] children = file.isDirectory() && !Files.isSymbolicLink(file.toPath()) ? file.listFiles() : null;
+        if (children != null) for (File child : children) deleteDir(child);
+        file.delete();
+    }
+
+    private static Map<String, Object> callBroker(AcpBroker broker, String method, String path, Object body) {
+        byte[] bytes = body == null ? new byte[0] : AcpJson.write(body).getBytes(StandardCharsets.UTF_8);
+        JobServer.AcpReply reply = broker.handle(new JobServer.AcpRequest(method, path, new LinkedHashMap<String, String>(), new LinkedHashMap<String, String>(), bytes, true));
+        Map<String, Object> out = reply.json == null ? new LinkedHashMap<String, Object>() : AcpJson.map(AcpJson.parse(reply.json));
+        out.put("_status", AcpJson.num(reply.status));
+        return out;
+    }
+
+    private static class FakeBrowserLive implements AcpBrowserLive {
+        final AtomicInteger stateCalls = new AtomicInteger(), releaseCalls = new AtomicInteger();
+        volatile String holderClient;
+        volatile Released listener;
+        volatile CountDownLatch releaseEntered, releaseProceed;
+
+        FakeBrowserLive(String holderClient) { this.holderClient = holderClient; }
+
+        @Override public State state(String sessionId) {
+            stateCalls.incrementAndGet();
+            State st = new State();
+            st.state = holderClient == null ? "idle" : "held";
+            st.holderClient = holderClient;
+            st.holderName = holderClient == null ? null : "A";
+            st.version = 1;
+            return st;
+        }
+
+        @Override public Frame frame(String sessionId, long since, String client) { return null; }
+
+        @Override public State hold(String sessionId, String client, String name, long deadlineNanos) { return state(sessionId); }
+
+        @Override public State release(String sessionId, String client) {
+            releaseCalls.incrementAndGet();
+            CountDownLatch entered = releaseEntered, proceed = releaseProceed;
+            if (entered != null) entered.countDown();
+            if (proceed != null) await(proceed);
+            String prior = holderClient;
+            if (prior != null && prior.equals(client)) {
+                holderClient = null;
+                Released ear = listener;
+                if (ear != null) ear.released(sessionId, prior, "user");
+            }
+            return state(sessionId);
+        }
+
+        @Override public long input(String sessionId, String client, Input input, long deadlineNanos) { return 1; }
+
+        @Override public void ended(String sessionId) { holderClient = null; }
+
+        @Override public void listen(Released released) { listener = released; }
     }
 
     private static void failedSweepQuarantinesLiveSessions() throws Exception {

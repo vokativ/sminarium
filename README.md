@@ -76,7 +76,7 @@ Run these five harnesses on the spare device using these account pairings:
 
 ### Built-In Computer Toolset & Live Browser (`pba-browser`)
 
-- **Computer toolset (`lab/android-tools-lab`):** Includes `bash`, `ripgrep`, `git`, `curl`, `fd`, `jq`, `yq`, `sqlite3`, `pandoc`, `typst`, Poppler, `qpdf`, `ffmpeg`, and ImageMagick. Python 3 includes NumPy, pandas, SciPy, Matplotlib, pypdf, fpdf2, and the Paper Office forks for Word, PowerPoint, and Excel files.
+- **Computer toolset (`lab/android-tools-lab`):** Includes `bash`, `ripgrep`, `git`, `curl`, `fd`, `jq`, `yq`, `sqlite3`, `pandoc`, `typst`, Poppler, `qpdf`, `ffmpeg`, and ImageMagick. Python 3 includes NumPy, pandas, SciPy, Matplotlib, pypdf, fpdf2, and the Paper Office forks for Word, PowerPoint, and Excel files. See [how Sminarium's Linux environment works](docs/LINUX_ENVIRONMENT.md) for how this Termux-derived userland is built, how it compares to normal Linux, and the diagrams under the hood.
 - **Agents' WebView browser (`pba-browser`):** Agents can inspect HTML reports they create or browse public `https://` pages (`shot`, `text`, `pdf`, `snapshot`, `click`, `fill`). The WebView filter refuses device-local and private-network addresses on a best-effort basis; it is not LAN isolation, and some traffic (such as WebSocket connections) can't be filtered. Don't open untrusted pages on a network you care about. See the [limits in docs/BROWSER.md](docs/BROWSER.md#what-a-page-may-reach).
 - **Live browser preview and takeover:** Tap **Watch** on the chat card to open the live view, or open **Live Browser** from **✦ Superpowers**. Tap **Use the page** to scroll, tap, or type; while you hold it, the agent's browser commands wait. Tap **Give it back** when you're done. A waiting command can return early, so the agent may need to retry it; the task doesn't always resume on its own. Typing is blocked only in password inputs and in fields the page marks as one-time codes or as card number, security code or expiry date; any other field (a cardholder name, an unmarked text box) takes your typing, and the agent can see it, for example in its next screenshot. Don't enter sensitive information in the shared browser.
 
@@ -97,7 +97,7 @@ Run these five harnesses on the spare device using these account pairings:
 ### Direct Security & Optional Linux Mode
 
 - **No Sminarium relay:** The two devices talk over home Wi-Fi or your own Tailscale network using mutual TLS 1.3, with pinned ECDSA P-256 keys in Android Keystore ([docs/PHONE_CLIENT.md](docs/PHONE_CLIENT.md)).
-- **Optional Linux mode (`lab/linux-vm`):** Secondary backend using Google's Linux Terminal VM (Debian) on supported Android 15+ devices with AVF ([docs/LINUX_VM_MODE.md](docs/LINUX_VM_MODE.md)). Testing is paused.
+- **Optional Linux mode (`lab/linux-vm`):** Secondary backend using Google's Linux Terminal VM (Debian) on supported Android 15+ devices with AVF ([docs/LINUX_VM_MODE.md](docs/LINUX_VM_MODE.md)). Testing is paused. Compare it with the primary app-mode environment in [docs/LINUX_ENVIRONMENT.md](docs/LINUX_ENVIRONMENT.md).
 
 ---
 
@@ -106,6 +106,7 @@ Run these five harnesses on the spare device using these account pairings:
 | Document | Topic |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Build, test and rules for contributors and coding agents |
+| [docs/LINUX_ENVIRONMENT.md](docs/LINUX_ENVIRONMENT.md) | How the bundled Linux environment works, its diagrams, and how it compares to desktop Linux and Linux VM mode |
 | [docs/ACP.md](docs/ACP.md) & [docs/ACP_CLIENT.md](docs/ACP_CLIENT.md) | Multi-turn session protocol and mobile client screens |
 | [docs/BROWSER.md](docs/BROWSER.md) | Built-in `pba-browser` and live page takeover |
 | [docs/PHONE_CLIENT.md](docs/PHONE_CLIENT.md) | mTLS 1.3 pairing, first run, sign-in, and connection protocol (the older [docs/PHONE_FLOW.md](docs/PHONE_FLOW.md) is an unimplemented historical draft) |

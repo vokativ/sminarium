@@ -334,13 +334,12 @@ final class HarnessLaunch {
      * The model Vibe's ACP config lists for the session's "model" option: JobSessions.ACP_RECOMMENDED's vibe row (the cheap test
      * model of D10, TEST_MODELS["mistral"]); tests/test_jobserver.py checks that the two agree.
      */
-    static final String VIBE_ACP_MODEL = "mistral-medium-3.5";
+    static final String VIBE_ACP_MODEL = "mistral-5-0-nano";
     /**
-     * Vibe's own default alias (vibe/core/config/vibe_schema.py DEFAULT_MODELS, 3.0.4: API name mistral-vibe-cli-latest, provider mistral). The
-     * built-in list already holds it, so the config gets no [[models]] entry for it; any other model needs one (Vibe only knows the models its
-     * config lists).
+     * Vibe's own default alias (vibe/core/config/vibe_schema.py DEFAULT_MODELS, 3.2.9: API name mistral-large-4-0, provider mistral). The
+     * built-in list already holds it, so the config gets no [[models]] entry for it; any other model (including mistral-5-0-nano) gets one.
      */
-    static final String VIBE_BUILTIN_ALIAS = "mistral-medium-3.5";
+    static final String VIBE_BUILTIN_ALIAS = "mistral-large-4-0";
 
     /**
      * The adapter process of an ACP session: the harness's own ACP command over the same home and environment as its jobs
@@ -537,14 +536,17 @@ final class HarnessLaunch {
         File bashEnv = new File(vibeHome, "bash-env.sh");
         platform.write(bashEnv, "unset PYTHONHOME PYTHONPATH PYTHONNOUSERSITE BASH_ENV\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         env.put("BASH_ENV", bashEnv.getAbsolutePath());
+        // Vibe 3.2.9 ignores permission settings on custom agents (sandboxed.toml) and prints warnings on every run; remove the stale file.
+        File staleAgent = new File(new File(vibeHome, "agents"), "sandboxed.toml");
+        if (staleAgent.isFile()) staleAgent.delete();
         String dns = platform.dnsServers();
         if (dns.length() == 0) throw new IOException("No DNS servers on the active network");
         env.put("AUTHLAB_DNS", dns);
         return runtime;
     }
 
-    /** Vibe's mode id of the profile below (its file name): what the phone creates a Vibe task in when it gives Vibe wide permission. */
-    static final String VIBE_QUIET_MODE = "sandboxed";
+    /** Vibe's mode id of the profile below (overrides the built-in accept-edits approval policy in Vibe 3.2.9+): what the phone creates a Vibe task in when it gives Vibe wide permission. */
+    static final String VIBE_QUIET_MODE = "accept-edits";
 
     /**
      * Mistral Vibe's wide permission, the middle mode (#147 review P0; owner, 21 November 2026: option C, D71): an agent profile of Vibe's own (`$VIBE_HOME/agents/*.toml`

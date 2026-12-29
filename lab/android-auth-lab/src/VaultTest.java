@@ -271,6 +271,58 @@ final class VaultTest {
         plant(dotenvPath, newEnv);
         vault.seal("vibe");
 
+        // 11c. Vibe 3.2.9 OIDC token store (oidc_tokens.json) is sealed, isolated from other harnesses, restored verbatim,
+        // stays gone after logout, and a credential-bearing .vibe-*.tmp atomic-write leftover fails closed (UNRESOLVED).
+        String oidcPath = "harness/vibe/home/.vibe/oidc_tokens.json";
+        vault.unseal("vibe");
+        byte[] oidcBytes = ("{\"entries\":{\"cli-oidc:v1:tokens\":\"{\\\"access_token\\\":\\\"" + new String(fakeSecret("vibe"), StandardCharsets.UTF_8) + "\\\"}\"},\"version\":1}\n").getBytes(StandardCharsets.UTF_8);
+        plant(oidcPath, oidcBytes);
+        List<String> oidcSealNotes = vault.seal("vibe");
+        boolean oidcSealedClean = !new File(base, oidcPath).exists() && Vault.unresolved(oidcSealNotes).isEmpty()
+            && !anyFileContains(new File(new File(root, "vault"), "vibe"));
+        vault.unseal("codex");
+        boolean oidcHiddenFromCodex = !new File(base, oidcPath).exists();
+        vault.seal("codex");
+        vault.unseal("vibe");
+        boolean oidcRestored = same(oidcPath);
+        File oidcTemp = new File(vibeHome, ".vibe-deadbeef00112233.tmp");
+        put(oidcTemp, oidcBytes);
+        List<String> oidcTempNotes = vault.seal("vibe");
+        boolean oidcTempBlocked = oidcTemp.exists() && !Vault.unresolved(oidcTempNotes).isEmpty();
+        oidcTemp.delete();
+        vault.unseal("vibe");
+        new File(base, oidcPath).delete();
+        secrets.remove(oidcPath);
+        vault.seal("vibe");
+        vault.unseal("vibe");
+        boolean oidcLogoutStays = !new File(base, oidcPath).exists();
+        vault.seal("vibe");
+        check("vibe_oidc_sealed_isolated_and_temp_refused", oidcSealedClean && oidcHiddenFromCodex && oidcRestored && oidcTempBlocked && oidcLogoutStays,
+            oidcSealNotes.toString() + " " + oidcTempNotes);
+
+        // 11d. When Vibe's credential directory exists but cannot be listed (0100), with no canonical credential left to seal,
+        // seal() fails closed (UNRESOLVED) so an unseen .vibe-*.tmp cannot be bypassed.
+        vault.unseal("vibe");
+        new File(base, dotenvPath).delete();
+        secrets.remove(dotenvPath);
+        put(oidcTemp, oidcBytes);
+        boolean unlistableBlocked = false;
+        List<String> unlistableNotes = new ArrayList<>();
+        try {
+            android.system.Os.chmod(vibeHome.getAbsolutePath(), 0100);
+            unlistableNotes = vault.seal("vibe");
+            unlistableBlocked = !Vault.unresolved(unlistableNotes).isEmpty();
+        } finally {
+            android.system.Os.chmod(vibeHome.getAbsolutePath(), 0700);
+        }
+        oidcTemp.delete();
+        List<String> restoredDirNotes = vault.seal("vibe");
+        vault.unseal("vibe");
+        plant(dotenvPath, newEnv);
+        vault.seal("vibe");
+        check("vibe_unlistable_dir_fails_closed", unlistableBlocked && Vault.unresolved(restoredDirNotes).isEmpty(),
+            unlistableNotes.toString() + " " + restoredDirNotes);
+
         // 12. A plaintext file that cannot be deleted makes seal fail, not report success (R1-4).
         vault.unseal("codex");
         plant("harness/codex/home/.codex/auth.json", fakeSecret("codex")); // as a refreshed token would be, while open

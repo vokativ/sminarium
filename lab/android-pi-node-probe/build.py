@@ -36,13 +36,14 @@ DEBS_BY_ABI = {
         ("zlib_1.3.2*_x86_64.deb", "c61b089dd30981452f5953b2bad4c4e7857062b2abd971f87fb0aec441bc02f4"),
     ],
     "arm64-v8a": [
-        ("nodejs-lts_24.18.0-1_aarch64.deb", "490f4d08c45b25a7ea7db6ee466ebb3ee61f07083260b85332704ed018f59a87"),
-        ("libc++_*_aarch64.deb", "53d0b84a7ba7459024257cb94d5b136fe13ef858567f65a8064b35950799f2ca"),
-        ("openssl_1:3.6.5*_aarch64.deb", "a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b"),
-        ("c-ares_1.34.8*_aarch64.deb", "7681fc23e822d7988ba8b2adf3468f93ae68f724dda365cff1385096a9fa87e6"),
-        ("libicu_78.3*_aarch64.deb", "f536403f65a08fe0df6e7304184e902d54def77d5c3bd5edfd9109d57601d276"),
-        ("libsqlite_3.54.0*_aarch64.deb", "9adf91e118fcf4d449f0fb9668485d895916c4f76c2407da17ba114406f43a58"),
-        ("zlib_1.3.2*_aarch64.deb", "75e7d0af17fcc3b40004309fdc00a1ddb9ae08346dce5e269902c34ac3966ac9"),
+        ("c-ares_1.34.9_aarch64.deb", "623d84855e176f3f2a415d24c0e1d2f529356f4b5439bb3313e6d7ff0da4585c"),
+        ("libc++_30_aarch64.deb", "53d0b84a7ba7459024257cb94d5b136fe13ef858567f65a8064b35950799f2ca"),
+        ("libicu_79.1_aarch64.deb", "83c980a010e957738e3567127801d66a1b9bd7e404a4fda98788048ee57d606c"),
+        ("libsqlite_3.55.0_aarch64.deb", "0c8374c392f60b43eb61437dae1b30d1a45807960a6b80f356a398b6b722ea3a"),
+        ("nodejs-lts_24.24.0-1_aarch64.deb", "b7c171b8f490714933be33d522877fd933c49383e75646bb362019b2154a8678"),
+        ("openssl_1:4.1.1_aarch64.deb", "7fc9cc8ce4e8212cabb70d782dbfdebffab1a42a5f9aee15b706be19e51a5368"),
+        ("openssl3_3.6.5_aarch64.deb", "8efc6eb4dc623d669ede8da9c05a52e263ea676d394cc6560cfade0d55ffdcf4"),
+        ("zlib_1.4_aarch64.deb", "e3027565ae50bcd8ba5113c988b589754ae192c9cc3e6afbe3e4ed7c06b2598e"),
     ],
 }
 DEBS = DEBS_BY_ABI["x86_64"]
@@ -517,8 +518,9 @@ def build(arguments):
                      "-alias", "pi-node-lab", "-file", "lab-signing-certificate.der"], commands, environment)
         source_names = ("build.py", "AndroidManifest.xml", "src/PiProbeActivity.java", "README.md",
                         "extension/synthetic-note-tool.js")
+        node_version = next((pattern.split("_", 2)[1] for pattern, _ in debs_list if pattern.startswith("nodejs-lts_")), "unknown")
         provenance = {"schema": 1, "package": PACKAGE, "created_at_utc": stamp,
-            "declared_artifact": {"node": f"Termux nodejs-lts 24.18.0-1 {arguments.abi} Bionic", "pi": "1.1.0",
+            "declared_artifact": {"node": f"Termux nodejs-lts {node_version} {arguments.abi} Bionic", "pi": "1.1.0",
                                   "source": "explicit-local-inputs", "declaration_is_not_release_attestation": True},
             "build": {"host": "linux-x86_64", "compile_sdk": 36, "target_sdk": 36, "min_sdk": 30,
                       "abi": arguments.abi, "build_tools": properties(sdk_properties), "ndk_used": False,

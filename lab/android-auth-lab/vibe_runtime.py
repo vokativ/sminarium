@@ -240,8 +240,10 @@ def build_payload(manifest_path, cache, staging, h, copy=True):
     if RESERVED in files or RESERVED in links:  # links.json is written first by put(RESERVED, ...): a file of that name would be a second entry, and the app reads the first
         raise ValueError("a file of the runtime has the reserved name " + RESERVED)
 
-    # 4. Every ELF is aarch64; every library it needs is one of ours (or glibc's own loader name).
-    provided = {"ld-linux-aarch64.so.1"} | {Path(p).name for p in links if p.startswith("glibc/lib/")}
+    # 4. Every ELF is aarch64; every library it needs is one of ours (glibc/lib/, CPython's own py/lib/ which lib-dynload modules reach via RPATH $ORIGIN/../.., or glibc's own loader name).
+    provided = {"ld-linux-aarch64.so.1"} | {
+        Path(p).name for p in links if p.startswith("glibc/lib/") or Path(p).parent == Path("py/lib")
+    }
     records, not_aligned, problems = [], [], []
     for apk in sorted(elfs):
         data = elfs[apk]

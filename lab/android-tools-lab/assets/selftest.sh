@@ -75,7 +75,7 @@ t base gunzip_script 'echo hi | gzip > s.gz; gunzip s.gz; [[ $(cat s) == hi ]]'
 t base coreutils '[[ $(printf "1.10\n1.9\n" | sort -V | tail -1) == 1.10 ]]; [[ $(date -u -d "2026-01-01 +1 day" +%F) == 2026-01-02 ]]; echo -n x | sha256sum | grep -q ^2d711642; ls --version | head -1 | grep -q GNU'
 t base bc '[[ $(echo "2^64" | bc) == 18446744073709551616 ]]'
 t base curl_https 'curl -fsS https://api.github.com/zen | grep -q .'
-t base wget_https 'wget -qO- https://example.com | grep -q "Example Domain"'
+t base wget_https 'wget -qO- https://api.github.com/zen | grep -q .'
 t base git_local 'git init -q r; cd r; git config user.email a@b; git config user.name t; echo x > f; git add f; git commit -qm one; [[ $(git log --oneline | wc -l) == 1 ]]'
 t base git_clone_https 'git clone -q --depth 1 https://github.com/sindresorhus/escape-string-regexp r; [[ -f r/index.js ]]'
 
@@ -86,7 +86,7 @@ t python stdlib_native 'python3 -c "import sqlite3,ssl,json,zlib,bz2,lzma,ctypes
 # library, and the __pycache__ blockers must keep it from writing bytecode into the shared tree (backlog §20).
 t python isolated_mode 'for f in -I -E; do python3 $f -c "import encodings, json, csv, sqlite3, numpy, sys, os; r = os.path.realpath; print(\"$f\", sys.prefix, sys.base_prefix); assert sys.prefix == sys.base_prefix and r(sys.prefix) == r(\"$USR\")"; done; left=$(find "$USR/lib" -name __pycache__ -type d | head -3); echo "bytecode dirs: ${left:-none}"; [ -z "$left" ]'
 t python zoneinfo 'python3 -c "from zoneinfo import ZoneInfo; import datetime; print(datetime.datetime(2026,7,1,tzinfo=ZoneInfo(\"Europe/Belgrade\")).utcoffset())"'
-t python https_urllib 'python3 -c "import urllib.request; print(urllib.request.urlopen(\"https://example.com\", timeout=30).status)"'
+t python https_urllib 'python3 -c "import urllib.request; print(urllib.request.urlopen(\"https://api.github.com/zen\", timeout=30).status)"'
 t python requests 'python3 -c "import requests; r=requests.get(\"https://api.github.com/zen\", timeout=30); print(r.status_code); assert r.ok"'
 t python dlopen_app_storage 'cp -L "$LAB_NATIVE_DIR/libonig.so" ./libcopy.so 2>/dev/null || cp -L "$(ls $LAB_NATIVE_DIR/lib*.so | head -1)" ./libcopy.so; python3 -c "import ctypes,os; ctypes.CDLL(os.path.abspath(\"libcopy.so\"))"'
 t python numpy 'python3 -c "import numpy as np; a=np.array([[2.,0],[0,4]]); assert np.allclose(np.linalg.inv(a)@a, np.eye(2)); print(np.__version__)"'
@@ -173,6 +173,8 @@ t documents qpdf 'make_pdf h.pdf; qpdf h.pdf fixed.pdf || [[ $? == 3 ]]; qpdf --
 t media ffmpeg_audio 'ffmpeg -v error -f lavfi -i sine=frequency=440:duration=1 tone.wav; ffmpeg -v error -i tone.wav -c:a libmp3lame tone.mp3; ffmpeg -v error -i tone.wav -c:a libopus tone.opus; ffprobe -v error -show_entries format=duration -of csv=p=0 tone.mp3'
 t media ffmpeg_video 'ffmpeg -v error -f lavfi -i testsrc=size=160x120:rate=10:duration=1 -c:v libx264 -pix_fmt yuv420p v.mp4; ffmpeg -v error -i v.mp4 -c:v libvpx-vp9 -b:v 100k v.webm; ffprobe -v error -select_streams v -show_entries stream=codec_name,width -of csv=p=0 v.webm | grep -q vp9'
 t media ffmpeg_frames 'ffmpeg -v error -f lavfi -i testsrc=size=160x120:rate=5:duration=1 f%02d.png; ls f01.png'
+# On Android 11 (API 30), FFmpeg's h264_mediacodec decoder aborts without a registered JVM even with -ndk_codec 1; gate hw decode on API >= 31.
+t media ffmpeg_mediacodec 'ffmpeg -hide_banner -encoders 2>/dev/null | grep -q h264_mediacodec; ffmpeg -hide_banner -decoders 2>/dev/null | grep -q h264_mediacodec; ffmpeg -v error -y -f lavfi -i testsrc=size=640x360:rate=30:duration=1 -c:v h264_mediacodec -b:v 2M -pix_fmt yuv420p mc.mp4; [[ $(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 mc.mp4) -gt 0 ]]; sdk=$(/system/bin/getprop ro.build.version.sdk 2>/dev/null || echo 0); if [[ "$sdk" -ge 31 ]]; then ffmpeg -v error -y -c:v h264_mediacodec -i mc.mp4 -f null -; else ffmpeg -v error -y -i mc.mp4 -f null -; fi'
 t media imagemagick 'magick -size 64x64 xc:red r.png; magick r.png -resize 32x32 r.webp; magick r.png r.jpg; [[ $(magick identify -format "%wx%h" r.webp) == 32x32 ]]; magick -version | head -1'
 t media imagemagick_text_font 'magick -size 220x50 xc:white -font /system/fonts/Roboto-Regular.ttf -pointsize 20 -draw "text 10,30 \"Hello\"" t.png; [[ -s t.png ]]'
 t media imagemagick_pdf 'magick -size 64x64 xc:blue b.png; magick b.png b.pdf; [[ -s b.pdf ]]'

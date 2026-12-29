@@ -34,7 +34,10 @@ public final class BrowserHoldCheck {
 
     private static final class Log implements BrowserHold.Listener {
         final List<String> rows = new ArrayList<String>();
-        @Override public synchronized void released(String session, String client, String name, String why) { rows.add(session + "/" + client + "/" + why); }
+        @Override public Runnable prepareRelease(final String session, final String client, final String why) {
+            return new Runnable() { @Override public void run() { released(session, client, why); } };
+        }
+        private synchronized void released(String session, String client, String why) { rows.add(session + "/" + client + "/" + why); }
         synchronized String last() { return rows.isEmpty() ? "" : rows.get(rows.size() - 1); }
         synchronized int count() { return rows.size(); }
     }

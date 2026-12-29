@@ -44,8 +44,9 @@ CREDENTIAL = {
     "claude": ["harness/claude/home/.claude/.credentials.json"],
     "agy": ["harness/agy/home/.gemini/antigravity-cli/antigravity-oauth-token", "harness/agy/home/.gemini/antigravity-cli/credentials.enc"],
     "pi": ["harness/pi/home/.pi/agent/auth.json"],
-    "vibe": ["harness/vibe/home/.vibe/.env"],
+    "vibe": ["harness/vibe/home/.vibe/.env", "harness/vibe/home/.vibe/oidc_tokens.json"],
 }
+VIBE_AUTH_MECHANISM = "harness/vibe/home/.vibe/auth_mechanism.json"
 OTHER = {  # a non-credential file per agent that must stay
     "codex": "harness/codex/home/.codex/config.toml",
     "claude": "harness/claude/home/.claude/settings.json",
@@ -113,19 +114,22 @@ class Run:
                     text = json.dumps({"openai": {"type": "oauth", "access": fake, "refresh": fake, "expires": int(time.time() * 1000) + 86_400_000,
                                                   "accountId": "fixture"},
                                        "anthropic": {"type": "api_key", "key": other}})
+                elif path == CREDENTIAL["vibe"][1]:
+                    text = json.dumps({"version": 1, "entries": {"cli-oidc:v1:tokens": json.dumps({"access_token": fake, "refresh_token": fake})}}) + "\n"
                 elif harness == "vibe":
                     text = f"MISTRAL_API_KEY={fake}\n"
                 else:
                     text = fake + "\n"
                 self.write(path, text.encode())
             self.write(OTHER[harness], f"# planted by signout_device_test for {harness}\n".encode())
+        self.write(VIBE_AUTH_MECHANISM, b'{"version":1,"mechanism":"oidc","source":"explicit"}\n')
         self.planted = {path: self.digest(path) for path in self.all_paths()}
         if None in self.planted.values():
             raise RuntimeError("a planted file could not be read back")
         self.canaries |= set(self.fakes.values())  # every value ever planted, for the final scan (replanting must not forget earlier ones)
 
     def all_paths(self):
-        return [p for paths in CREDENTIAL.values() for p in paths] + list(OTHER.values())
+        return [p for paths in CREDENTIAL.values() for p in paths] + list(OTHER.values()) + [VIBE_AUTH_MECHANISM]
 
     def write(self, path, data):
         # adb exec-out does not pass stdin on, so the planted bytes travel base64 in the command: fakes only, never printed or logged here.
@@ -214,7 +218,11 @@ class Run:
         elif harness == "vibe":
             if self.fakes[CREDENTIAL["vibe"][0]] in (self.content(CREDENTIAL["vibe"][0]) or ""):
                 problems.append("Vibe's key is still in .env")
-            removed = CREDENTIAL["vibe"]
+            if self.digest(CREDENTIAL["vibe"][1]) is not None:
+                problems.append("Vibe's oidc_tokens.json is still there")
+            if self.digest(VIBE_AUTH_MECHANISM) is not None:
+                problems.append("Vibe's auth_mechanism.json is still there")
+            removed = [*CREDENTIAL["vibe"], VIBE_AUTH_MECHANISM]
         changed = self.others_unchanged(set(removed) | set(self.gone))
         if changed:
             problems.append(f"changed: {changed}")
@@ -301,6 +309,50 @@ def main():
             if changed:
                 problems.append(f"changed: {changed}")
             run.record("vault_on_sign_out", not problems, "; ".join(problems) or None)
+
+        if not arguments.skip_vault and "vibe" in harnesses:
+            run.plant(harnesses)
+            run.write(CREDENTIAL["vibe"][0], b"OTHER_SETTING=kept\n")
+            run.planted[CREDENTIAL["vibe"][0]] = run.digest(CREDENTIAL["vibe"][0])
+            run.gone = set()
+            on = run.vault("on")
+            probe_status, probe_job = run.call("POST", "/v1/jobs", {
+                "harness": "test-shell",
+                "prompt": 'B="$HOME/../../.."; test -d "$B/harness/vibe/home/.vibe" && echo CTRL_OK || echo CTRL_MISS; test ! -e "$B/harness/vibe/home/.vibe/oidc_tokens.json" && ! test -L "$B/harness/vibe/home/.vibe/oidc_tokens.json" && echo SEALED || echo EXPOSED\n',
+                "timeout": 120,
+            })
+            probe_ok = False
+            probe_detail = None
+            if probe_status == 201:
+                deadline = time.time() + 90
+                while time.time() < deadline:
+                    j = run.call("GET", f"/v1/jobs/{probe_job['id']}")[1]
+                    if j["state"] in ("exited", "failed", "cancelled"):
+                        out_raw = j.get("log_tail") or ""
+                        probe_ok = j["state"] == "exited" and j.get("exit") == 0 and "CTRL_OK" in out_raw and "SEALED" in out_raw and "EXPOSED" not in out_raw
+                        if not probe_ok:
+                            probe_detail = f"state={j['state']} exit={j.get('exit')} tail={out_raw[:120]!r}"
+                        break
+                    time.sleep(0.5)
+            else:
+                probe_detail = f"submit={probe_status}"
+            status, reply = run.call("POST", "/v1/accounts/vibe/logout", {"confirm": "vibe"})
+            off = run.vault("off")
+            problems = []
+            if on.get("error") or off.get("error"):
+                problems.append(f"vault switch: on {on.get('error')}, off {off.get('error')}")
+            if not probe_ok:
+                problems.append(f"oidc_tokens.json was not sealed away from sibling test-shell job ({probe_detail})")
+            if status != 200 or not (reply or {}).get("removed"):
+                problems.append(f"answer {status}")
+            if run.digest(CREDENTIAL["vibe"][1]) is not None:
+                problems.append("vibe's oidc_tokens.json came back after the vault was turned off")
+            if run.digest(VIBE_AUTH_MECHANISM) is not None:
+                problems.append("vibe's auth_mechanism.json stayed or came back")
+            changed = run.others_unchanged({CREDENTIAL["vibe"][1], VIBE_AUTH_MECHANISM})
+            if changed:
+                problems.append(f"changed: {changed}")
+            run.record("vault_on_vibe_oidc_sign_out", not problems, "; ".join(problems) or None)
 
         joined = b"".join(run.seen).decode("utf-8", "replace")
         leaked = sum(1 for fake in run.canaries if fake in joined)

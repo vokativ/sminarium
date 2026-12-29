@@ -17,17 +17,17 @@ final class AcpVibeMode {
     static final String HARNESS = "vibe";
     /** Vibe's own mode ids (docs/ACP.md 13.1, `session/new` of vibe-acp): ask before every tool call, and approve every tool call (never offered by the phone). */
     static final String ASK = "ask", AUTO = "auto-approve";
-    /** Our own Vibe profile (HarnessLaunch.VIBE_QUIET_MODE): wide permission, but a path outside the task folder is refused. */
-    static final String WIDE = "sandboxed";
+    /** Our own Vibe profile overriding the built-in accept-edits approval policy (HarnessLaunch.VIBE_QUIET_MODE): wide permission, but a path outside the task folder is refused. */
+    static final String WIDE = "accept-edits";
 
     static boolean applies(String harness) { return HARNESS.equals(harness); }
 
     /** A mode the phone never offers for this agent: Vibe's own auto-approve (owner, 21 November 2026: option C, D71), in every picker. */
     static boolean hidden(String harness, String modeId) { return applies(harness) && AUTO.equals(modeId); }
 
-    /** True when the mode lets the agent act with no question at all. */
+    /** True when the mode lets the agent act with no question at all (includes legacy "sandboxed" from pre-3.2.9 sessions). */
     static boolean isWide(String modeId, List<AcpModes.Choice> modes) {
-        if (AUTO.equals(modeId) || WIDE.equals(modeId)) return true;
+        if (AUTO.equals(modeId) || WIDE.equals(modeId) || "sandboxed".equals(modeId)) return true;
         for (AcpModes.Choice mode : modes) if (mode.value.equals(modeId)) return AcpModes.risk(mode.value, mode.name, mode.description) == AcpModes.Risk.FULL_AUTO;
         return false;
     }

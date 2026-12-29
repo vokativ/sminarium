@@ -28,6 +28,12 @@ import updater_check as uc  # noqa: E402
 DIGEST = "ab" * 32
 PI = f"files/pi-runtime/{DIGEST}"
 ELF = b"\x7fELF"
+GOOD_LAUNCHER = (
+    "#!/system/bin/sh\n"
+    "# pba-browser: the app's browser for agents (docs/BROWSER.md). Rewritten at every session start.\n"
+    f'exec /data/user/0/{uc.PACKAGE}/files/usr/bin/python3 -I /data/user/0/{uc.PACKAGE}/files/pba-bin/pba_browser.py "$@"\n'
+).encode("ascii")
+GOOD_PY_SHA = uc.PBA_BROWSER_PY_SHA256.encode("ascii")
 
 
 def recs(names, magic=None, default=b"abcd"):
@@ -47,7 +53,7 @@ class FakeDevice:
         self.calls, self.listing, self.fail, self.kind = [], list(listing), fail, kind
         self.results = results or {}
         self.magic = magic or {}
-        self.blind, self.wrappers = {}, {}
+        self.blind, self.wrappers, self.helper_errors = {}, {}, None
         self.mtimes = []  # what marker_mtime answers, one per call; 100 once the list is used up
 
     def marker_mtime(self):
@@ -85,7 +91,12 @@ class FakeDevice:
             else:
                 self.calls.append(f"read:{path}")
                 records[path] = self.magic.get(path, b"abcd")
-        return uc.Answer(records, self.blind, self.wrappers, True)
+        wrappers = {uc.PBA_BROWSER_PATH: GOOD_LAUNCHER, uc.PBA_BROWSER_PY_PATH: GOOD_PY_SHA, **self.wrappers}
+        if self.helper_errors:
+            for path in self.helper_errors:
+                if path not in self.wrappers:
+                    wrappers.pop(path, None)
+        return uc.Answer(records, self.blind, wrappers, True, "", self.helper_errors)
 
 
 class ClassifyTest(unittest.TestCase):
@@ -351,7 +362,7 @@ class VerdictAndRowTest(unittest.TestCase):
         self.assertEqual(row["verdict"], "FAIL")
         self.assertEqual([(item["path"], item["why"]) for item in row["flagged"]],
                          [("files/harness/pi/home/a.js", "extension"), ("files/harness/pi/tmp/dropped", "elf"), ("files/harness/pi/tmp/run", "shebang")])
-        self.assertEqual(row["counts"], {"newer_files": 6, "allowlisted": 1, "flagged_extension": 1, "flagged_elf": 1, "flagged_shebang": 1,
+        self.assertEqual(row["counts"], {"newer_files": 6, "allowlisted": 1, "flagged_extension": 1, "flagged_elf": 1, "flagged_shebang": 1, "flagged_content": 0,
                                          "never_read": 1, "unreadable": 0, "other": 1, "extracted_files": 0, "blind_dirs": 0})
         self.assertEqual(row["allowlisted"], {"pi-login": 1})
         self.assertEqual(row["harnesses"], ["pi", "codex"])
@@ -678,7 +689,8 @@ class AdbDeviceTest(unittest.TestCase):
         self.assertEqual(len(args), 3)  # adb, exec-out, and exactly ONE command string
         self.assertEqual(args[:2], ["adb", "exec-out"])
         self.assertEqual(shlex.split(args[2]), ["run-as", uc.PACKAGE, "sh", "-c", uc.READ_SCRIPT, "sh", "files", uc.MARKER,
-                                                " ".join(uc.NEVER_READ_PATTERNS), f"{PI}/* files/usr/*", uc.AGENTAPI_PATH, uc.VIBE_BASH_ENV_PATH])
+                                                " ".join(uc.NEVER_READ_PATTERNS), f"{PI}/* files/usr/*", uc.AGENTAPI_PATH, uc.VIBE_BASH_ENV_PATH,
+                                                uc.PBA_BROWSER_PATH, uc.PBA_BROWSER_PY_PATH])
         self.assertEqual(run.call_args.kwargs, {"capture_output": True, "timeout": uc.READ_TIMEOUT_SECONDS})  # no input=, no stdin
         self.assertEqual(answer.records, {"files/a": ELF, "files/empty": b"", "files/denied": "ERR", "files/sessions/x": "SKIP", "files/usr/y": "TREE"})
         self.assertEqual((answer.blind, answer.wrappers, answer.complete), ({"files/d": True}, {}, True))
@@ -694,7 +706,7 @@ class AdbDeviceTest(unittest.TestCase):
     def test_no_tree_means_an_empty_pattern_word(self):
         with mock.patch.object(uc.subprocess, "run", return_value=self.done(b"END:ok\0")) as run:
             self.assertEqual(uc.AdbDevice().read_records([]).records, {})
-        self.assertEqual(shlex.split(run.call_args.args[0][2])[-3], "")
+        self.assertEqual(shlex.split(run.call_args.args[0][2])[-5], "")
 
     def test_a_failed_read_command_raises(self):
         with mock.patch.object(uc.subprocess, "run", return_value=self.done(stderr=b"run-as: nope", code=1)):
@@ -1024,6 +1036,142 @@ class DeviceCommandsOnTheWorkstationTest(unittest.TestCase):
         result = uc.classify(answer.records, answer.blind, answer.wrappers)
         self.assertEqual([item["path"] for item in result["flagged"]], ["files/harness/pi/home/.vibe/bash-env.sh"])
 
+    def test_pba_browser_helpers_verified_end_to_end_on_sh(self):
+        launcher = (
+            "#!/system/bin/sh\n"
+            "# pba-browser: the app's browser for agents (docs/BROWSER.md). Rewritten at every session start.\n"
+            f'exec /data/user/0/{uc.PACKAGE}/files/usr/bin/python3 -I /data/user/0/{uc.PACKAGE}/files/pba-bin/pba_browser.py "$@"\n'
+        ).encode("ascii")
+        asset = (LAB / "assets" / "pba-browser.py").read_bytes()
+        self.write(uc.MARKER)
+        time.sleep(0.05)
+        self.write(uc.PBA_BROWSER_PATH, launcher)
+        self.write(uc.PBA_BROWSER_PY_PATH, asset)
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertEqual(answer.wrappers.get(uc.PBA_BROWSER_PATH), launcher)
+        self.assertEqual(answer.wrappers.get(uc.PBA_BROWSER_PY_PATH), uc.PBA_BROWSER_PY_SHA256.encode("ascii"))
+        result = uc.classify(answer.records, answer.blind, answer.wrappers)
+        self.assertEqual((result["flagged"], result["unreadable"], result["allowlisted"]),
+                         ([], [], {"pba-browser": 1, "pba-browser-py": 1}))
+        # Modified launcher and modified python file both FAIL.
+        self.write(uc.PBA_BROWSER_PATH, launcher + b"# extra\n")
+        self.write(uc.PBA_BROWSER_PY_PATH, asset + b"\n# extra\n")
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        result = uc.classify(answer.records, answer.blind, answer.wrappers)
+        self.assertEqual(flagged_paths(result), sorted([uc.PBA_BROWSER_PATH, uc.PBA_BROWSER_PY_PATH]))
+        # Unreadable files (chmod 000, non-root): both `find` record and probe report unreadable -> INCOMPLETE, never allowlisted.
+        if os.geteuid() != 0:
+            self.write(uc.PBA_BROWSER_PATH, launcher, 0o000)
+            self.write(uc.PBA_BROWSER_PY_PATH, asset, 0o000)
+            answer, _ = self.read(env=self.wrap_env("cat"))
+            self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "unreadable", uc.PBA_BROWSER_PY_PATH: "unreadable"})
+            result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+            self.assertEqual((result["unreadable"], result["allowlisted"]),
+                             (sorted([uc.PBA_BROWSER_PATH, uc.PBA_BROWSER_PY_PATH]), {}))
+            self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "INCOMPLETE")
+            (self.cwd / uc.PBA_BROWSER_PATH).chmod(0o600)
+            (self.cwd / uc.PBA_BROWSER_PY_PATH).chmod(0o600)
+        # Intact symlinks to valid targets: find -type f skips them, probes emit PBABINERR/PBAPYERR:symlink -> release scan FAIL.
+        (self.cwd / uc.PBA_BROWSER_PATH).unlink()
+        (self.cwd / uc.PBA_BROWSER_PY_PATH).unlink()
+        t1 = self.write("files/target-launcher", launcher)
+        t2 = self.write("files/target-py", asset)
+        os.symlink(t1, self.cwd / uc.PBA_BROWSER_PATH)
+        os.symlink(t2, self.cwd / uc.PBA_BROWSER_PY_PATH)
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertNotIn(uc.PBA_BROWSER_PATH, answer.wrappers)
+        self.assertNotIn(uc.PBA_BROWSER_PY_PATH, answer.wrappers)
+        self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "symlink", uc.PBA_BROWSER_PY_PATH: "symlink"})
+        result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual(flagged_paths(result), sorted([uc.PBA_BROWSER_PATH, uc.PBA_BROWSER_PY_PATH, "files/target-launcher"]))
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "FAIL")
+        t1.unlink()
+        t2.unlink()
+        # Broken symlinks -> symlink -> FAIL.
+        (self.cwd / uc.PBA_BROWSER_PATH).unlink()
+        (self.cwd / uc.PBA_BROWSER_PY_PATH).unlink()
+        os.symlink(self.cwd / "files/no-such-1", self.cwd / uc.PBA_BROWSER_PATH)
+        os.symlink(self.cwd / "files/no-such-2", self.cwd / uc.PBA_BROWSER_PY_PATH)
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "symlink", uc.PBA_BROWSER_PY_PATH: "symlink"})
+        result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "FAIL")
+        # Missing helpers -> missing -> FAIL in release scan, PASS in --selftest.
+        (self.cwd / uc.PBA_BROWSER_PATH).unlink()
+        (self.cwd / uc.PBA_BROWSER_PY_PATH).unlink()
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "missing", uc.PBA_BROWSER_PY_PATH: "missing"})
+        rel_result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual(flagged_paths(rel_result), sorted([uc.PBA_BROWSER_PATH, uc.PBA_BROWSER_PY_PATH]))
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], rel_result, None), "FAIL")
+        self_result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=False)
+        self.assertEqual(self_result["flagged"], [])
+        self.assertEqual(uc.verdict_of([], self_result, None), "PASS")
+        # Wrong type (directories) -> type -> FAIL.
+        (self.cwd / uc.PBA_BROWSER_PATH).mkdir()
+        (self.cwd / uc.PBA_BROWSER_PY_PATH).mkdir()
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "type", uc.PBA_BROWSER_PY_PATH: "type"})
+        result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "FAIL")
+        # Oversized launcher (> 512 bytes) -> size -> FAIL.
+        (self.cwd / uc.PBA_BROWSER_PATH).rmdir()
+        (self.cwd / uc.PBA_BROWSER_PY_PATH).rmdir()
+        self.write(uc.PBA_BROWSER_PATH, launcher + b"#" * 512)
+        self.write(uc.PBA_BROWSER_PY_PATH, asset)
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "size"})
+        result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual(flagged_paths(result), [uc.PBA_BROWSER_PATH])
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "FAIL")
+        # Valid helpers -> PASS.
+        self.write(uc.PBA_BROWSER_PATH, launcher)
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertIsNone(answer.helper_errors)
+        result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual((result["flagged"], result["unreadable"], result["allowlisted"]),
+                         ([], [], {"pba-browser": 1, "pba-browser-py": 1}))
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "PASS")
+        # Symlinked files/pba-bin directory holding valid copies (outside files/) -> never followed -> FAIL.
+        real_dir = self.cwd / "outside-pba-bin"
+        real_dir.mkdir()
+        (real_dir / "pba-browser").write_bytes(launcher)
+        (real_dir / "pba_browser.py").write_bytes(asset)
+        shutil.rmtree(self.cwd / "files/pba-bin")
+        os.symlink(real_dir, self.cwd / "files/pba-bin")
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertNotIn(uc.PBA_BROWSER_PATH, answer.wrappers)
+        self.assertNotIn(uc.PBA_BROWSER_PY_PATH, answer.wrappers)
+        self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "symlink", uc.PBA_BROWSER_PY_PATH: "symlink"})
+        result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual(flagged_paths(result), sorted([uc.PBA_BROWSER_PATH, uc.PBA_BROWSER_PY_PATH]))
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "FAIL")
+        # Missing files/pba-bin directory -> FAIL in release scan, PASS in --selftest.
+        (self.cwd / "files/pba-bin").unlink()
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "missing", uc.PBA_BROWSER_PY_PATH: "missing"})
+        rel_result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], rel_result, None), "FAIL")
+        self_result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=False)
+        self.assertEqual(uc.verdict_of([], self_result, None), "PASS")
+        # Regular file at files/pba-bin -> type -> FAIL.
+        (self.cwd / "files/pba-bin").write_bytes(b"not a dir")
+        answer, _ = self.read(env=self.wrap_env("cat"))
+        self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "type", uc.PBA_BROWSER_PY_PATH: "type"})
+        result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+        self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "FAIL")
+        # Unreadable files/pba-bin directory (non-root, chmod 000) -> unreadable -> INCOMPLETE.
+        if os.geteuid() != 0:
+            (self.cwd / "files/pba-bin").unlink()
+            (self.cwd / "files/pba-bin").mkdir(mode=0o000)
+            try:
+                answer, _ = self.read(env=self.wrap_env("cat"))
+                self.assertEqual(answer.helper_errors, {uc.PBA_BROWSER_PATH: "unreadable", uc.PBA_BROWSER_PY_PATH: "unreadable"})
+                result = uc.classify(answer.records, answer.blind, answer.wrappers, answer.helper_errors, require_helpers=True)
+                self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "INCOMPLETE")
+            finally:
+                (self.cwd / "files/pba-bin").chmod(0o700)
+
     def test_a_changed_longer_or_linked_agentapi_wrapper_is_flagged(self):
         cases = {"one byte different": uc.AGENTAPI_CONTENT.replace(b"agentapi", b"agentapj"),
                  "longer": uc.AGENTAPI_CONTENT + b"#" * 100,
@@ -1336,9 +1484,98 @@ class DriftTest(unittest.TestCase):
         self.assertEqual([name for name, _, _ in uc.EXTRACTION_TREES], ["pi-runtime", "vibe-runtime", "usr"])
 
     def test_the_allowlist_has_exactly_the_exact_file_rows(self):
-        self.assertEqual([rule.name for rule in uc.ALLOWLIST], ["pi-login", "script-fixture", "agy-agentapi", "vibe-bash-env"])
+        self.assertEqual([rule.name for rule in uc.ALLOWLIST],
+                         ["pi-login", "script-fixture", "agy-agentapi", "vibe-bash-env", "pba-browser", "pba-browser-py"])
         self.assertFalse(any("marker" in rule._fields for rule in uc.ALLOWLIST))  # no row is decided by a file the harness can write
         self.assertIn('write(new File(target, "pi-login.mjs"), readAsset("pi-login.mjs"))', self.runner)
+
+    def test_pba_bin_allows_only_the_two_browser_files_with_verified_contents(self):
+        good_launcher = (
+            "#!/system/bin/sh\n"
+            "# pba-browser: the app's browser for agents (docs/BROWSER.md). Rewritten at every session start.\n"
+            f'exec /data/user/0/{uc.PACKAGE}/files/usr/bin/python3 -I /data/user/0/{uc.PACKAGE}/files/pba-bin/pba_browser.py "$@"\n'
+        ).encode("ascii")
+        good_launcher_legacy = (
+            "#!/system/bin/sh\n"
+            "# pba-browser: the app's browser for agents (docs/BROWSER.md). Rewritten at every session start.\n"
+            f'exec /data/data/{uc.PACKAGE}/files/usr/bin/python3 -I /data/data/{uc.PACKAGE}/files/pba-bin/pba_browser.py "$@"\n'
+        ).encode("ascii")
+        good_sha = uc.PBA_BROWSER_PY_SHA256.encode("ascii")
+        for launcher in (good_launcher, good_launcher_legacy):
+            result = uc.classify(
+                {uc.PBA_BROWSER_PATH: b"#!/s", uc.PBA_BROWSER_PY_PATH: b"#!/u"},
+                wrappers={uc.PBA_BROWSER_PATH: launcher, uc.PBA_BROWSER_PY_PATH: good_sha},
+            )
+            self.assertEqual((result["flagged"], result["unreadable"], result["allowlisted"]),
+                             ([], [], {"pba-browser": 1, "pba-browser-py": 1}))
+            self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "PASS")
+        # Modified launcher (shebang, plain non-shebang, wrong package, mismatched root, empty, missing) must FAIL.
+        bad_launchers = {
+            "missing": None,
+            "shebang_modified": good_launcher + b"echo evil\n",
+            "plain_non_shebang": b"evil payload\n",
+            "wrong_package": good_launcher.replace(uc.PACKAGE.encode("ascii"), b"com.example.other"),
+            "mismatched_roots": good_launcher.replace(b"/data/user/0/", b"/data/data/", 1),
+            "empty": b"",
+        }
+        for label, body in bad_launchers.items():
+            wrappers = {} if body is None else {uc.PBA_BROWSER_PATH: body}
+            result = uc.classify({uc.PBA_BROWSER_PATH: b"abcd" if body == b"evil payload\n" else b"#!/s"}, wrappers=wrappers)
+            self.assertEqual(len(result["flagged"]), 1, label)
+            self.assertEqual(result["allowlisted"], {}, label)
+            self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "FAIL", label)
+        # Modified or missing pba_browser.py hash must FAIL (extension).
+        for label, wrappers in (("missing", {}), ("wrong_sha", {uc.PBA_BROWSER_PY_PATH: b"0" * 64})):
+            result = uc.classify({uc.PBA_BROWSER_PY_PATH: b"abcd"}, wrappers=wrappers)
+            self.assertEqual(result["flagged"], [{"path": uc.PBA_BROWSER_PY_PATH, "why": "extension"}], label)
+            self.assertEqual(result["allowlisted"], {}, label)
+        # Unreadable records must be INCOMPLETE and never allowlisted.
+        for path in (uc.PBA_BROWSER_PATH, uc.PBA_BROWSER_PY_PATH):
+            result = uc.classify({path: "ERR"}, wrappers={uc.PBA_BROWSER_PATH: good_launcher, uc.PBA_BROWSER_PY_PATH: good_sha})
+            self.assertEqual((result["unreadable"], result["allowlisted"]), ([path], {}), path)
+            self.assertEqual(uc.verdict_of([{"harness": "claude", "result": "PASS"}], result, None), "INCOMPLETE", path)
+        # Drift guard against BrowserHost.java launcher template and asset filename.
+        browser_host = (LAB / "src" / "BrowserHost.java").read_text()
+        self.assertIn('static final String ASSET = "pba-browser.py";', browser_host)
+        self.assertIn("# pba-browser: the app's browser for agents (docs/BROWSER.md). Rewritten at every session start.\\n", browser_host)
+        self.assertIn('exec " + python.getAbsolutePath() + " -I " + script.getAbsolutePath() + " \\"$@\\"\\n', browser_host)
+        rogue = uc.classify(recs(["files/pba-bin/evil.py"]))
+        self.assertEqual(rogue["flagged"], [{"path": "files/pba-bin/evil.py", "why": "extension"}])
+
+    def test_release_scan_requires_both_browser_helpers(self):
+        passing = [{"harness": "claude", "result": "PASS"}]
+        device = FakeDevice()
+        self.assertEqual(uc.run_check(device, ["claude"], 60, 0)["verdict"], "PASS")
+        for label, errs, expected in (
+            ("missing_bin", {uc.PBA_BROWSER_PATH: "missing"}, "FAIL"),
+            ("symlink_py", {uc.PBA_BROWSER_PY_PATH: "symlink"}, "FAIL"),
+            ("type_bin", {uc.PBA_BROWSER_PATH: "type"}, "FAIL"),
+            ("size_bin", {uc.PBA_BROWSER_PATH: "size"}, "FAIL"),
+            ("unreadable_py", {uc.PBA_BROWSER_PY_PATH: "unreadable"}, "INCOMPLETE"),
+        ):
+            device = FakeDevice()
+            device.helper_errors = errs
+            row = uc.run_check(device, ["claude"], 60, 0)
+            self.assertEqual(row["verdict"], expected, label)
+        # Selftest with missing helpers still PASSes when expected plants are detected.
+        selftest_device = FakeDevice(listing=[f"{uc.SELFTEST_DIR}/{name}" for _, name, _ in uc.SELFTEST_PLANTS],
+                                     magic={f"{uc.SELFTEST_DIR}/{name}": (ELF if kind == "elf" else b"#!/s" if kind == "sh" else b"")
+                                            for kind, name, _ in uc.SELFTEST_PLANTS})
+        selftest_device.helper_errors = {uc.PBA_BROWSER_PATH: "missing", uc.PBA_BROWSER_PY_PATH: "missing"}
+        selftest_device.plant_selftest = lambda: selftest_device.calls.append("plant")
+        selftest_device.canary_exists = lambda: False
+        selftest_device.remove_selftest = lambda: True
+        self.assertEqual(uc.run_selftest(selftest_device, sleep=lambda s: None)["verdict"], "PASS")
+
+    def test_run_session_applies_run_models_override(self):
+        seen = []
+        orig = uc.run_task
+        try:
+            uc.run_task = lambda harness, extras, task, timeout: seen.append((harness, extras, task, timeout)) or {"result": "PASS"}
+            uc.AdbDevice().run_session("agy", 300)
+        finally:
+            uc.run_task = orig
+        self.assertEqual(seen, [("agy", {"model": run_suite.RUN_MODELS["agy"]}, uc.TASK, 300)])
 
     def test_the_script_fixture_is_what_the_script_task_writes(self):
         self.assertIn("checksum.sh", self.tasks)

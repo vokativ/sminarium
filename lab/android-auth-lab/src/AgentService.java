@@ -203,7 +203,7 @@ public final class AgentService extends Service {
     /** Main thread: the state changed. Stop when nothing wants the service, else show the new state. Only the last start request is stopped, so a later begin() keeps the service. */
     private static void settle() {
         if (instance == null) return;
-        if (!AlwaysOn.isEnabled() && ACTIVE.isEmpty()) instance.stopSelf(lastStartId);
+        if ((!AlwaysOn.isEnabled() || Role.isPhone(instance)) && ACTIVE.isEmpty()) instance.stopSelf(lastStartId);
         else refreshNotice();
     }
 
@@ -241,16 +241,17 @@ public final class AgentService extends Service {
                 latch.countDown();
             }
         }
+        boolean keepAlwaysOn = AlwaysOn.isEnabled() && !Role.isPhone(this);
         if (!foreground) {
             // A service started with startForegroundService that never reaches the foreground gets the app killed after
             // about 10 s (PR #17 review R2-1); a session runs on without it, as recorded.
             stopSelf(startId);
-            if (AlwaysOn.isEnabled()) AlwaysOn.postStoppedNotice(this);
+            if (keepAlwaysOn) AlwaysOn.postStoppedNotice(this);
             AlwaysOn.logEvent("foreground_refused", result);
             return START_NOT_STICKY;
         }
         AlwaysOn.cancelNotices(this);
-        if (!AlwaysOn.isEnabled() && ACTIVE.isEmpty()) {
+        if (!keepAlwaysOn && ACTIVE.isEmpty()) {
             stopSelf(startId);
         } else {
             if (!workerStarted) {
@@ -261,7 +262,7 @@ public final class AgentService extends Service {
                 LinuxMode.start(); // the Linux mode watch, when its switch is on: probes now, then every few minutes
             }
             // Also when Always on is turned on while a session's service is already up (a second start request).
-            if (AlwaysOn.isEnabled()) startServer(getApplicationContext());
+            if (keepAlwaysOn) startServer(getApplicationContext());
         }
         return START_STICKY;
     }
@@ -294,11 +295,12 @@ public final class AgentService extends Service {
                 boolean logged = false;
                 while (true) {
                     synchronized (AgentService.class) {
-                        if (!AlwaysOn.isEnabled() || JobSessions.running()) { serverStarting = false; retired = true; return; }
+                        if (!AlwaysOn.isEnabled() || Role.isPhone(context) || JobSessions.running()) { serverStarting = false; retired = true; return; }
                     }
                     String failure = "startup sweep did not finish";
                     try {
-                        if (JobSessions.ensureServer(context)) { AlwaysOn.serverFailed = false; continue; }
+                        if (JobSessions.ensureServerIfAlwaysOn(context)) { AlwaysOn.serverFailed = false; continue; }
+                        if (!AlwaysOn.isEnabled() || Role.isPhone(context)) continue;
                     } catch (InterruptedException interrupted) {
                         Thread.currentThread().interrupt();
                         return;

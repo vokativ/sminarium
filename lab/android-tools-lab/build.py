@@ -38,7 +38,20 @@ PREFIX = "data/data/com.termux/files/usr/"
 SYSTEM_LIBS = {"libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so", "libEGL.so", "libGLESv2.so",
                "libGLESv3.so", "libOpenSLES.so", "libmediandk.so", "libvulkan.so", "libjnigraphics.so", "libaaudio.so",
                "libnativewindow.so", "libcamera2ndk.so", "libsync.so"}
-# Order matters: each group's size is counted on top of the groups before it.
+# Android system libraries whose loader graph pulls in /system/lib64/libdng_sdk.so -> /system/lib64/libjxl.so on Android 17 (Dec 2026 update, backlog §62).
+SYSTEM_JXL_COLLIDERS = {"libandroid.so", "libjnigraphics.so", "libcamera2ndk.so", "libOpenSLES.so"}
+PIP_CERT = "lib/python3.14/site-packages/pip/_vendor/certifi/cacert.pem"
+WHEEL_CERT = "lib/python3.14/site-packages/certifi/cacert.pem"
+
+
+def check_jxl_collision(libraries, needed_by_elf):
+    """Fail if unversioned libjxl.so is packaged alongside any ELF needing a SYSTEM_JXL_COLLIDERS library (backlog §62)."""
+    if "libjxl.so" not in libraries:
+        return
+    colliders = sorted(name for name, needed in needed_by_elf.items() if SYSTEM_JXL_COLLIDERS.intersection(needed))
+    if colliders:
+        raise ValueError("Unversioned libjxl.so clashes with Android's /system/lib64/libjxl.so via "
+                         f"{', '.join(colliders[:5])}; use a versioned libjxl SONAME or drop the dependency (backlog §62)")
 GROUP_ORDER = ["base", "python", "documents", "media"]
 # Data trees (relative to usr/) each group needs at run time. ELF files inside them are packaged natively.
 TREES = {
@@ -367,9 +380,15 @@ def collect_tools(staging, commands, environment, update_lock=False):
     for name, (group, relative) in scripts.items():
         tree_files[relative] = (group, usr / relative)
         tree_bytes[group] += (usr / relative).stat().st_size
+    # Termux's pip replaces pip/_vendor/certifi/cacert.pem with an absolute symlink to /data/data/com.termux/.../cert.pem, skipped above.
+    # Supply the pinned pure-Python certifi bundle at that path so pip's truststore SSL context initializes cleanly.
+    if PIP_CERT not in tree_files and WHEEL_CERT in tree_files:
+        cert_path = tree_files[WHEEL_CERT][1]
+        tree_files[PIP_CERT] = ("python", cert_path)
+        tree_bytes["python"] += cert_path.stat().st_size
 
     # Native closure over DT_NEEDED, counted per group in order.
-    entries, missing, alignment, group_bytes = {}, set(), {}, {g: 0 for g in GROUP_ORDER}
+    entries, missing, alignment, group_bytes, needed_by_elf = {}, set(), {}, {g: 0 for g in GROUP_ORDER}, {}
     def add(apk_name, path, group, kind, extra):
         data = path.read_bytes()
         info = elf_info(data)
@@ -378,6 +397,7 @@ def collect_tools(staging, commands, environment, update_lock=False):
         if kind != "shim":
             lock.file(path, entries[apk_name]["sha256"])
         alignment[apk_name] = info["align_16k"]
+        needed_by_elf[apk_name] = info["needed"]
         group_bytes[group] += len(data)
         return info
     pending = []
@@ -406,6 +426,7 @@ def collect_tools(staging, commands, environment, update_lock=False):
 
     # 16 KB pages (backlog §15): a toolset file that cannot load on them stops every build and --verify-only here, for both labs.
     native_alignment.enforce([name for name, ok in alignment.items() if not ok], "toolset")
+    check_jxl_collision(libraries, needed_by_elf)
     checked = lock.check(update_lock)
     collected = {"inputs": inputs, "entries": entries, "missing": missing, "alignment": alignment, "group_bytes": group_bytes,
                  "tree_bytes": tree_bytes, "scripts": scripts, "aliases": resolved, "lock": checked}

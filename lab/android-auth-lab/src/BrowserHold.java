@@ -17,7 +17,7 @@ import java.util.function.BooleanSupplier;
  * A hold ends by {@link #release} (why "user"), by silence (why "lease": the holder renewed nothing for the lease time), by the cap (why
  * "limit": the longest a hold may last, whatever the phone does), by {@link #ended} (why "ended": the session is over) or by {@link #reset}
  * (why "reset": the holder's input did not finish in time and the page was closed). The listener is the one place that hears of an end, whichever
- * of these it was (a release call included), and it is told after the gate's own lock is let go.
+ * of these it was (a release call included). Delivery is registered when the hold is cleared and runs after the gate's lock is let go.
  */
 final class BrowserHold {
     interface Clock {
@@ -39,8 +39,8 @@ final class BrowserHold {
     };
 
     interface Listener {
-        /** A hold ended; {@code why} is {@code user} (a release), {@code lease}, {@code limit}, {@code ended} or {@code reset}: one call for every end. Never called under the gate's lock. */
-        void released(String session, String client, String name, String why);
+        /** Registers the callback under the gate's lock. Delivery itself runs once outside the lock. */
+        Runnable prepareRelease(String session, String client, String why);
     }
 
     enum Turn {
@@ -92,7 +92,7 @@ final class BrowserHold {
     private String pendingClient;
     private int running;
     private final Set<Waiter> waiters = new HashSet<Waiter>();
-    private final List<String[]> events = new ArrayList<String[]>();
+    private final List<Runnable> events = new ArrayList<Runnable>();
 
     BrowserHold(Clock clock, long leaseMillis, long maxMillis, Listener listener) {
         this.clock = clock; this.leaseMillis = leaseMillis; this.maxMillis = maxMillis; this.listener = listener;
@@ -120,7 +120,7 @@ final class BrowserHold {
     /** One look at the gate without waiting. {@link Turn#FREE} counts the call as running. */
     Turn poll(Waiter waiter) {
         Turn turn;
-        List<String[]> out;
+        List<Runnable> out;
         synchronized (this) {
             turn = pollLocked(waiter);
             out = drain();
@@ -135,22 +135,25 @@ final class BrowserHold {
      * keep-alive byte and asks again). A hold that lapses while the call waits is ended here, on time.
      */
     Turn awaitTurn(Waiter waiter, long sliceMillis) throws InterruptedException {
-        Turn turn;
-        List<String[]> out;
-        synchronized (this) {
-            long end = clock.now() + sliceMillis;
-            for (;;) {
-                turn = pollLocked(waiter);
-                if (turn != Turn.WAIT) break;
-                long left = end - clock.now();
-                if (left <= 0) break;
-                long next = millisToExpiryLocked();
-                clock.pause(this, next >= 0 ? Math.min(left, Math.max(1, next)) : left);
+        List<Runnable> out = java.util.Collections.emptyList();
+        try {
+            synchronized (this) {
+                try {
+                    long end = clock.now() + sliceMillis;
+                    for (;;) {
+                        Turn turn = pollLocked(waiter);
+                        long left = end - clock.now();
+                        if (turn != Turn.WAIT || left <= 0) return turn;
+                        long next = millisToExpiryLocked();
+                        clock.pause(this, next >= 0 ? Math.min(left, Math.max(1, next)) : left);
+                    }
+                } finally {
+                    out = drain();
+                }
             }
-            out = drain();
+        } finally {
+            fire(out);
         }
-        fire(out);
-        return turn;
     }
 
     private Turn pollLocked(Waiter waiter) {
@@ -171,49 +174,45 @@ final class BrowserHold {
      * and while it waits no new agent call goes on. {@code alive} is asked under the gate's lock, last of all: a session that ended meanwhile is {@link Took#GONE}.
      */
     Took take(String forSession, String forClient, String forName, long maxWaitMillis, BooleanSupplier alive) throws InterruptedException {
-        Took result;
-        List<String[]> out;
+        List<Runnable> out = java.util.Collections.emptyList();
         boolean mine = false;
-        synchronized (this) {
-            try {
-                long end = clock.now() + Math.max(0, maxWaitMillis);
-                for (;;) {
-                    expireLocked();
-                    if (!alive.getAsBoolean()) { result = Took.GONE; break; }
-                    if (session != null) {
-                        if (session.equals(forSession) && client.equals(forClient)) {
+        try {
+            synchronized (this) {
+                try {
+                    long end = clock.now() + Math.max(0, maxWaitMillis);
+                    for (;;) {
+                        expireLocked();
+                        if (!alive.getAsBoolean()) return Took.GONE;
+                        if (session != null) {
+                            if (!session.equals(forSession) || !client.equals(forClient)) return Took.OTHER;
                             leaseEnd = clock.now() + leaseMillis;
-                            result = Took.RENEWED;
-                        } else {
-                            result = Took.OTHER;
+                            return Took.RENEWED;
                         }
-                        break;
+                        boolean otherPending = pendingClient != null && !mine;
+                        if (!otherPending && running == 0) {
+                            session = forSession; client = forClient; name = forName;
+                            since = clock.now(); sinceWall = clock.wall(); leaseEnd = since + leaseMillis;
+                            return Took.TOOK;
+                        }
+                        if (!otherPending) { pendingClient = forClient; mine = true; }
+                        long left = end - clock.now();
+                        if (left <= 0) return otherPending ? Took.OTHER : Took.BUSY;
+                        clock.pause(this, left);
                     }
-                    boolean otherPending = pendingClient != null && !mine;
-                    if (!otherPending && running == 0) {
-                        session = forSession; client = forClient; name = forName;
-                        since = clock.now(); sinceWall = clock.wall(); leaseEnd = since + leaseMillis;
-                        result = Took.TOOK;
-                        break;
-                    }
-                    if (!otherPending) { pendingClient = forClient; mine = true; }
-                    long left = end - clock.now();
-                    if (left <= 0) { result = otherPending ? Took.OTHER : Took.BUSY; break; }
-                    clock.pause(this, left);
+                } finally {
+                    if (mine) { pendingClient = null; notifyAll(); }
+                    out = drain();
                 }
-            } finally {
-                if (mine) { pendingClient = null; notifyAll(); }
             }
-            out = drain();
+        } finally {
+            fire(out);
         }
-        fire(out);
-        return result;
     }
 
     /** The holder was heard from (a frame, an input): its lease runs from now. False when this client does not hold the page. */
     boolean renew(String forSession, String forClient) {
         boolean holder;
-        List<String[]> out;
+        List<Runnable> out;
         synchronized (this) {
             expireLocked();
             holder = session != null && session.equals(forSession) && client.equals(forClient);
@@ -236,7 +235,7 @@ final class BrowserHold {
 
     private boolean endHeld(String forSession, String forClient, String why) {
         boolean holder;
-        List<String[]> out;
+        List<Runnable> out;
         synchronized (this) {
             expireLocked();
             holder = session != null && session.equals(forSession) && client.equals(forClient);
@@ -250,7 +249,7 @@ final class BrowserHold {
     /** Whether a phone holds the page or is taking it (agent calls wait at the gate meanwhile): when a waiting connection needs keep-alive bytes. A lapsed hold is ended here, on time. */
     boolean active() {
         boolean active;
-        List<String[]> out;
+        List<Runnable> out;
         synchronized (this) {
             expireLocked();
             active = session != null || pendingClient != null;
@@ -262,7 +261,7 @@ final class BrowserHold {
 
     /** The session is over: its hold goes ("ended") and its waiting calls are answered {@link Turn#ENDED}. */
     void ended(String forSession) {
-        List<String[]> out;
+        List<Runnable> out;
         synchronized (this) {
             for (Waiter waiter : waiters) if (waiter.caller.equals(forSession)) waiter.ended = true;
             expireLocked();
@@ -275,7 +274,7 @@ final class BrowserHold {
 
     /** Ends a lapsed hold now (for a timer): tells the listener. */
     void tick() {
-        List<String[]> out;
+        List<Runnable> out;
         synchronized (this) {
             expireLocked();
             out = drain();
@@ -286,7 +285,7 @@ final class BrowserHold {
     /** The hold as it stands now (a lapsed one is ended first), or null. */
     Holder holder() {
         Holder holder;
-        List<String[]> out;
+        List<Runnable> out;
         synchronized (this) {
             expireLocked();
             holder = session == null ? null : new Holder(session, client, name, sinceWall, sinceWall + Math.min(leaseEnd - since, maxMillis));
@@ -314,19 +313,19 @@ final class BrowserHold {
     }
 
     private void endLocked(String why) {
-        events.add(new String[] {session, client, name, why});
+        events.add(listener.prepareRelease(session, client, why));
         session = client = name = null;
         notifyAll();
     }
 
-    private List<String[]> drain() {
+    private List<Runnable> drain() {
         if (events.isEmpty()) return java.util.Collections.emptyList();
-        List<String[]> out = new ArrayList<String[]>(events);
+        List<Runnable> out = new ArrayList<Runnable>(events);
         events.clear();
         return out;
     }
 
-    private void fire(List<String[]> out) {
-        for (String[] event : out) listener.released(event[0], event[1], event[2], event[3]);
+    private void fire(List<Runnable> out) {
+        for (Runnable event : out) event.run();
     }
 }
